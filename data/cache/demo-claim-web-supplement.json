@@ -1,0 +1,391 @@
+{
+  "nodes": [
+    {
+      "id": "abc-nov09",
+      "url": "https://abcnews.com/Politics/nvidia-announces-investigation-ceo-amid-foreign-intelligence-target/story?id=137959091",
+      "title": "Trump describes his call with Huang",
+      "publisher": "ABC News",
+      "sourceType": "news",
+      "role": "reports",
+      "at": 1794225600000,
+      "dateBasis": "published",
+      "excerpt": "Trump said Huang told him he had not known about the alleged intelligence ties."
+    },
+    {
+      "id": "zot-first",
+      "url": "https://zot.news/article/nvidia-ceo-jensen-huang-admits-affair-executive-us-on69c",
+      "title": "Original coverage as described in its correction",
+      "publisher": "Zotpaper",
+      "sourceType": "news",
+      "role": "reports",
+      "at": 1794476640000,
+      "dateBasis": "published",
+      "excerpt": "The correction notice says the original story included unsupported statements and quotations attributed to Trump and others."
+    },
+    {
+      "id": "wapo-nov12",
+      "url": "https://www.washingtonpost.com/technology/2026/11/12/timeline-alleged-spy-drama-engulfing-jensen-huang/",
+      "title": "Timeline of the allegations and briefings",
+      "publisher": "The Washington Post",
+      "sourceType": "news",
+      "role": "reports",
+      "at": 1794484800000,
+      "dateBasis": "published",
+      "excerpt": "A person familiar with the briefing told the Post that Rubio informed Trump during the trip to China."
+    },
+    {
+      "id": "senate-letter",
+      "url": "https://www.finance.senate.gov/wp-content/uploads/2026/11/11122026wydenneallettertolutnickonnvidia.pdf",
+      "title": "Lawmakers request records on NVIDIA",
+      "publisher": "Senate Finance Committee",
+      "sourceType": "government",
+      "role": "clarifies",
+      "at": 1794484800000,
+      "dateBasis": "published",
+      "excerpt": "Lawmakers cite the October Times reporting and ask Commerce for records."
+    },
+    {
+      "id": "singapore-nov12",
+      "url": "https://www.mha.gov.sg/media-room/newsroom/singapore-investigations-into-alice-huang-huang-le-and-megaspeed-international-pte-ltd/",
+      "title": "Singapore publishes its findings",
+      "publisher": "Singapore Ministry of Home Affairs",
+      "sourceType": "government",
+      "role": "clarifies",
+      "at": 1794484800000,
+      "dateBasis": "published",
+      "excerpt": "Singapore said it found insufficient evidence of declaration offences but issued a warning and entry ban over information given to police."
+    },
+    {
+      "id": "zot-fixed",
+      "url": "https://zot.news/article/nvidia-ceo-jensen-huang-admits-affair-executive-us-on69c",
+      "title": "Publisher removes unsupported quotations",
+      "publisher": "Zotpaper",
+      "sourceType": "news",
+      "role": "corrects",
+      "at": 1794571200000,
+      "dateBasis": "updated",
+      "excerpt": "Zotpaper removed or replaced quotations and statements it could not substantiate, including quotations attributed to Trump."
+    },
+    {
+      "id": "doj-nov17",
+      "url": "https://www.justice.gov/opa/pr/joint-statement-department-commerce-and-department-justice-megaspeed-investigation",
+      "title": "Commerce and DOJ clarify the export investigation",
+      "publisher": "U.S. Department of Justice",
+      "sourceType": "government",
+      "role": "clarifies",
+      "at": 1794916800000,
+      "dateBasis": "published",
+      "excerpt": "The departments said their Megaspeed investigation began in 2024 and that they requested Nvidia records in May 2025."
+    },
+    {
+      "id": "nvidia-nov23",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-board-reinstates-jensen-huang-as-president-ceo-and-board-director",
+      "title": "Board announces Huang’s return",
+      "publisher": "NVIDIA",
+      "sourceType": "other",
+      "role": "primary_evidence",
+      "at": 1795438800000,
+      "dateBasis": "published",
+      "excerpt": "Nvidia announced the board had reinstated Huang after receiving input from senior U.S. officials."
+    },
+    {
+      "id": "ap-nov23",
+      "url": "https://apnews.com/article/39d4b34ffaa867b4e669893b5fd5028f",
+      "title": "AP reports the board’s reversal",
+      "publisher": "Associated Press",
+      "sourceType": "news",
+      "role": "reports",
+      "at": 1795442797000,
+      "dateBasis": "published",
+      "excerpt": "AP reported the reinstatement and noted that DOJ had announced no conclusion about the intelligence allegation."
+    },
+    {
+      "id": "pbs-nov23",
+      "url": "https://pr.pbs.org/video/november-23-2026-pbs-news-hour-full-episode-1795410005/",
+      "title": "Trump declines to discuss the reported briefings",
+      "publisher": "PBS News Hour",
+      "sourceType": "news",
+      "role": "clarifies",
+      "at": 1795474800000,
+      "dateBasis": "published",
+      "excerpt": "Trump declined to discuss the briefings with PBS. The broadcast also quoted Nvidia’s statement on its board decision."
+    },
+    {
+      "id": "toa-first",
+      "url": "https://timesof.ai/2026/10/nyt-megaspeed-exec-chinese-intelligence-asset-jensen-huang",
+      "title": "Reinstatement update as described in its correction",
+      "publisher": "Times of AI",
+      "sourceType": "news",
+      "role": "reports",
+      "at": 1795476600000,
+      "dateBasis": "published",
+      "excerpt": "The publisher says its earlier update misstated the reinstatement date and conflated it with the Megaspeed rule."
+    },
+    {
+      "id": "abc-nov23",
+      "url": "https://abcnews.com/Politics/made-deal-trump-convinced-nvidia-board-reinstate-jensen/story?id=138373104",
+      "title": "ABC revisits two briefings and credits the Times",
+      "publisher": "ABC News",
+      "sourceType": "news",
+      "role": "reports",
+      "at": 1795487400000,
+      "dateBasis": "published",
+      "excerpt": "ABC again reported two briefings and credited the Times with first reporting Rubio’s briefing."
+    },
+    {
+      "id": "toa-fixed",
+      "url": "https://timesof.ai/2026/10/nyt-megaspeed-exec-chinese-intelligence-asset-jensen-huang",
+      "title": "Publisher corrects the reinstatement timeline",
+      "publisher": "Times of AI",
+      "sourceType": "news",
+      "role": "corrects",
+      "at": 1795561200000,
+      "dateBasis": "updated",
+      "excerpt": "The corrected account separates the Nov 22 board decision from the Nov 23 announcement and public inspection of the rule."
+    },
+    {
+      "id": "abcaus-nov25",
+      "url": "https://www.abc.net.au/news/2026-11-25/nvidia-megaspeed-jensen-huang-alice-huang-scandal-explained/107421600",
+      "title": "Explainer traces the allegations to October",
+      "publisher": "ABC Australia",
+      "sourceType": "news",
+      "role": "repeats",
+      "at": 1795608000000,
+      "dateBasis": "published",
+      "excerpt": "ABC Australia credits the October 29 Times report for bringing the allegations into public view."
+    },
+    {
+      "id": "cbs-nov25",
+      "url": "https://www.cbsnews.com/news/chinese-intel-may-have-surveilled-alice-huang-after-affair-nvidia-ceo/",
+      "title": "Congressional briefing distinguishes contact from tasking",
+      "publisher": "CBS News",
+      "sourceType": "news",
+      "role": "reports",
+      "at": 1795642200000,
+      "dateBasis": "published",
+      "excerpt": "CBS reported that officials described intelligence contacts but had no indication Alice Huang was specifically tasked with collecting information on Jensen Huang."
+    },
+    {
+      "id": "reuters-nov25",
+      "url": "https://www.investing.com/news/world-news/exclusiveus-officials-divided-over-chinese-spying-allegations-following-jensen-huangs-return-5051972",
+      "title": "Officials differ over what the intelligence means",
+      "publisher": "Reuters",
+      "sourceType": "news",
+      "role": "reports",
+      "at": 1795664220000,
+      "dateBasis": "published",
+      "excerpt": "Reuters reported that officials drew different conclusions from the intelligence and that the CIA saw no clear evidence of sensitive information being passed."
+    },
+    {
+      "id": "tc-nov26",
+      "url": "https://techcrunch.com/2026/11/26/is-alice-huang-a-spy-or-not/",
+      "title": "TechCrunch traces competing accounts",
+      "publisher": "TechCrunch",
+      "sourceType": "news",
+      "role": "repeats",
+      "at": 1795723200000,
+      "dateBasis": "published",
+      "excerpt": "The analysis links the Times coverage and distinguishes reported intelligence contacts from evidence of a directed operation."
+    },
+    {
+      "id": "time-dec01",
+      "url": "https://time.com/article/2026/12/01/jensen-huang-spy-chinese-testimony-congress/",
+      "title": "Huang addresses the allegation in prepared testimony",
+      "publisher": "TIME",
+      "sourceType": "news",
+      "role": "reports",
+      "at": 1796126400000,
+      "dateBasis": "published",
+      "excerpt": "Huang said he did not believe Alice Huang was a spy and denied sharing confidential information, according to prepared remarks."
+    },
+    {
+      "id": "doj-dec08",
+      "url": "https://www.justice.gov/opa/pr/three-defendants-charged-superseding-indictment-conspiring-divert-us-technology-china",
+      "title": "DOJ unseals export diversion charges",
+      "publisher": "U.S. Department of Justice",
+      "sourceType": "government",
+      "role": "primary_evidence",
+      "at": 1796731200000,
+      "dateBasis": "published",
+      "excerpt": "Prosecutors announced charges against three people over alleged export diversion involving Megaspeed. The case does not establish when Trump was briefed."
+    },
+    {
+      "id": "atlantic-dec11",
+      "url": "https://www.theatlantic.com/newsletters/2026/12/trumps-bet-jensen-huang-souring/689763/",
+      "title": "Analysis revisits the case after the indictment",
+      "publisher": "The Atlantic",
+      "sourceType": "news",
+      "role": "repeats",
+      "at": 1797029280000,
+      "dateBasis": "published",
+      "excerpt": "The Atlantic discusses the new Justice Department charges and the politics of Huang’s reinstatement."
+    }
+  ],
+  "edges": [
+    {
+      "id": "web-senate-letter",
+      "fromId": "senate-letter",
+      "toId": "nyt-oct29",
+      "kind": "cites",
+      "evidence": {
+        "url": "https://www.finance.senate.gov/wp-content/uploads/2026/11/11122026wydenneallettertolutnickonnvidia.pdf",
+        "reason": "Lawmakers cite the October Times reporting and ask Commerce for records."
+      }
+    },
+    {
+      "id": "web-zot-fixed",
+      "fromId": "zot-fixed",
+      "toId": "zot-first",
+      "kind": "corrects",
+      "evidence": {
+        "url": "https://zot.news/article/nvidia-ceo-jensen-huang-admits-affair-executive-us-on69c",
+        "reason": "The publisher explicitly identifies and corrects its earlier version."
+      }
+    },
+    {
+      "id": "web-ap-nov23",
+      "fromId": "ap-nov23",
+      "toId": "nvidia-nov23",
+      "kind": "cites",
+      "evidence": {
+        "url": "https://apnews.com/article/39d4b34ffaa867b4e669893b5fd5028f",
+        "reason": "AP reported the reinstatement and noted that DOJ had announced no conclusion about the intelligence allegation."
+      }
+    },
+    {
+      "id": "web-pbs-nov23",
+      "fromId": "pbs-nov23",
+      "toId": "nvidia-nov23",
+      "kind": "cites",
+      "evidence": {
+        "url": "https://pr.pbs.org/video/november-23-2026-pbs-news-hour-full-episode-1795410005/",
+        "reason": "Trump declined to discuss the briefings with PBS. The broadcast also quoted Nvidia’s statement on its board decision."
+      }
+    },
+    {
+      "id": "web-abc-nov23",
+      "fromId": "abc-nov23",
+      "toId": "nyt-nov10",
+      "kind": "cites",
+      "evidence": {
+        "url": "https://abcnews.com/Politics/made-deal-trump-convinced-nvidia-board-reinstate-jensen/story?id=138373104",
+        "reason": "ABC again reported two briefings and credited the Times with first reporting Rubio’s briefing."
+      }
+    },
+    {
+      "id": "web-toa-fixed",
+      "fromId": "toa-fixed",
+      "toId": "toa-first",
+      "kind": "corrects",
+      "evidence": {
+        "url": "https://timesof.ai/2026/10/nyt-megaspeed-exec-chinese-intelligence-asset-jensen-huang",
+        "reason": "The publisher explicitly identifies and corrects its earlier version."
+      }
+    },
+    {
+      "id": "web-abcaus-nov25",
+      "fromId": "abcaus-nov25",
+      "toId": "nyt-oct29",
+      "kind": "cites",
+      "evidence": {
+        "url": "https://www.abc.net.au/news/2026-11-25/nvidia-megaspeed-jensen-huang-alice-huang-scandal-explained/107421600",
+        "reason": "ABC Australia credits the October 29 Times report for bringing the allegations into public view."
+      }
+    },
+    {
+      "id": "web-tc-nov26",
+      "fromId": "tc-nov26",
+      "toId": "nyt-nov22",
+      "kind": "cites",
+      "evidence": {
+        "url": "https://techcrunch.com/2026/11/26/is-alice-huang-a-spy-or-not/",
+        "reason": "The analysis links the Times coverage and distinguishes reported intelligence contacts from evidence of a directed operation."
+      }
+    }
+  ],
+  "milestones": [
+    {
+      "id": "mw-zot-fixed",
+      "at": 1794571200000,
+      "kind": "correction",
+      "title": "Zotpaper removes unsupported quotes",
+      "detail": "Zotpaper removed or replaced quotations and statements it could not substantiate, including quotations attributed to Trump.",
+      "nodeIds": [
+        "zot-fixed",
+        "zot-first"
+      ],
+      "edgeIds": [
+        "web-zot-fixed"
+      ]
+    },
+    {
+      "id": "mw-pbs-nov23",
+      "at": 1795474800000,
+      "kind": "official_response",
+      "title": "Trump declines to discuss the briefings",
+      "detail": "Trump declined to discuss the briefings with PBS. The broadcast also quoted Nvidia’s statement on its board decision.",
+      "nodeIds": [
+        "pbs-nov23"
+      ],
+      "edgeIds": [
+        "web-pbs-nov23"
+      ]
+    },
+    {
+      "id": "mw-toa-fixed",
+      "at": 1795561200000,
+      "kind": "correction",
+      "title": "Times of AI corrects the reinstatement date",
+      "detail": "The corrected account separates the Nov 22 board decision from the Nov 23 announcement and public inspection of the rule.",
+      "nodeIds": [
+        "toa-fixed",
+        "toa-first"
+      ],
+      "edgeIds": [
+        "web-toa-fixed"
+      ]
+    },
+    {
+      "id": "mw-reuters-nov25",
+      "at": 1795664220000,
+      "kind": "wording_changed",
+      "title": "Later reporting distinguishes contact from a directed operation",
+      "detail": "Reuters reported that officials drew different conclusions from the intelligence and that the CIA saw no clear evidence of sensitive information being passed.",
+      "nodeIds": [
+        "reuters-nov25",
+        "cbs-nov25"
+      ],
+      "edgeIds": []
+    },
+    {
+      "id": "mw-time-dec01",
+      "at": 1796126400000,
+      "kind": "official_response",
+      "title": "Huang gives his account to lawmakers",
+      "detail": "Huang said he did not believe Alice Huang was a spy and denied sharing confidential information, according to prepared remarks.",
+      "nodeIds": [
+        "time-dec01"
+      ],
+      "edgeIds": []
+    },
+    {
+      "id": "mw-doj-dec08",
+      "at": 1796731200000,
+      "kind": "official_response",
+      "title": "New charges concern chip exports",
+      "detail": "Prosecutors announced charges against three people over alleged export diversion involving Megaspeed. The case does not establish when Trump was briefed.",
+      "nodeIds": [
+        "doj-dec08"
+      ],
+      "edgeIds": []
+    }
+  ],
+  "evidenceNodeIds": [
+    "pbs-nov23",
+    "abc-nov23",
+    "cbs-nov25",
+    "reuters-nov25",
+    "zot-fixed",
+    "toa-fixed"
+  ]
+}

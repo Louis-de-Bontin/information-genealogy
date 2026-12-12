@@ -7,11 +7,17 @@ import { createGraphLayout, plotHeight } from "./graphLayout";
 import type { SourceNode, SourceRelationship } from "./playback-contract";
 import { connectionKind, connectionStyle, sourceStyle } from "./sourceStyle";
 import { createStarMaterial } from "./starMaterial";
+import type { TraceLink } from "./trace";
 
 interface SceneOptions {
   host: HTMLElement;
   label: HTMLElement;
-  getView: () => { cursor: number; focusedId?: string };
+  getView: () => {
+    cursor: number;
+    focusedId?: string;
+    trace?: { sourceId: string; links: TraceLink[] };
+    signal?: { id: string; nodeIds: string[] };
+  };
   onPick: (ids: string[]) => void;
   onHover: (id?: string) => void;
   onExplore: () => void;
@@ -25,6 +31,7 @@ interface Star {
   born: number | null;
   phase: number;
   featured: number;
+  preview: number;
 }
 
 interface Path {
@@ -42,6 +49,7 @@ interface CameraPose {
 }
 
 const segments = 40;
+const plotCoverage = 0.9; // Matches the timeline rail's 5% inset on each end.
 const unfold = (progress: number) => 1 - (1 - THREE.MathUtils.clamp(progress, 0, 1)) ** 3;
 
 export function createGraphScene({ host, label, getView, onPick, onHover, onExplore }: SceneOptions) {
@@ -109,7 +117,7 @@ export function createGraphScene({ host, label, getView, onPick, onHover, onExpl
   const stars = new Map<string, Star>();
   const paths = new Map<string, Path>();
   let layout: ReturnType<typeof createGraphLayout> | undefined;
-  let framedHeight = plotHeight / 1.68;
+  let framedHeight = plotHeight / (2 * plotCoverage);
   let serial = 0;
 
   function removePath(id: string, path: Path) {
@@ -124,7 +132,8 @@ export function createGraphScene({ host, label, getView, onPick, onHover, onExpl
     const b = source.anchor;
     const distance = Math.abs(b.y - a.y);
     const kind = connectionKind(edge.kind);
-    const rise = Math.min(1.1, 0.15 + distance * (kind === "revision" ? 0.19 : 0.095));
+    const bow = a.x + b.x > 0 ? -1 : 1;
+    const rise = bow * Math.min(1.4, 0.36 + distance * (kind === "revision" ? 0.22 : 0.15));
     const bendA = new THREE.Vector3(a.x + rise, THREE.MathUtils.lerp(a.y, b.y, 0.34), a.z - 0.08);
     const bendB = new THREE.Vector3(b.x + rise, THREE.MathUtils.lerp(a.y, b.y, 0.68), b.z - 0.08);
     const curve = new THREE.CubicBezierCurve3(a, bendA, bendB, b);
@@ -162,7 +171,7 @@ export function createGraphScene({ host, label, getView, onPick, onHover, onExpl
       const prior = stars.get(node.id);
       if (prior) {
         if (prior.node.at !== node.at || prior.node.sourceType !== node.sourceType) {
-          const position = layout.place(node.at, node.sourceType);
+          const position = layout.place(node.at, node.sourceType, node.id);
           prior.anchor.set(position.x, position.y, position.z);
           prior.mesh.position.copy(prior.anchor);
           prior.light.tint.value.set(sourceStyle[node.sourceType].color);
@@ -171,14 +180,14 @@ export function createGraphScene({ host, label, getView, onPick, onHover, onExpl
         prior.node = node;
         continue;
       }
-      const position = layout.place(node.at, node.sourceType);
+      const position = layout.place(node.at, node.sourceType, node.id);
       const { material, uniforms } = createStarMaterial(sourceStyle[node.sourceType].color, node.role === "primary_evidence");
       const mesh = new THREE.Mesh(starGeometry, material);
       const anchor = new THREE.Vector3(position.x, position.y, position.z);
       mesh.position.copy(anchor);
       mesh.visible = false;
       mesh.renderOrder = 2;
-      stars.set(node.id, { node, mesh, light: uniforms, anchor, born: null, phase: ++serial * 1.97, featured: 0 });
+      stars.set(node.id, { node, mesh, light: uniforms, anchor, born: null, phase: ++serial * 1.97, featured: 0, preview: 0 });
       scene.add(mesh);
     }
     const edgeIds = new Set(edges.map((edge) => edge.id));
@@ -209,7 +218,7 @@ export function createGraphScene({ host, label, getView, onPick, onHover, onExpl
     if (!width || !height) return;
     const aspect = width / height;
     const halfHeight = framedHeight;
-    const halfWidth = Math.max(4.05, halfHeight * aspect);
+    const halfWidth = Math.max(3.85, halfHeight * aspect);
     camera.left = -halfWidth;
     camera.right = halfWidth;
     camera.top = halfHeight;
@@ -233,7 +242,7 @@ export function createGraphScene({ host, label, getView, onPick, onHover, onExpl
     const midpoint = (min + max) / 2;
     camera.position.y += midpoint;
     controls.target.y += midpoint;
-    framedHeight = (max - min) / 1.68;
+    framedHeight = (max - min) / (2 * plotCoverage);
     controls.update();
     resize();
   }
@@ -259,7 +268,7 @@ export function createGraphScene({ host, label, getView, onPick, onHover, onExpl
     const rect = renderer.domElement.getBoundingClientRect();
     const hits: { id: string; distance: number }[] = [];
     for (const [id, star] of stars) {
-      if (!star.mesh.visible) continue;
+      if (star.born === null) continue;
       projected.copy(star.mesh.position).project(camera);
       if (Math.abs(projected.x) > 1 || Math.abs(projected.y) > 1 || Math.abs(projected.z) > 1) continue;
       const distance = Math.hypot(rect.left + (1 + projected.x) * rect.width / 2 - x,
@@ -306,11 +315,21 @@ export function createGraphScene({ host, label, getView, onPick, onHover, onExpl
   }
 
   let lastFrame: number | undefined;
+  let lastSignalId: string | undefined;
+  let signalStarted = 0;
   renderer.setAnimationLoop((now) => {
     const delta = Math.min(64, now - (lastFrame ?? now));
     lastFrame = now;
     const blend = motion.matches ? 1 : 1 - Math.exp(-delta / 205);
-    const { cursor, focusedId } = getView();
+    const { cursor, focusedId, trace, signal } = getView();
+    if (signal?.id !== lastSignalId) {
+      lastSignalId = signal?.id;
+      signalStarted = now;
+    }
+    const flare = signal && !motion.matches ? Math.max(0, 1 - (now - signalStarted) / 1250) : 0;
+    const tracing = Boolean(trace?.sourceId);
+    const traceEdges = new Map(trace?.links.map((link) => [link.edge.id, link]));
+    const neighbors = new Set(trace?.links.map((link) => link.node.id));
     controls.enableDamping = !motion.matches && transition === null;
     if (transition) {
       const phase = motion.matches ? 1 : THREE.MathUtils.clamp((now - transition.start) / 520, 0, 1);
@@ -325,27 +344,33 @@ export function createGraphScene({ host, label, getView, onPick, onHover, onExpl
     playhead.visible = Boolean(layout);
     playhead.position.y = layout?.yAt(cursor) ?? 0;
     field.position.y = motion.matches ? 0 : -(layout?.yAt(cursor) ?? 0) * 0.14;
-    const litId = hovered ?? focusedId;
+    const litId = trace?.sourceId ?? focusedId;
     for (const [id, star] of stars) {
       const visible = star.node.at !== null && star.node.at <= cursor;
       star.born = visible ? star.born ?? now : null;
-      star.mesh.visible = visible;
-      if (star.born === null) continue;
-      const arrival = motion.matches ? 1 : unfold((now - star.born) / 910);
-      star.featured += ((id === litId ? 1 : 0) - star.featured) * blend;
+      const linked = neighbors.has(id);
+      star.preview += ((linked && !visible ? 1 : 0) - star.preview) * blend;
+      star.mesh.visible = visible || star.preview > 0.015;
+      if (!star.mesh.visible) continue;
+      const arrival = visible && star.born !== null && !motion.matches ? unfold((now - star.born) / 910) : 1;
+      star.featured += ((id === litId ? 1 : linked ? 0.52 : 0) - star.featured) * blend;
       const quietPulse = motion.matches ? 0 : 0.075 * Math.sin(now / 1500 + star.phase);
+      const flash = visible && signal?.nodeIds.includes(id) ? flare * flare : 0;
       star.light.prominence.value = Math.max(star.node.role === "primary_evidence" ? 0.66 : 0.13, star.featured);
-      star.light.energy.value = arrival * (0.84 + quietPulse + 0.34 * star.featured);
+      star.light.energy.value = visible
+        ? arrival * (tracing && !linked && id !== litId ? 0.21 : 0.84 + quietPulse + 0.34 * star.featured) + flash * 1.25
+        : star.preview * 0.46;
       star.mesh.position.copy(star.anchor);
       star.mesh.position.y -= (1 - arrival) * 0.34;
       star.mesh.position.z -= (1 - arrival) * 0.5;
       star.mesh.quaternion.copy(camera.quaternion);
-      star.mesh.scale.setScalar((0.76 + 0.24 * arrival) * (1 + 0.19 * star.featured));
+      star.mesh.scale.setScalar((0.76 + 0.24 * arrival) * (1 + 0.19 * star.featured + 0.4 * flash));
     }
     for (const path of paths.values()) {
       const { edge, line } = path;
-      const visible = path.availableAt <= cursor
-        && Boolean(stars.get(edge.fromId)?.mesh.visible && stars.get(edge.toId)?.mesh.visible);
+      const traceLink = traceEdges.get(edge.id);
+      const preview = Boolean(traceLink?.later);
+      const visible = preview || path.availableAt <= cursor;
       path.born = visible ? path.born ?? now : null;
       line.visible = visible;
       if (path.born === null) {
@@ -354,19 +379,22 @@ export function createGraphScene({ host, label, getView, onPick, onHover, onExpl
       }
       const arrival = motion.matches ? 1 : unfold((now - path.born - 150) / 1140);
       const highlighted = edge.fromId === litId || edge.toId === litId;
-      const weight = highlighted ? 0.9 : connectionKind(edge.kind) === "revision" ? 0.69 : 0.48;
+      const weight = preview ? 0.55 : traceLink || highlighted ? 0.92 : tracing ? 0.08
+        : connectionKind(edge.kind) === "revision" ? 0.69 : 0.41;
       path.opacity += (weight - path.opacity) * blend;
+      line.material.dashed = preview || connectionKind(edge.kind) === "inferred";
       line.geometry.instanceCount = Math.ceil(segments * arrival);
       line.material.opacity = path.opacity * Math.min(1, arrival * 2.8);
       line.material.linewidth = 0.8 + path.opacity * 1.55;
     }
     if (pointer) setHover(hitsAt(pointer.x, pointer.y)[0]);
-    const focus = focusedId ? stars.get(focusedId)?.mesh : undefined;
+    const focus = litId ? stars.get(litId)?.mesh : undefined;
     label.hidden = !focus?.visible;
     if (focus?.visible) {
       projected.copy(focus.position).project(camera);
-      label.hidden = Math.abs(projected.x) > 0.84 || Math.abs(projected.y) > 0.81;
+      label.hidden = Math.abs(projected.x) > 0.84 || Math.abs(projected.y) > 0.94;
       if (!label.hidden) {
+        label.toggleAttribute("data-above", projected.y < -0.7);
         label.style.left = (1 + projected.x) * 50 + "%";
         label.style.top = (1 - projected.y) * 50 + "%";
       }

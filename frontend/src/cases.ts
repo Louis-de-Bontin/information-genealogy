@@ -2,18 +2,32 @@ import { demoClaimRealPlayback } from "../../contracts/fixtures/demo-claim-real"
 import { fictionalPlayback } from "../../contracts/fixtures/riverton";
 import type { PlaybackRevision } from "./story";
 
+export interface FeaturedFinding {
+  heading: string;
+  detail: string;
+  sources: readonly { id: string; quote: string }[];
+}
+
 export interface CachedCase {
   id: string;
   label: string;
   notice: string;
   revision: PlaybackRevision;
   wordingPairs?: Readonly<Record<string, readonly [earlier: string, later: string]>>;
+  finding?: FeaturedFinding;
 }
 
 export const rivertonCase: CachedCase = {
   id: "riverton",
   label: "Riverton transit",
   notice: "Fictional investigation",
+  finding: {
+    heading: "The pilot tracked driving frequency",
+    detail: "The statistic covered 120 bus-pilot participants. The research never measured how many people across Riverton stopped driving.",
+    sources: [
+      { id: "city-clarification", quote: "The survey covered pilot participants. It measured driving less often." },
+    ],
+  },
   revision: {
     id: "riverton-fixture-v1",
     playback: fictionalPlayback,
@@ -22,6 +36,7 @@ export const rivertonCase: CachedCase = {
       "daily-changes-the-claim": "A newspaper reports a citywide drop, but the pilot only shows that some participants drove less often.",
       "city-responds": "The transit office confirms that the statistic applies to pilot participants.",
       "daily-retracts": "The Daily has withdrawn the citywide figure. How many commuters stopped driving remains unknown.",
+      conclusion: "Riverton Daily retracted its citywide claim. Forty percent of the pilot participants surveyed said they drove less often.",
     },
   },
 };
@@ -30,6 +45,15 @@ export const stageCase: CachedCase = {
   id: "mario",
   label: "Mario Nawfal post",
   notice: "Cached research · No live search",
+  finding: {
+    heading: "How the wording changed",
+    detail: "The Times went from one reported briefing to at least two. Some relays changed “did not want to intervene” to “refused.” Later reporting found disagreement over what the intelligence showed.",
+    sources: [
+      { id: "nyt-nov22", quote: "the president downplayed the concerns and made clear he did not want to intervene in the matter." },
+      { id: "abc-nov16", quote: "The president did not take any action at the time, the sources said." },
+      { id: "reuters-nov25", quote: "Reuters reported that officials differed over what the intelligence established." },
+    ],
+  },
   wordingPairs: {
     "m-nov10": ["nyt-oct29", "nyt-nov10"],
     "m-hedges": ["nyt-nov22", "vinnews-nov22"],
@@ -66,6 +90,9 @@ export const stageCase: CachedCase = {
       "m-nov10": "The Times later reported that this was at least the second briefing.",
       "m-abc": "ABC separately reported two briefings, citing unnamed sources. Their overlap with the Times’ sources is unknown.",
       "m-nov22": "The Times attributed the account of at least two briefings, and the reported reluctance to intervene, to unnamed officials.",
+      "mw-pbs-nov23": "Trump declined to discuss the briefings when PBS asked him directly.",
+      "mw-reuters-nov25": "The briefing count and the underlying allegation remain separate questions. Later reporting found officials disagreed on what the intelligence showed.",
+      conclusion: "The New York Times and ABC News reported that Trump was briefed at least twice and did not intervene. We found no on-record confirmation.",
     },
   },
 };

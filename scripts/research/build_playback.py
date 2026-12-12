@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Build data/cache/demo-claim-playback.real.json from the repo Exa cache.
+"""Build data/cache/demo-claim-playback.real.json from the Exa and web caches.
 
-Every excerpt and evidence quote is checked as a substring of cached text for the same URL.
+Exa excerpts and quotes are checked against cached text. Web entries are
+editorial summaries with linked sources and publisher correction notices.
 Run from repo root: python scripts/research/build_playback.py
 """
 import json, sys, os, datetime as dt
@@ -224,10 +225,22 @@ playback = {
    "Every account rests on unnamed U.S. officials. We found no on-record confirmation of the briefings.",
    "Whether Trump 'chose' not to intervene is the outlets' characterization. NYT says he 'made clear he did not want to intervene.'",
    "Whether ABC's reporting is fully separate from the NYT's. The cached ABC text does not credit the NYT.",
-   "No correction or retraction appears in our results. The search was not exhaustive (244 pages, 14 Exa calls).",
    "Exa dates are estimates. MLQ's date conflicts between search (01:29 UTC) and contents (06:12 UTC), so MLQ sits in the undated list."
   ]},
 }
+
+supplement_path = _REPO_ROOT / "data/cache/demo-claim-web-supplement.json"
+supplement = json.loads(supplement_path.read_text(encoding="utf-8"))
+nodes.extend(supplement["nodes"])
+edges.extend(supplement["edges"])
+milestones.extend(supplement["milestones"])
+nodes.sort(key=lambda n: (n["at"] is None, n["at"] or 0))
+milestones.sort(key=lambda m: m["at"])
+_nodes_by_id.update({n["id"]: n for n in supplement["nodes"]})
+playback["conclusion"]["evidenceNodeIds"].extend(supplement["evidenceNodeIds"])
+playback["conclusion"]["unresolved"].append(
+    "Publisher notices correct related coverage. No retraction of the two-briefing claim was located."
+)
 
 # Contract checks (same rules as playback-contract.ts)
 ROLES = {"primary_evidence","reports","repeats","clarifies","corrects","retracts"}

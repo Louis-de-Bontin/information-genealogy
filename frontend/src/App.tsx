@@ -1,9 +1,10 @@
 import { lazy, Suspense, useCallback, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { cachedCases, findCachedCase, stageCase, type CachedCase } from "./cases";
 import { EvidencePanel } from "./EvidencePanel";
-import { connectionStyle, sourceStyle } from "./sourceStyle";
-import { dateLabel, fullDateLabel, projectAtTime } from "./story";
-import { PlaybackControls, TimelineControls } from "./TimelineControls";
+import { connectionKind, connectionStyle, sourceStyle } from "./sourceStyle";
+import { fullDateLabel, projectAtTime } from "./story";
+import { majorEventLabel, PlaybackControls, TimelineControls } from "./TimelineControls";
+import { traceAround } from "./trace";
 import { useStoryController } from "./useStoryController";
 
 const GraphCanvas = lazy(() => import("./GraphCanvas"));
@@ -11,18 +12,19 @@ const GraphCanvas = lazy(() => import("./GraphCanvas"));
 export function App() {
   const [query, setQuery] = useState("");
   const [hint, setHint] = useState("");
-  const [run, setRun] = useState({ data: stageCase, count: 0 });
+  const [run, setRun] = useState<{ data: CachedCase; count: number; input?: string }>({ data: stageCase, count: 0 });
 
-  function open(data: CachedCase) {
+  function open(data: CachedCase, input?: string) {
     setQuery("");
     setHint("");
-    setRun((current) => ({ data, count: current.count + 1 }));
+    setRun((current) => ({ data, input, count: current.count + 1 }));
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const next = query.trim() ? findCachedCase(query) : run.data;
-    if (next) open(next);
+    const input = query.trim();
+    const next = input ? findCachedCase(input) : run.data;
+    if (next) open(next, input ? query : run.input);
     else setHint("This build replays cached cases. Choose a cached investigation.");
   }
 
@@ -35,8 +37,9 @@ export function App() {
         </div>
         <div className="cache-status"><i aria-hidden="true" /> Cached replay</div>
       </header>
-      <Investigation key={run.count} data={run.data} autoPlay={run.count > 0} entry={
-        <div className="entry">
+      <Investigation key={run.count} data={run.data} input={run.input} autoPlay={run.count > 0} entry={
+        <details className="entry">
+          <summary>Load an investigation</summary>
           <form className="query-form" onSubmit={submit}>
             <label htmlFor="question" className="sr-only">Enter a claim or source URL</label>
             <input
@@ -55,13 +58,13 @@ export function App() {
             ))}
           </div>
           {hint ? <p role="status" className="query-hint">{hint}</p> : <p className="fixture-notice">{run.data.notice}</p>}
-        </div>
+        </details>
       } />
     </div>
   );
 }
 
-function Investigation({ data, autoPlay, entry }: { data: CachedCase; autoPlay: boolean; entry: ReactNode }) {
+function Investigation({ data, input, autoPlay, entry }: { data: CachedCase; input?: string; autoPlay: boolean; entry: ReactNode }) {
   const controller = useStoryController(data.revision, autoPlay);
   const { story, playback, cursor, pause } = controller;
   const [selectedId, setSelectedId] = useState<string>();
@@ -70,9 +73,20 @@ function Investigation({ data, autoPlay, entry }: { data: CachedCase; autoPlay: 
   const { answers, activeEvent, visibleNodes, visibleEdges, reaction, featured } = selection;
   const active = answers.at(-1);
   const availableNodes = [...visibleNodes, ...story.undatedNodes];
-  const nodeIndex = useMemo(() => new Map(playback.nodes.map((node) => [node.id, node])), [playback.nodes]);
-  const focused = availableNodes.find((node) => node.id === selectedId) ?? featured ?? availableNodes[0];
+  const nodeIndex = useMemo(() => new Map(
+    [...story.datedNodes, ...story.undatedNodes].map((node) => [node.id, node]),
+  ), [story]);
   const hover = visibleNodes.find((node) => node.id === hoveredId);
+  const tracedSource = hover ?? availableNodes.find((node) => node.id === selectedId);
+  const graphFocus = tracedSource ?? (activeEvent?.kind === "finding" ? undefined : featured);
+  const trace = useMemo(() => tracedSource && {
+    sourceId: tracedSource.id,
+    links: traceAround(tracedSource.id, story.edges, nodeIndex, story.edgeDates, cursor),
+  }, [tracedSource, story, nodeIndex, cursor]);
+  const signal = activeEvent && majorEventLabel(activeEvent.kind) ? activeEvent : undefined;
+  const request = input ?? playback.investigation.question;
+  const claim = playback.investigation.claim;
+  const requestUrl = /^https?:\/\/\S+$/i.test(request.trim()) ? request.trim() : undefined;
   const selectSource = useCallback((id: string) => {
     pause();
     setHoveredId(undefined);
@@ -94,23 +108,20 @@ function Investigation({ data, autoPlay, entry }: { data: CachedCase; autoPlay: 
   return (
     <main className="investigation">
       <aside className="narrative" aria-label="Question and answer history">
-        {entry}
-        <div className="question">
-          <p className="kicker">Investigation</p>
-          <h1>{data.id === "mario" ? "How did the reported briefings become a viral claim?" : playback.investigation.question}</h1>
-          {data.id === "mario" ? (
-            <a className="source-link question-link" href={data.revision.playback.investigation.question}
-              target="_blank" rel="noreferrer">Open the input post ↗</a>
+        <header className="question">
+          <p className="kicker">Prompt</p>
+          <h1 className={requestUrl ? "prompt-url" : undefined}>
+            {requestUrl ? <a href={requestUrl} target="_blank" rel="noreferrer">{request}</a> : request}
+          </h1>
+          {claim && claim.trim().toLowerCase() !== request.trim().toLowerCase() ? (
+            <div className="traced-claim">
+              <p className="kicker">Claim being traced</p>
+              <p>{claim}</p>
+            </div>
           ) : null}
-        </div>
-        <section key={active?.id ?? "opening"} className="current-answer" aria-live="polite">
-          <div className="answer-date">
-            <i aria-hidden="true" />
-            <span>{active ? fullDateLabel.format(active.at) : "Source evidence"}</span>
-          </div>
-          <h2>{active?.title ?? "Sources found"}</h2>
-          <p className="answer-text">{active?.answer ?? "The available sources are listed with their evidence."}</p>
-          {active?.detail ? <p className="answer-context">{active.detail}</p> : null}
+        </header>
+        <section className="current-answer" aria-live="polite">
+          <p className="answer-text" key={active?.id}>{active?.answer ?? "No finding is available at this point."}</p>
         </section>
         <div className="narrative-controls">
           {story.hasTimeline ? <PlaybackControls playing={controller.playing} atEnd={controller.atEnd} onToggle={togglePlayback} /> : null}
@@ -121,33 +132,39 @@ function Investigation({ data, autoPlay, entry }: { data: CachedCase; autoPlay: 
           }}>Replay latest</button> : null}
         </div>
         {answers.length > 1 ? (
-          <section className="answer-history" aria-label="Earlier updates">
-            <h2 className="kicker">Earlier updates</h2>
-            {answers.slice(0, -1).reverse().map((beat) => (
-              <button type="button" className="history-link" key={beat.id} onClick={() => seek(beat.at)}>
-                <time>{dateLabel.format(beat.at)}</time>
-                <span>{beat.answer}</span>
-              </button>
-            ))}
+          <section className="answer-history" aria-labelledby="finding-history">
+            <h2 id="finding-history">How the finding changed</h2>
+            <ol>
+              {answers.slice(0, -1).reverse().map((beat) => (
+                <li key={beat.id}>
+                  <button type="button" className="history-link" onClick={() => seek(beat.at)}>
+                    <span>{beat.answer}</span>
+                    <span className="sr-only"> Jump to {fullDateLabel.format(beat.at)}</span>
+                    <span aria-hidden="true">↗</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
           </section>
         ) : null}
+        {entry}
       </aside>
 
-      <EvidencePanel playback={playback} event={activeEvent} focus={hover ?? focused} hovering={Boolean(hover)}
+      <EvidencePanel playback={playback} event={activeEvent} focus={tracedSource} hovering={Boolean(hover)}
         nodes={visibleNodes} availableNodes={availableNodes} nodeIndex={nodeIndex} edges={visibleEdges}
-        reaction={reaction} wordingPair={activeEvent ? data.wordingPairs?.[activeEvent.id] : undefined}
-        onSelect={selectSource} />
+        reaction={reaction} finding={data.finding} wordingPair={activeEvent ? data.wordingPairs?.[activeEvent.id] : undefined}
+        trace={trace?.links}
+        onCloseTrace={() => { setHoveredId(undefined); setSelectedId(undefined); }}
+        onSelect={selectSource}
+        onFollow={(link) => {
+          const eligibleAt = story.edgeDates.get(link.edge.id) ?? link.node.at;
+          if (link.later && eligibleAt !== null) controller.seek(eligibleAt);
+          selectSource(link.node.id);
+        }} />
 
       <section className="theatre" aria-label="Provenance graph and playback">
         <div className="theatre-header">
-          <div>
-            <p className="kicker">Provenance</p>
-            <h2>Source timeline</h2>
-          </div>
-          <div className="graph-stats">
-            <span><b>{visibleNodes.length}</b> {visibleNodes.length === 1 ? "source" : "sources"}</span>
-            <span><b>{visibleEdges.length}</b> {visibleEdges.length === 1 ? "link" : "links"}</span>
-          </div>
+          <h2>Source timeline</h2>
         </div>
         <div className="sky">
           <Suspense fallback={<div className="graph-stage"><p className="graph-fallback" role="status">Loading 3D timeline</p></div>}>
@@ -160,7 +177,9 @@ function Investigation({ data, autoPlay, entry }: { data: CachedCase; autoPlay: 
               start={story.start}
               end={story.end}
               cursor={cursor}
-              focused={focused}
+              focused={graphFocus}
+              trace={trace}
+              signal={signal}
               onSelect={selectSource}
               onHover={setHoveredId}
               onExplore={pause}
@@ -179,9 +198,11 @@ function Investigation({ data, autoPlay, entry }: { data: CachedCase; autoPlay: 
           </div>
           <div className="legend-row">
             <strong>Links</strong>
-            {Object.entries(connectionStyle).map(([kind, style]) => (
-              <span key={kind}><i className="legend-link" data-kind={kind} style={{ color: style.color }} />{style.label}</span>
-            ))}
+            {Object.entries(connectionStyle)
+              .filter(([kind]) => story.edges.some((edge) => connectionKind(edge.kind) === kind))
+              .map(([kind, style]) => (
+                <span key={kind}><i className="legend-link" data-kind={kind} style={{ color: style.color }} />{style.label}</span>
+              ))}
           </div>
         </div>
       </section>

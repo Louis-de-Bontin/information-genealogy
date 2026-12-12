@@ -129,7 +129,11 @@ export function compileStory({ playback, answers, documentedAt }: PlaybackRevisi
       detail: "",
       nodeIds: conclusion.evidenceNodeIds,
     };
-    events.push({ ...finding, kind: "finding", answer: { ...finding, answer: conclusion.summary } });
+    events.push({
+      ...finding,
+      kind: "finding",
+      answer: { ...finding, answer: answers?.[finding.id]?.trim() || conclusion.summary },
+    });
   }
 
   // One chapter per timestamp. The highest-priority event leads, while all eligible sources stay highlighted.

@@ -12,9 +12,11 @@ export function createGraphLayout(start: number, end: number) {
 
   return {
     yAt,
-    place(at: number, type: SourceNode["sourceType"]) {
+    place(at: number, type: SourceNode["sourceType"], id: string) {
       const y = yAt(at);
-      const preferred = sourceStyle[type].lane * 0.84;
+      let phase = 0;
+      for (const letter of id) phase = (phase * 31 + letter.charCodeAt(0)) % 997;
+      const preferred = Math.sin(y * 0.58 + phase * 0.018) * 2.35 + sourceStyle[type].lane * 0.36;
       const neighbors = occupied.filter((point) => Math.abs(point.y - y) < 0.53);
       const ranked = columns.map((x) => ({
         x,

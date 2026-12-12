@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createGraphScene } from "./graphScene";
 import type { SourceNode, SourceRelationship } from "./playback-contract";
+import type { TraceLink } from "./trace";
 
 interface GraphCanvasProps {
   nodes: SourceNode[];
@@ -11,16 +12,18 @@ interface GraphCanvasProps {
   end: number;
   cursor: number;
   focused: SourceNode | undefined;
+  trace?: { sourceId: string; links: TraceLink[] };
+  signal?: { id: string; nodeIds: string[] };
   onSelect: (id: string) => void;
   onHover: (id?: string) => void;
   onExplore: () => void;
 }
 
-export default function GraphCanvas({ nodes, edges, edgeDates, playing, start, end, cursor, focused, onSelect, onHover, onExplore }: GraphCanvasProps) {
+export default function GraphCanvas({ nodes, edges, edgeDates, playing, start, end, cursor, focused, trace, signal, onSelect, onHover, onExplore }: GraphCanvasProps) {
   const host = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLDivElement>(null);
   const scene = useRef<ReturnType<typeof createGraphScene> | null>(null);
-  const latest = useRef({ cursor, focusedId: focused?.id, onSelect, onHover, onExplore });
+  const latest = useRef({ cursor, focusedId: focused?.id, trace, signal, onSelect, onHover, onExplore });
   const [unavailable, setUnavailable] = useState(false);
   const [picks, setPicks] = useState<string[]>([]);
   const nearby = picks.flatMap((id) => {
@@ -29,8 +32,8 @@ export default function GraphCanvas({ nodes, edges, edgeDates, playing, start, e
   });
 
   useEffect(() => {
-    latest.current = { cursor, focusedId: focused?.id, onSelect, onHover, onExplore };
-  }, [cursor, focused, onSelect, onHover, onExplore]);
+    latest.current = { cursor, focusedId: focused?.id, trace, signal, onSelect, onHover, onExplore };
+  }, [cursor, focused, trace, signal, onSelect, onHover, onExplore]);
 
   useEffect(() => {
     if (!host.current || !label.current) return;
@@ -78,7 +81,9 @@ export default function GraphCanvas({ nodes, edges, edgeDates, playing, start, e
           <button type="button" className="view-button" onClick={() => { setPicks([]); scene.current?.resetView(); }}>
             Reset view
           </button>
-          <p className="orbit-help">Drag to orbit · Select a star to inspect</p>
+          <p className="orbit-help">{trace?.links.some((link) => link.later)
+            ? "Faint stars preview sources beyond this date"
+            : "Hover to trace · Click to pin · Drag to orbit"}</p>
         </>
       )}
       {nearby.length > 1 ? (
