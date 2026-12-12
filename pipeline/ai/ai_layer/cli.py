@@ -14,6 +14,7 @@ from ai_layer.exa_client import ExaNotConfigured
 from ai_layer.exa_flow import investigate_with_exa
 from ai_layer.paths import PLAYBACK_PATH
 from ai_layer.plan import query_plan
+from ai_layer.report import default_report_path, render_report
 
 
 def _print_summary(graph: dict, *, export: dict | None, judge: str, mode: str | None) -> None:
@@ -84,6 +85,14 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Print each node's role, title, and URL to stderr.",
     )
+    exa_cmd.add_argument(
+        "--md",
+        nargs="?",
+        const="",
+        default=None,
+        metavar="PATH",
+        help="Write a Markdown report. With no path, writes reports/<slug>.md in the current directory.",
+    )
 
     args = parser.parse_args(argv)
     if args.cmd == "plan":
@@ -136,9 +145,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     encoded = json.dumps(result.graph, indent=2, ensure_ascii=False) + "\n"
-    if output is None:
+    md_arg = getattr(args, "md", None)
+    if output is None and md_arg is None:
         sys.stdout.write(encoded)
-    else:
+    elif output is not None:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(encoded, encoding="utf-8")
         print(
@@ -148,6 +158,15 @@ def main(argv: list[str] | None = None) -> int:
             f"{len(result.graph['milestones'])} milestones, judge={result.judge})",
             file=sys.stderr,
         )
+    if md_arg is not None:
+        claim = args.claim if args.cmd == "exa" else ""
+        report_path = default_report_path(claim) if md_arg == "" else Path(md_arg)
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(
+            render_report(result.graph, export, mode=mode or "offline", judge=result.judge),
+            encoding="utf-8",
+        )
+        print(f"Wrote {report_path}", file=sys.stderr)
     if getattr(args, "summary", False):
         _print_summary(result.graph, export=export, judge=result.judge, mode=mode)
     return 0
