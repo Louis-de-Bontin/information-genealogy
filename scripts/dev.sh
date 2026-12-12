@@ -105,9 +105,9 @@ fi
 
 mkdir -p "$LOG_DIR"
 
-if [[ ! -d "$ROOT/frontend/node_modules" ]]; then
-  echo "dev.sh: installing frontend dependencies..."
-  (cd "$ROOT/frontend" && npm install)
+if ! (cd "$ROOT/frontend" && npm ls --depth=0 --include=dev >/dev/null 2>&1); then
+  echo "dev.sh: restoring missing or mismatched frontend dependencies..."
+  (cd "$ROOT/frontend" && npm ci --include=dev --no-audit --no-fund)
 fi
 
 BACKEND_PY=""
