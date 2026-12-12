@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "information-genealogy-exa"
 version = "0.1.0"
@@ -7,3 +11,15 @@ dependencies = [
   "pydantic>=2.0",
   "jsonschema>=4.0",
 ]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+# Two top-level packages live side by side in pipeline/exa (flat layout), so setuptools
+# auto-discovery refuses to guess. List them explicitly.
+[tool.setuptools]
+packages = ["exa_layer", "genealogy_exa"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

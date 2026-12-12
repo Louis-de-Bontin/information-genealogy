@@ -38,7 +38,9 @@ class ExaLayerOutput(BaseModel):
 
 def gather_mentions(plan: QueryPlan | str, *, cache_mode: str = "normal") -> ExaLayerOutput:
     """Run Exa queries per plan. Data engineer owns implementation."""
-    raise NotImplementedError("Implement in pipeline/exa; use Ezra offline cache for demo")
+    from exa_layer.adapter import build_output  # lazy import: adapter imports this module
+
+    return build_output(plan, cache_mode=cache_mode)
 
 
 def fetch(plan: QueryPlan) -> ExaLayerOutput:
