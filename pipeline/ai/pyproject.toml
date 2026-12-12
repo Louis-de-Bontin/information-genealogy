@@ -12,6 +12,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+live = ["exa-py>=2.30.0"]
 
 [project.scripts]
 genealogy-ai = "ai_layer.cli:main"
@@ -22,6 +23,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["ai_layer*"]
+
+[tool.setuptools.package-data]
+ai_layer = ["fixtures/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
