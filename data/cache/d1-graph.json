@@ -1,0 +1,215 @@
+{
+  "schema_version": "0.1",
+  "claim": "85% of Facebook videos are watched without sound",
+  "generated_at": "2026-12-12T05:46:01Z",
+  "mode": "cached",
+  "is_example": false,
+  "nodes": [
+    {
+      "id": "m_660b034493",
+      "kind": "doc",
+      "url": "https://digiday.com/media/silent-world-facebook-video/",
+      "source": "digiday.com",
+      "title": "85 percent of Facebook video is watched without sound - Digiday",
+      "published_at": "2016-05-17T04:00:25.000Z",
+      "snapshot_as_of": null,
+      "text": "As much as 85 percent of video views happen with the sound off, according to multiple publishers.",
+      "excerpt": "85 percent of Facebook video is watched without sound By Sahil Patel • May 17, 2016 • Facebook might be hosting upwards of 8 billion views per day on its platform, but a wide majority of that viewership is happening in silence. As much as 85 percent of video views happen with the sound off, accordin",
+      "stance": "reports_original",
+      "cluster_id": "c_origin",
+      "is_origin": true,
+      "independence": "independent"
+    },
+    {
+      "id": "m_8573e3e243",
+      "kind": "doc",
+      "url": "https://www.tubefilter.com/2016/05/17/85-percent-facebook-video-views-without-volume/",
+      "source": "tubefilter.com",
+      "title": "Report: 85% Of Facebook's Video Views Are Occurring Without Any ...",
+      "published_at": "2016-05-17T19:24:46.000Z",
+      "snapshot_as_of": null,
+      "text": "A report in Digiday surmises that 85% of Facebook video views today take place without the volume turned on.",
+      "excerpt": "A report in Digiday surmises that 85% of Facebook video views today take place without the volume turned on. (Facebook videos autoplay silently within users news feeds, and the company counts a view as just three seconds of watch time.) ... LittleThings",
+      "stance": "repeats_as_fact",
+      "cluster_id": "c_origin",
+      "is_origin": false,
+      "independence": "repetition"
+    },
+    {
+      "id": "m_1491b774fb",
+      "kind": "doc",
+      "url": "https://techcrunch.com/2016/06/14/facebook-content-and-brand-strategies-that-win-in-a-silent-auto-play-world/",
+      "source": "techcrunch.com",
+      "title": "Facebook content and brand strategies that win in a silent autoplay world | TechCrunch",
+      "published_at": "2016-06-15T01:00:26.000Z",
+      "snapshot_as_of": null,
+      "text": "A new study reports the slightly astonishing statistic that fully 85 percent of Facebook videos are played with the audio turned off.",
+      "excerpt": "A new study reports the slightly astonishing statistic that fully 85 percent of Facebook videos are played with the audio turned off.",
+      "stance": "repeats_as_fact",
+      "cluster_id": "c_mutated_all_facebook",
+      "is_origin": false,
+      "independence": "repetition"
+    },
+    {
+      "id": "m_e11a5d96df",
+      "kind": "doc",
+      "url": "https://blog.hootsuite.com/silent-video/?hootPostID=6ab42648c021a666d23d23b5205668cc",
+      "source": "blog.hootsuite.com",
+      "title": "How to Create Highly Watchable Silent Videos for Social Media",
+      "published_at": "2020-08-04T23:00:16.000Z",
+      "snapshot_as_of": null,
+      "text": "When silent autoplay is the default, 85% of videos were watched with the sound off.",
+      "excerpt": "When silent autoplay is the default, 85% of videos were watched with the sound off. That means that your audience will likely watch your video for longer if it’s quiet—and optimized for silent viewing. Users have the choice to turn autoplay sound off for",
+      "stance": "repeats_as_fact",
+      "cluster_id": "c_mutated_all_video",
+      "is_origin": false,
+      "independence": "repetition"
+    },
+    {
+      "id": "m_8ef8f198be",
+      "kind": "doc",
+      "url": "https://www.linkedin.com/posts/seanfaheyire_socialmedia-digitalmarketing-branding-activity-6709804946432286720-gu7H",
+      "source": "linkedin.com",
+      "title": "Do you know that as much as 85% of users watch video on their newsfeeds without sound? This was reported by two of Facebook's biggest video publishers LittleThings and Mic in 2016. | Seán Fahey",
+      "published_at": "2020-09-10T00:00:00.000Z",
+      "snapshot_as_of": null,
+      "text": "Do you know that as much as 85% of users watch video on their newsfeeds without sound? This was reported by two of Facebook's biggest video publishers LittleThings and Mic in 2016.",
+      "excerpt": "This was reported by two of Facebook's biggest video publishers ... Do you know that as much as 85% of users watch video on their newsfeeds without sound? This was reported by two of Facebook's biggest video publishers LittleThings and Mic in 2016.",
+      "stance": "repeats_as_fact",
+      "cluster_id": "c_origin",
+      "is_origin": false,
+      "independence": "repetition"
+    },
+    {
+      "id": "m_d519cd1e76",
+      "kind": "doc",
+      "url": "https://captiongenerator.co/reports/sound-off-video-statistics",
+      "source": "captiongenerator.co",
+      "title": "Do 85% of Videos Get Watched Without Sound? The Sound-Off Statistic, Fact-Checked (2026)",
+      "published_at": "2026-10-20T00:00:00.000Z",
+      "snapshot_as_of": null,
+      "text": "Short answer: No, there is no evidence that 85% of videos are watched without sound.",
+      "excerpt": "Caption Generator ... Short answer: No, there is no evidence that 85% of videos are watched without sound. The figure comes from a May 2016 Digiday article in which a few publishers, mainly Mic and LittleThings, said up to 85% of their own Facebook video views happened with the sound off. It was nev",
+      "stance": "questions_or_debunks",
+      "cluster_id": "c_debunk",
+      "is_origin": false,
+      "independence": "repetition"
+    },
+    {
+      "id": "m_03bc61b689",
+      "kind": "doc",
+      "url": "http://kenvietblog.blogspot.com/2016/05/cac-nha-lam-quang-cao-video-tren.html",
+      "source": "kenvietblog.blogspot.com",
+      "title": "Các nhà làm quảng cáo video trên Facebook chắc chắn phải quan tâm đến thông tin này - ChiaSeIt.Mobi",
+      "published_at": null,
+      "snapshot_as_of": null,
+      "text": "Theo nhiều nhà xuất bản cho biết, gần 85% lượt xem video được thực hiện với âm thanh bị tắt. Ví dụ như, trang LittleThings, trang này đã có trung bình 150 triệu lượt xem hàng tháng trên Facebook trong năm nay.",
+      "excerpt": "Theo nhiều nhà xuất bản cho biết, gần 85% lượt xem video được thực hiện với âm thanh bị tắt. Ví dụ như, trang LittleThings, trang này đã có trung bình 150 triệu lượt xem hàng tháng trên Facebook trong năm nay. Tuy nhiên 85% lượt xem của trang này diễn ra",
+      "stance": "repeats_as_fact",
+      "cluster_id": "c_origin",
+      "is_origin": false,
+      "independence": "repetition"
+    },
+    {
+      "id": "m_30877e1e10",
+      "kind": "doc",
+      "url": "https://www.magisto.com/reports/videos-without-sound",
+      "source": "magisto.com",
+      "title": "The New Norm: Viewing Videos Without Sound",
+      "published_at": null,
+      "snapshot_as_of": null,
+      "text": "85% of all Facebook Video Is Watched without Sound",
+      "excerpt": "The New Norm: Viewing Videos Without Sound # The New Norm: Viewing Videos Without Sound ## Report findings at a glance 85% of all Facebook Video Is Watched without Sound",
+      "stance": "repeats_as_fact",
+      "cluster_id": "c_mutated_all_facebook",
+      "is_origin": false,
+      "independence": "repetition"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "m_660b034493",
+      "target": "m_8573e3e243",
+      "type": "derived-from",
+      "confidence": 0.9,
+      "evidence": "Restates digiday.com. A report in Digiday surmises that 85% of Facebook video views today take place without the volume turned on.",
+      "diff": null
+    },
+    {
+      "id": "e2",
+      "source": "m_660b034493",
+      "target": "m_1491b774fb",
+      "type": "mutated-to",
+      "confidence": 0.62,
+      "evidence": "Wording and date differ from digiday.com. A new study reports the slightly astonishing statistic that fully 85 percent of Facebook videos are played with the audio turned off.",
+      "diff": {
+        "before": "As much as 85 percent of video views happen with the sound off, according to multiple publishers.",
+        "after": "A new study reports the slightly astonishing statistic that fully 85 percent of Facebook videos are played with the audio turned off."
+      }
+    },
+    {
+      "id": "e3",
+      "source": "m_660b034493",
+      "target": "m_e11a5d96df",
+      "type": "mutated-to",
+      "confidence": 0.62,
+      "evidence": "Wording and date differ from digiday.com. When silent autoplay is the default, 85% of videos were watched with the sound off.",
+      "diff": {
+        "before": "As much as 85 percent of video views happen with the sound off, according to multiple publishers.",
+        "after": "When silent autoplay is the default, 85% of videos were watched with the sound off."
+      }
+    },
+    {
+      "id": "e4",
+      "source": "m_660b034493",
+      "target": "m_8ef8f198be",
+      "type": "derived-from",
+      "confidence": 0.9,
+      "evidence": "Restates digiday.com. Do you know that as much as 85% of users watch video on their newsfeeds without sound? This was reported by two of Facebook's biggest video…",
+      "diff": null
+    },
+    {
+      "id": "e5",
+      "source": "m_660b034493",
+      "target": "m_d519cd1e76",
+      "type": "derived-from",
+      "confidence": 0.9,
+      "evidence": "Restates digiday.com. Short answer: No, there is no evidence that 85% of videos are watched without sound.",
+      "diff": null
+    },
+    {
+      "id": "e6",
+      "source": "m_660b034493",
+      "target": "m_03bc61b689",
+      "type": "similar-to",
+      "confidence": 0.5,
+      "evidence": "Related wording. Date order is not established. Theo nhiều nhà xuất bản cho biết, gần 85% lượt xem video được thực hiện với âm thanh bị tắt. Ví dụ như, trang LittleThings, trang này đã có…",
+      "diff": null
+    },
+    {
+      "id": "e7",
+      "source": "m_1491b774fb",
+      "target": "m_30877e1e10",
+      "type": "similar-to",
+      "confidence": 0.5,
+      "evidence": "Related wording. Date order is not established. 85% of all Facebook Video Is Watched without Sound",
+      "diff": null
+    }
+  ],
+  "summary": {
+    "origin_node_id": "m_660b034493",
+    "independent_count": 1,
+    "repetition_count": 7,
+    "key_mutations": [
+      {
+        "edge_id": "e2",
+        "description": "Publishers' own analytics became a platform-wide Facebook figure, and this page calls it a new study."
+      },
+      {
+        "edge_id": "e3",
+        "description": "The Facebook qualifier was dropped. The figure is stated about videos in general."
+      }
+    ]
+  }
+}

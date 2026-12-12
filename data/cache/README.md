@@ -6,7 +6,8 @@
 
 | Path | Contract | Producer |
 |------|----------|----------|
-| `demo-graph.json` | `contracts/graph-contract.json` | AI layer (EXAMPLE scaffold until real D1 graph) |
+| `demo-graph.json` | `contracts/graph-contract.json` | EXAMPLE scaffold. Keep this file. |
+| `d1-graph.json` | `contracts/graph-contract.json` | AI layer (`python -m ai_layer demo`). This is the graph the demo serves. |
 | `exa/` | `contracts/exa_layer_contract.json` | Data engineer live + offline replay |
 | `grok/` | (prompt hash files) | AI layer judge cache |
 

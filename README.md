@@ -12,7 +12,7 @@ cd backend && pip install -e . && fastapi dev app/main.py
 # GET http://127.0.0.1:8000/graph
 ```
 
-Frontend and Convex: see `frontend/README.md` and `convex/README.md`. Cached graph: `data/cache/demo-graph.json`.
+Frontend and Convex: see `frontend/README.md` and `convex/README.md`. The demo serves `data/cache/d1-graph.json` (AI layer). `demo-graph.json` stays as the EXAMPLE scaffold.
 
 ## Data flow
 

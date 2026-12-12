@@ -1,5 +1,7 @@
-"""AI layer: query plan and graph build."""
+"""AI layer: query plan for Exa, graph JSON for the frontend and Convex."""
 
-from ai_layer.stubs import build_graph, query_plan
+from ai_layer.engine import build_graph
+from ai_layer.models import QueryPlan, UserInput
+from ai_layer.plan import query_plan
 
-__all__ = ["query_plan", "build_graph"]
+__all__ = ["QueryPlan", "UserInput", "build_graph", "query_plan"]

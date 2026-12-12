@@ -6,7 +6,7 @@
 
 **Contract:** Response body matches `contracts/graph-contract.json`. Types in `app/models.py`.
 
-**Inputs:** Graph JSON written by AI layer to `data/cache/`.
+**Inputs:** Graph JSON written by the AI layer. Prefers `data/cache/d1-graph.json`, then `data/cache/demo-graph.json`.
 
 **Outputs:** JSON for Frontend or Vercel proxy.
 
