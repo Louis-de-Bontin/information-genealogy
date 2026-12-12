@@ -1,0 +1,1 @@
+Grok API response cache keyed by model + prompt + input hash. AI layer writes; not used at demo runtime.

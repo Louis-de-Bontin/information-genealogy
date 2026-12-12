@@ -1,6 +1,6 @@
 # Agent and human rules
 
-Project: Information Genealogy. One monorepo, four parallel roles. **Main must stay demo-able** via `data/cache/example-graph.json`.
+Project: Information Genealogy. One monorepo, four parallel roles. **Main must stay demo-able** via `data/cache/demo-graph.json`.
 
 ## Read order
 
@@ -8,7 +8,7 @@ Project: Information Genealogy. One monorepo, four parallel roles. **Main must s
 2. `docs/plan.md`
 3. `contracts/graph-contract.json` and `contracts/exa_layer_contract.json` (and human docs in `docs/`)
 4. Your folder's `README.md`
-5. Skills under `.agents/skills/` when present
+5. **Read `.agents/skills/README.md` and load the skills for your role before coding.**
 
 ## Folder ownership
 
@@ -43,7 +43,7 @@ Do not edit another role's code except integration fixes agreed in chat or a PR 
 ## Cached offline mode
 
 - `GET /graph` and static loads must keep working without network.
-- Do not delete `data/cache/example-graph.json` without a replacement that validates.
+- Do not delete `data/cache/demo-graph.json` without a replacement that validates.
 
 ## Definition of done (per task)
 

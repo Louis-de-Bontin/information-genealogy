@@ -12,7 +12,7 @@ cd backend && pip install -e . && fastapi dev app/main.py
 # GET http://127.0.0.1:8000/graph
 ```
 
-Frontend and Convex: see `frontend/README.md` and `convex/README.md`. Cached graph: `data/cache/example-graph.json`.
+Frontend and Convex: see `frontend/README.md` and `convex/README.md`. Cached graph: `data/cache/demo-graph.json`.
 
 ## Data flow
 
@@ -29,6 +29,6 @@ flowchart LR
   cache --> ui
 ```
 
-**Cached path (demo default):** skip live Exa/Grok; load `data/cache/example-graph.json` via backend or static file. Must work offline at hour 6.
+**Cached path (demo default):** skip live Exa/Grok; load `data/cache/demo-graph.json` via backend or static file. Must work offline at hour 6.
 
 Team rules: `AGENTS.md`. Plan: `docs/plan.md`. Decisions: `DECISIONS.md`.

@@ -14,7 +14,8 @@ Human docs: `docs/graph-contract.md`, `docs/exa-layer.md`.
 **Validate graph output:**
 
 ```bash
-python scripts/validate_graph.py data/cache/example-graph.json
+python3 scripts/validate_graph.py
+# or: python3 .agents/skills/graph-contract/validate_graph.py data/cache/demo-graph.json
 ```
 
 **Do not touch:** Schema contents without cross-team review. Copy downstream types from here; do not fork field names.

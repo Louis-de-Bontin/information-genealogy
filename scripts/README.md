@@ -6,9 +6,9 @@
 
 | Script | Use |
 |--------|-----|
-| `validate_graph.py` | JSON Schema check against `contracts/graph-contract.json` |
+| `validate_graph.py` | Schema + semantic checks (delegates to `.agents/skills/graph-contract/validate_graph.py`) |
 
 ```bash
 pip install jsonschema
-python scripts/validate_graph.py
+python3 scripts/validate_graph.py
 ```

@@ -1,0 +1,1 @@
+Exa API response cache. Data engineer writes here; offline mode reads only this tree (`exa-snapshot` skill).

@@ -9,7 +9,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-_DEFAULT_GRAPH = _REPO_ROOT / "data" / "cache" / "example-graph.json"
+_DEFAULT_GRAPH = _REPO_ROOT / "data" / "cache" / "demo-graph.json"
 _DEMO_CLAIM = "85% of Facebook videos are watched without sound"
 
 app = FastAPI(title="Information Genealogy API", version="0.1.0")
