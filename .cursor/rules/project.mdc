@@ -1,0 +1,6 @@
+---
+description: Information Genealogy monorepo rules
+alwaysApply: true
+---
+
+Read and follow [AGENTS.md](../../AGENTS.md) for ownership, contracts, branches, secrets, offline demo, and validation.
