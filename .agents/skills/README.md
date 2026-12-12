@@ -12,11 +12,12 @@ Skills for coding agents and humans on this repo. Each folder has a `SKILL.md` (
 
 | Role | Load |
 |---|---|
-| 1 Frontend | `reactflow-provenance-graph`, `react-best-practices`, `typescript-best-practices`, `convex`, `convex-graph-schema`, `convex-design`, `convex-reviewer`, `convex-env`, `convex-seed`, `convex-docs`, `convex-expert`, `convex-deploy-guard`, `vercel-cli`, `graph-contract`, `offline-demo-mode` |
+| 1 Frontend | `reactflow-provenance-graph`, `react-best-practices`, `typescript-best-practices`, `ux-skill`, `convex`, `convex-graph-schema`, `convex-design`, `convex-reviewer`, `convex-env`, `convex-seed`, `convex-docs`, `convex-expert`, `convex-deploy-guard`, `vercel-cli`, `graph-contract`, `offline-demo-mode` |
 | 2 Data engineer | `exa-snapshot`, `build-with-exa`, `exa-layer-contract`, `offline-demo-mode` |
 | 3 AI layer | `grok-llm-judge`, `graph-contract`, `exa-layer-contract`, `fastapi` and `vercel-functions` (backend glue), `offline-demo-mode` |
-| 4 PM | `offline-demo-mode`, `elevenlabs-narration`, `elevenlabs-text-to-speech`, `graph-contract`, `technical-writing` |
-| Everyone | `technical-writing` for any doc, PR or commit message |
+| 4 PM | `offline-demo-mode`, `elevenlabs-narration`, `elevenlabs-text-to-speech`, `graph-contract`, `technical-writing`, `unslop` (pitch script and docs) |
+| Everyone | `technical-writing` for any doc, PR or commit message; `unslop` for docs and UI copy |
+| Reference only | `appllama-app-design-skill` (Expo / React Native; our app is web, not mobile native) |
 
 ## Inventory
 
@@ -32,6 +33,7 @@ Skills for coding agents and humans on this repo. Each folder has a `SKILL.md` (
 | `reactflow-provenance-graph` | React Flow plus dagre graph, node and edge mapping, diff panel. |
 | `convex-graph-schema` | Convex tables vs the contract, streaming, limits. |
 | `elevenlabs-narration` | The single pre-generated narration mp3. |
+| `ux-skill` | Web dashboard and landing anti-slop rules (Laith0003/ux-skill; CLI optional). |
 
 ### Official skills, copied (one rename noted)
 
@@ -51,6 +53,9 @@ Skills for coding agents and humans on this repo. Each folder has a `SKILL.md` (
 | `vercel-cli` | Vercel CLI skill (deployment and env references), condensed with repo rules |
 | `vercel-functions` | Vercel Functions skill and `docs/stack/vercel-deploy.md`, limited to FastAPI and limits |
 | `technical-writing` | pstack technical-writing, cut to a short note |
+| `unslop` | pstack unslop (AI writing patterns to cut). |
+| `ux-skill` | Laith0003/ux-skill (hard rules vendored; CLI section adapted for this repo). |
+| `appllama-app-design-skill` (reference only) | Appllama (appllama.io), MIT v1.3.0. Mobile native patterns; not the primary stack here. |
 
 ## Not included, on purpose
 
