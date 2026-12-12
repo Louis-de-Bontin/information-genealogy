@@ -1,4 +1,4 @@
-import type { SourceNode, SourceRelationship } from "./playback-contract";
+import type { SourceNode, SourceRelationship } from "../types/playback";
 
 export interface TraceLink {
   edge: SourceRelationship;

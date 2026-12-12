@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from pathlib import Path
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
@@ -13,7 +14,26 @@ from pydantic import BaseModel, Field
 log = logging.getLogger("backend")
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-_DEFAULT_PLAYBACK = _REPO_ROOT / "data" / "cache" / "demo-playback.json"
+
+
+def _load_env_file(path: Path) -> None:
+    """Load KEY=VALUE lines from the repo .env without overriding the shell."""
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip().removeprefix("export ").strip()
+        value = value.strip().strip('"').strip("'")
+        if key and value and key not in os.environ:
+            os.environ[key] = value
+
+
+_load_env_file(_REPO_ROOT / ".env")
+_load_env_file(_REPO_ROOT / ".env.local")
+_DEFAULT_PLAYBACK = _REPO_ROOT / "data" / "cache" / "demo-claim-playback.real.json"
 
 app = FastAPI(title="Information Genealogy API", version="0.2.0")
 
@@ -30,13 +50,15 @@ app.add_middleware(
 
 def _load_demo_playback() -> dict:
     if not _DEFAULT_PLAYBACK.is_file():
-        raise HTTPException(status_code=500, detail="demo-playback.json missing")
+        raise HTTPException(status_code=500, detail=f"{_DEFAULT_PLAYBACK.name} missing")
     return json.loads(_DEFAULT_PLAYBACK.read_text(encoding="utf-8"))
 
 
 @app.get("/health")
-async def health() -> dict[str, str]:
-    return {"status": "ok"}
+async def health() -> dict:
+    from app.pipeline import pipeline_config
+
+    return {"status": "ok", **pipeline_config()}
 
 
 @app.get("/playback")
@@ -51,6 +73,45 @@ async def playback(
 async def graph_legacy() -> dict:
     """Legacy route: returns InvestigationPlayback-shaped JSON."""
     return _load_demo_playback()
+
+
+class InvestigateBody(BaseModel):
+    input: str = Field(min_length=1, max_length=2000)
+    refresh: bool = False
+
+
+@app.post("/investigate")
+def investigate(body: InvestigateBody) -> dict:
+    """Run the live pipeline: Exa search -> Grok judge -> InvestigationPlayback.
+
+    Sync on purpose: FastAPI runs it in a worker thread, so a 30-60 s run does
+    not block /health. Finished runs are saved under data/cache/runs/ and
+    reused for the same input unless `refresh` is true.
+    """
+    from app.pipeline import PipelineError, run_pipeline
+
+    try:
+        return run_pipeline(body.input.strip(), refresh=body.refresh)
+    except PipelineError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+
+@app.get("/runs")
+def runs() -> list[dict]:
+    """Saved live runs (data/cache/runs), newest first."""
+    from app.pipeline import list_runs
+
+    return list_runs()
+
+
+@app.get("/runs/{run_id}")
+def run_detail(run_id: str) -> dict:
+    from app.pipeline import PipelineError, load_run
+
+    try:
+        return load_run(run_id)
+    except PipelineError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
 
 
 class RunInvestigationBody(BaseModel):

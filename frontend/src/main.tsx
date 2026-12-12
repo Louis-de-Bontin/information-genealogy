@@ -1,28 +1,18 @@
 import { ConvexProvider, ConvexReactClient } from "convex/react";
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { App } from "./App";
+import { convexUrl } from "./config";
+import { App } from "./app/App";
 import "./styles.css";
 
-const DevStatus = lazy(() => import("./DevStatus"));
+const DevStatus = lazy(() => import("./status/DevStatus"));
 const isStatusPage = /^\/status\/?$/.test(window.location.pathname);
-
-function resolveConvexUrl() {
-  const fromVite = import.meta.env.VITE_CONVEX_URL?.trim();
-  if (fromVite) return fromVite;
-  const fromRepo = typeof __APP_CONVEX_URL__ === "string" ? __APP_CONVEX_URL__.trim() : "";
-  return fromRepo || "";
-}
-
-const convexUrl = resolveConvexUrl();
 const convex = convexUrl ? new ConvexReactClient(convexUrl) : null;
 
 const root = document.getElementById("root");
-if (!root) {
-  throw new Error("Missing #root");
-}
+if (!root) throw new Error("Missing #root");
 
-const tree = (
+createRoot(root).render(
   <StrictMode>
     {isStatusPage ? (
       <Suspense fallback={<p role="status">Loading local status</p>}>
@@ -35,7 +25,5 @@ const tree = (
     ) : (
       <App />
     )}
-  </StrictMode>
+  </StrictMode>,
 );
-
-createRoot(root).render(tree);

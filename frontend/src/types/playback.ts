@@ -8,4 +8,4 @@ export type {
   SourceRelationship,
   TimelineMilestone,
   Timestamp,
-} from "../../contracts/playback-contract";
+} from "../../../contracts/playback-contract";

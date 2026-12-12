@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createGraphScene } from "./graphScene";
-import type { SourceNode, SourceRelationship } from "./playback-contract";
-import type { TraceLink } from "./trace";
+import type { SourceNode, SourceRelationship } from "../types/playback";
+import type { TraceLink } from "../investigation/trace";
 
 interface GraphCanvasProps {
   nodes: SourceNode[];

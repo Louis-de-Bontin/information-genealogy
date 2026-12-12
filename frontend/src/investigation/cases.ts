@@ -1,5 +1,4 @@
-import { demoClaimRealPlayback } from "../../contracts/fixtures/demo-claim-real";
-import { fictionalPlayback } from "../../contracts/fixtures/riverton";
+import { demoClaimRealPlayback } from "../../../contracts/fixtures/demo-claim-real";
 import type { PlaybackRevision } from "./story";
 
 export interface FeaturedFinding {
@@ -17,34 +16,10 @@ export interface CachedCase {
   finding?: FeaturedFinding;
 }
 
-export const rivertonCase: CachedCase = {
-  id: "riverton",
-  label: "Riverton transit",
-  notice: "Fictional investigation",
-  finding: {
-    heading: "The pilot tracked driving frequency",
-    detail: "The statistic covered 120 bus-pilot participants. The research never measured how many people across Riverton stopped driving.",
-    sources: [
-      { id: "city-clarification", quote: "The survey covered pilot participants. It measured driving less often." },
-    ],
-  },
-  revision: {
-    id: "riverton-fixture-v1",
-    playback: fictionalPlayback,
-    answers: {
-      "pilot-is-earliest-observed": "The pilot measured how often 120 participants drove. It did not measure how many commuters stopped driving.",
-      "daily-changes-the-claim": "A newspaper reports a citywide drop, but the pilot only shows that some participants drove less often.",
-      "city-responds": "The transit office confirms that the statistic applies to pilot participants.",
-      "daily-retracts": "The Daily has withdrawn the citywide figure. How many commuters stopped driving remains unknown.",
-      conclusion: "Riverton Daily retracted its citywide claim. Forty percent of the pilot participants surveyed said they drove less often.",
-    },
-  },
-};
-
 export const stageCase: CachedCase = {
   id: "mario",
-  label: "Mario Nawfal post",
-  notice: "Cached research · No live search",
+  label: "Mario Nawfal post (saved research)",
+  notice: "Saved research from earlier live Exa + Grok runs",
   finding: {
     heading: "How the wording changed",
     detail: "The Times went from one reported briefing to at least two. Some relays changed “did not want to intervene” to “refused.” Later reporting found disagreement over what the intelligence showed.",
@@ -97,17 +72,4 @@ export const stageCase: CachedCase = {
   },
 };
 
-export const cachedCases: readonly CachedCase[] = [stageCase, rivertonCase];
-
-function normalize(input: string) {
-  return input.trim().replace(/\s+/g, " ").toLowerCase();
-}
-
-export function findCachedCase(input: string) {
-  const key = normalize(input);
-  return cachedCases.find(({ label, revision: { playback } }) =>
-    [label, playback.investigation.question, playback.investigation.claim ?? ""].some(
-      (accepted) => accepted && normalize(accepted) === key,
-    ),
-  );
-}
+export const cachedCases: readonly CachedCase[] = [stageCase];

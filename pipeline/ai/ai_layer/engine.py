@@ -103,9 +103,35 @@ def _sentences(text: str) -> list[str]:
     return [part.strip() for part in parts if part.strip()]
 
 
-def _sentence_score(sentence: str, title: str | None) -> int:
-    low = sentence.lower()
+_STOPWORDS = {
+    "that", "this", "with", "from", "have", "were", "been", "they", "their", "about",
+    "while", "which", "would", "could", "should", "there", "these", "those", "into",
+    "than", "then", "when", "what", "will", "also", "said", "says", "more", "most",
+}
+
+
+def _claim_terms(claim: str) -> set[str]:
+    words = re.findall(r"[a-z0-9']+", claim.lower())
+    return {word for word in words if len(word) > 3 and word not in _STOPWORDS}
+
+
+def _claim_score(low: str, claim: str) -> int:
+    """Overlap with the claim being traced: its numbers and its content words."""
+    if not claim:
+        return 0
     score = 0
+    for figure in set(re.findall(r"\d+(?:\.\d+)?", claim)):
+        if re.search(rf"(?<![\d.]){re.escape(figure)}(?![\d])", low):
+            score += 3
+    terms = _claim_terms(claim)
+    if terms:
+        score += min(4, sum(1 for term in terms if term in low))
+    return score
+
+
+def _sentence_score(sentence: str, title: str | None, claim: str = "") -> int:
+    low = sentence.lower()
+    score = _claim_score(low, claim)
     if re.search(r"85\s*(%|percent)|eighty-five|85%", low):
         score += 5
     elif re.search(r"\b85\b", low):
@@ -127,6 +153,9 @@ def _sentence_score(sentence: str, title: str | None) -> int:
         score += 2
     if any(cue in low for cue in _DEBUNK_CUES):
         score += 6
+    if "according to" in low:
+        # A sentence that names who stands behind the claim is the better quote.
+        score += 2
     if title and title.lower()[:48] in low:
         score -= 4
     if " by " in low and re.search(r"\b20\d\d\b", low):
@@ -157,14 +186,14 @@ def _candidate_sentences(mention: dict[str, Any]) -> list[str]:
     return sentences
 
 
-def extract_quote(mention: dict[str, Any]) -> str:
+def extract_quote(mention: dict[str, Any], claim: str = "") -> str:
     """Claim sentence, plus the next sentence when it carries attribution or a rebuttal."""
     title = mention.get("title")
     sentences = _candidate_sentences(mention)
     if not sentences:
         return _clean(str(mention.get("snippet") or title or "")) or "No quoted claim in the passage."
 
-    scores = [_sentence_score(sentence, str(title) if title else None) for sentence in sentences]
+    scores = [_sentence_score(sentence, str(title) if title else None, claim) for sentence in sentences]
     best_i = max(range(len(sentences)), key=lambda index: scores[index])
     if scores[best_i] <= 0:
         best_i = 0
@@ -324,6 +353,7 @@ def judge_offline(
     exa_output: dict[str, Any],
 ) -> list[Judgment]:
     """Deterministic labels. The Digiday -> TechCrunch pair is the pitch check."""
+    claim = _claim_text(exa_output)
     origin_candidate = (exa_output.get("origin_candidate") or {}).get("mention_id")
     origin_id = origin_candidate if any(m.get("id") == origin_candidate for m in mentions) else None
     if origin_id is None:
@@ -335,7 +365,7 @@ def judge_offline(
 
     drafts: list[Judgment] = []
     for mention in mentions:
-        text = extract_quote(mention)
+        text = extract_quote(mention, claim)
         is_origin = mention.get("id") == origin_id
         debunk = _is_debunk(text)
         mutation = None if is_origin else _scope_mutation(text)
@@ -746,8 +776,8 @@ For every other node pick one earlier parent_id and one edge_type:
 - similar-to: related wording, but lineage is not established, or the page has no usable date.
 - none: the page is not about this claim.
 
-A page that names Digiday, LittleThings, Mic, or "multiple publishers" is derived-from, not mutated-to, unless it is rejecting the figure.
-stance is how the page treats the claim. cluster_id is c_origin, c_mutated_all_facebook, c_mutated_all_video, c_debunk, or another c_ snake_case id.
+A page that names an earlier outlet, study or person as the source of the claim is derived-from, not mutated-to, unless it is rejecting the claim.
+stance is how the page treats the claim. cluster_id is c_origin, c_debunk, c_mutated_<short_scope> for a changed version, or another c_ snake_case id.
 independence is independent only when the page brings its own measurement. Otherwise repetition.
 parent_id must be an earlier node. confidence is between 0 and 1. evidence is one short sentence for an edge tooltip."""
 
@@ -790,7 +820,67 @@ def build_graph_result(
     from ai_layer.playback import to_playback
 
     playback = to_playback(exa_output, selected, judgments)
+    if used == "grok" and playback.get("conclusion"):
+        try:
+            _conclude_with_grok(exa_output, playback)
+        except GrokUnavailable as exc:
+            warnings.append(f"Grok conclusion failed; kept the rule-based summary. {exc}")
+        except Exception as exc:  # noqa: BLE001
+            warnings.append(f"Grok conclusion failed ({exc.__class__.__name__}); kept the rule-based summary.")
     return BuildResult(graph=playback, judge=used, warnings=warnings)
+
+
+_CONCLUSION_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["assessment", "summary", "unresolved"],
+    "properties": {
+        "assessment": {"type": "string", "enum": ["supported", "contradicted", "mixed", "unresolved"]},
+        "summary": {"type": "string"},
+        "unresolved": {"type": "array", "items": {"type": "string"}},
+    },
+}
+
+_CONCLUSION_SYSTEM = """You write the finding for a claim-provenance investigation. Use only the source quotes given.
+assessment: supported when the sources back the claim as stated, contradicted when they reject it, mixed when later versions changed or overstated it, unresolved when the sources cannot settle it.
+summary: two plain sentences at most. Say where the claim first appeared among these sources and how it changed. Name outlets, not node ids.
+unresolved: up to three short open questions. Empty when nothing is open."""
+
+
+def _conclude_with_grok(exa_output: dict[str, Any], playback: dict[str, Any]) -> None:
+    """Replace the rule-based conclusion text with Grok's reading of the quotes."""
+    nodes = sorted(
+        playback.get("nodes") or [],
+        key=lambda node: (node.get("at") is None, node.get("at") or 0),
+    )
+    payload = {
+        "claim": _claim_text(exa_output),
+        "sources": [
+            {
+                "publisher": node.get("publisher"),
+                "published_ms": node.get("at"),
+                "role": node.get("role"),
+                "quote": _short(str(node.get("excerpt") or ""), 400),
+            }
+            for node in nodes[:MAX_NODES]
+        ],
+    }
+    raw = complete_json(
+        model=judge_model(),
+        system=_CONCLUSION_SYSTEM,
+        user=json_dumps(payload),
+        schema_name="genealogy_conclusion",
+        schema=_CONCLUSION_SCHEMA,
+        max_completion_tokens=1024,
+    )
+    conclusion = playback["conclusion"]
+    summary = str(raw.get("summary") or "").strip()
+    if summary:
+        conclusion["summary"] = summary
+    if raw.get("assessment") in {"supported", "contradicted", "mixed", "unresolved"}:
+        conclusion["assessment"] = raw["assessment"]
+    unresolved = [str(item).strip() for item in raw.get("unresolved") or [] if str(item).strip()]
+    conclusion["unresolved"] = unresolved[:3]
 
 
 def build_graph(exa_output: dict[str, Any], *, judge: str | None = None) -> dict[str, Any]:

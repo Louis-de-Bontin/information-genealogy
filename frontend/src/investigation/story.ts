@@ -1,4 +1,4 @@
-import type { InvestigationPlayback, ReactionBucket, SourceNode, SourceRelationship, TimelineMilestone, Timestamp } from "./playback-contract";
+import type { InvestigationPlayback, ReactionBucket, SourceNode, SourceRelationship, TimelineMilestone, Timestamp } from "../types/playback";
 
 export interface PlaybackRevision {
   id: string;
