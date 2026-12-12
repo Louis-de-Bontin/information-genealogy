@@ -1,0 +1,30 @@
+---
+name: exa-layer-contract
+description: Shape of the Data role output (exa_layer_contract.json v0.1) that the AI layer consumes, and how its fields map into graph nodes. Use when reading Exa layer output, building nodes from mentions, or changing the Data to AI handoff.
+---
+
+# Exa layer contract (Data role -> AI layer)
+
+Schema: `contracts/exa_layer_contract.json` (v0.1, JSON Schema 2020-12 plus one real example). Producer: Data role (`pipeline/exa/`). Consumer: AI layer (`pipeline/ai/`). Call `gather_mentions(input, claim=None, cache_mode="offline")` to get it. CLI: `python pipeline/exa/exa_layer.py "<claim>" --mode offline --out out.json`.
+
+## Top-level fields
+
+`schema_version`, `generated_at`, `input` (kind, raw, claim_text, claim_source), `seed_page`, `searches[]` (role: seed, main, recent_window, origin_window, synthesis, snapshot_search), `snapshot` (enabled, as_of, status), `mentions[]`, `origin_candidate`, `timeline`, `exa_synthesis`, `budget`, `warnings`, `provenance`.
+
+## Mention fields
+
+`id` (m_ + 10 hex, sha1 of the normalized URL), `url`, `domain`, `platform`, `title`, `author`, `published_date`, `date_quality` (`ok`, `missing`, `suspect_url_year_mismatch`), `highlights[]`, `snippet`, `found_by[]`, `rank`, `snapshot_version_date`, `is_seed`, `figures[]`, `claim_figure_match`, `names_origin_domain`.
+
+Mentions are flat, one per distinct URL, sorted by date with undated last. Nulls mean Exa returned nothing. Nothing is guessed.
+
+## Rules for the AI layer
+
+1. Credibility is not in this data. Exa gives no score. Compute signals downstream and label them as computed.
+2. `origin_candidate` is a heuristic (earliest well-dated mention with the claim figure). Check it, do not trust it.
+3. `exa_synthesis` and `seed_page.stance` are LLM output and can flip between runs. Use as hints only.
+4. Drop mentions with `claim_figure_match === false`. Put `missing` and `suspect` dates in the side list (`published_at: null`).
+5. The mapping to the graph is in the `graph-contract` doc, section "Field mapping from the Exa layer".
+
+## Changing it
+
+Same rule as every contract: PR with schema, doc and `DECISIONS.md` entry. Ask the AI layer owner to review before merge.

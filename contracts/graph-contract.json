@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "graph_contract",
+  "title": "Information Genealogy: graph JSON contract v0.1 (Claim Engine to Frontend)",
+  "description": "One provenance graph for one claim. Produced by the Claim Engine from Ezra's exa_layer_contract.json (v0.1), served by GET /graph?claim=..., stored in /data for the cached demo, and loaded into Convex for the live build. Human doc: graph-contract.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "claim",
+    "generated_at",
+    "mode",
+    "nodes",
+    "edges",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "claim": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The claim as the user typed it. Maps from exa input.claim_text, falling back to input.raw."
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "mode": {
+      "enum": [
+        "live",
+        "cached"
+      ],
+      "description": "cached = served from /data or static JSON, no live API call. Convex calls this 'replay'."
+    },
+    "is_example": {
+      "type": "boolean",
+      "description": "True when any field is illustrative rather than sourced. The UI must show an EXAMPLE label when true."
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    }
+  },
+  "$defs": {
+    "stance": {
+      "description": "Reused from Ezra's seed_page.stance. Null when not judged.",
+      "enum": [
+        "repeats_as_fact",
+        "questions_or_debunks",
+        "reports_original",
+        "unclear",
+        null
+      ]
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "url",
+        "source",
+        "title",
+        "published_at",
+        "snapshot_as_of",
+        "text",
+        "excerpt",
+        "stance",
+        "cluster_id",
+        "is_origin",
+        "independence"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "For doc nodes, reuse the Exa mention id (m_ + 10 hex) so the node traces back to the Exa cache. A claim node cut from a doc uses the mention id plus a suffix, e.g. m_660b034493_c2."
+        },
+        "kind": {
+          "enum": [
+            "doc",
+            "claim"
+          ],
+          "description": "doc = one page stating the claim. claim = a distinct statement extracted from a page, used only when one page states two or more variants."
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "description": "From mentions[].url."
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Domain without www, from mentions[].domain."
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "From mentions[].title."
+        },
+        "published_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "From mentions[].published_date. Exa's estimate. Null when missing or when date_quality is suspect_url_year_mismatch. The frontend keeps null-dated nodes off the timeline."
+        },
+        "snapshot_as_of": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "From mentions[].snapshot_version_date. Set only when the text came from an Exa Snapshot cutoff."
+        },
+        "text": {
+          "type": "string",
+          "description": "The claim as this node states it, quoted from the page."
+        },
+        "excerpt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Surrounding passage for the node detail panel. From mentions[].snippet or a highlight."
+        },
+        "stance": {
+          "$ref": "#/$defs/stance"
+        },
+        "cluster_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Group of nodes that state the same variant. Same cluster means repetition of one wording."
+        },
+        "is_origin": {
+          "type": "boolean",
+          "description": "True for the earliest detectable source. Starts from exa origin_candidate, then checked by the Claim Engine."
+        },
+        "independence": {
+          "enum": [
+            "independent",
+            "repetition",
+            "unknown"
+          ],
+          "description": "independent = brings its own data or measurement. repetition = restates an earlier source. unknown = not judged."
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "source",
+        "target",
+        "type",
+        "confidence",
+        "evidence",
+        "diff"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "description": "Node id of the earlier node."
+        },
+        "target": {
+          "type": "string",
+          "description": "Node id of the later node. Every edge points from earlier to later in time."
+        },
+        "type": {
+          "enum": [
+            "derived-from",
+            "similar-to",
+            "mutated-to"
+          ],
+          "description": "derived-from = target restates source. mutated-to = target changes the meaning of source. similar-to = related wording, lineage not established."
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "evidence": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Short reason shown on hover, e.g. 'Tubefilter: A report in Digiday surmises...' or 'cites digiday.com'."
+        },
+        "diff": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "before",
+            "after"
+          ],
+          "description": "Required for mutated-to, null otherwise.",
+          "properties": {
+            "before": {
+              "type": "string"
+            },
+            "after": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "type": {
+            "const": "mutated-to"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "diff": {
+            "type": "object"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "diff": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin_node_id",
+        "independent_count",
+        "repetition_count",
+        "key_mutations"
+      ],
+      "properties": {
+        "origin_node_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Id of the node with is_origin true. Null when no origin was found."
+        },
+        "independent_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Nodes with independence = independent."
+        },
+        "repetition_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Nodes with independence = repetition."
+        },
+        "key_mutations": {
+          "type": "array",
+          "description": "The mutations the pitch names, in time order.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "edge_id",
+              "description"
+            ],
+            "properties": {
+              "edge_id": {
+                "type": "string",
+                "description": "Id of a mutated-to edge."
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

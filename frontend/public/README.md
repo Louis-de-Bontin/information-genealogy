@@ -1,0 +1,1 @@
+Static assets for Vercel. PM commits `narration.mp3` here after generation (D7). The cached demo graph can also be copied here for static load if needed.

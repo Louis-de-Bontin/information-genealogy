@@ -1,0 +1,14 @@
+[project]
+name = "information-genealogy-backend"
+version = "0.1.0"
+description = "Thin FastAPI glue for cached provenance graphs"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi[standard]>=0.115.0",
+  "pydantic>=2.0",
+  "jsonschema>=4.0",
+]
+
+[tool.vercel]
+entrypoint = "app.main:app"

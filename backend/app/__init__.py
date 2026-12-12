@@ -1,0 +1,1 @@
+"""FastAPI app: serves cached graph JSON by default."""
