@@ -10,8 +10,40 @@ from pathlib import Path
 from ai_layer.checks import validate_graph
 from ai_layer.demo_input import load_demo_exa
 from ai_layer.engine import build_graph_result
+from ai_layer.exa_client import ExaNotConfigured
+from ai_layer.exa_flow import investigate_with_exa
 from ai_layer.paths import PLAYBACK_PATH
 from ai_layer.plan import query_plan
+
+
+def _print_summary(graph: dict, *, export: dict | None, judge: str, mode: str | None) -> None:
+    """One line of counts, then role, title, and URL for each node. Stderr, so JSON on stdout stays intact."""
+    nodes = graph.get("nodes") or []
+    edges = graph.get("edges") or []
+    milestones = graph.get("milestones") or []
+    bits = [
+        f"{len(nodes)} nodes",
+        f"{len(edges)} edges",
+        f"{len(milestones)} milestones",
+        f"judge={judge}",
+    ]
+    if mode:
+        bits.append(f"mode={mode}")
+    if export is not None:
+        bits.append(f"{len(export.get('searches') or [])} searches")
+        bits.append(f"{len(export.get('mentions') or [])} mentions")
+    print(", ".join(bits), file=sys.stderr)
+    roles: dict[str, int] = {}
+    for node in nodes:
+        role = str(node.get("role") or "")
+        roles[role] = roles.get(role, 0) + 1
+    if roles:
+        print(
+            "roles: " + ", ".join(f"{role} {roles[role]}" for role in sorted(roles)),
+            file=sys.stderr,
+        )
+    for node in nodes:
+        print(f"{node.get('role')}\t{node.get('title')}\t{node.get('url')}", file=sys.stderr)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -37,6 +69,26 @@ def main(argv: list[str] | None = None) -> int:
     demo.add_argument("-o", "--output", type=Path, default=PLAYBACK_PATH)
     demo.add_argument("--judge", default="offline", choices=["offline", "grok"])
 
+    exa_cmd = sub.add_parser(
+        "exa",
+        help="Run Exa and write InvestigationPlayback. Mock when EXA_API_KEY is unset.",
+    )
+    exa_cmd.add_argument("claim", help="Claim text or http(s) URL.")
+    exa_cmd.add_argument("--mode", choices=["mock", "live"], default=None)
+    exa_cmd.add_argument("-o", "--output", type=Path, default=None)
+    exa_cmd.add_argument(
+        "--exa-out",
+        type=Path,
+        default=None,
+        help="Also write the exa_layer_contract JSON built from the Exa results.",
+    )
+    exa_cmd.add_argument("--judge", default="offline", choices=["offline", "grok"])
+    exa_cmd.add_argument(
+        "--summary",
+        action="store_true",
+        help="Print each node's role, title, and URL to stderr.",
+    )
+
     args = parser.parse_args(argv)
     if args.cmd == "plan":
         planned = query_plan(
@@ -49,14 +101,35 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write("\n")
         return 0
 
-    if args.cmd == "demo":
+    export = None
+    mode = None
+    if args.cmd == "exa":
+        try:
+            run = investigate_with_exa(args.claim, mode=args.mode, judge=args.judge)
+        except (ExaNotConfigured, ValueError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
+        export = run.export
+        mode = run.mode
+        for warning in run.export.get("warnings") or []:
+            print(warning, file=sys.stderr)
+        if args.exa_out is not None:
+            args.exa_out.parent.mkdir(parents=True, exist_ok=True)
+            args.exa_out.write_text(
+                json.dumps(run.export, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+            print(f"Wrote {args.exa_out} (mode={run.mode})", file=sys.stderr)
+        result = run.result
+        output = args.output
+    elif args.cmd == "demo":
         exa = load_demo_exa()
         output = args.output
+        result = build_graph_result(exa, judge=args.judge)
     else:
         exa = json.loads(args.exa_json.read_text(encoding="utf-8"))
         output = args.output
-
-    result = build_graph_result(exa, judge=args.judge)
+        result = build_graph_result(exa, judge=args.judge)
     for warning in result.warnings:
         print(warning, file=sys.stderr)
     errors = validate_graph(result.graph)
@@ -73,9 +146,14 @@ def main(argv: list[str] | None = None) -> int:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(encoded, encoding="utf-8")
         print(
-            f"Wrote {output} ({len(result.graph['nodes'])} nodes, judge={result.judge})",
+            "Wrote "
+            f"{output} ({len(result.graph['nodes'])} nodes, "
+            f"{len(result.graph['edges'])} edges, "
+            f"{len(result.graph['milestones'])} milestones, judge={result.judge})",
             file=sys.stderr,
         )
+    if getattr(args, "summary", False):
+        _print_summary(result.graph, export=export, judge=result.judge, mode=mode)
     return 0
 
 
