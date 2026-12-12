@@ -20,7 +20,9 @@ _MILESTONES = {
     "official_response",
     "correction",
 }
-_ASSESSMENTS = {"corroborated", "unverified", "disputed", "retracted", "mixed", "unresolved"}
+_ASSESSMENTS = {"supported", "contradicted", "mixed", "unresolved"}
+_STATUSES = {"queued", "researching", "ready", "failed"}
+_REACTIONS = {"pending", "available", "unavailable"}
 
 
 def validate_playback(playback: dict[str, Any]) -> list[str]:
@@ -28,8 +30,10 @@ def validate_playback(playback: dict[str, Any]) -> list[str]:
     investigation = playback.get("investigation")
     if not isinstance(investigation, dict):
         return ["investigation must be an object"]
-    if not investigation.get("claim") and not investigation.get("question"):
-        errors.append("investigation needs a claim or question")
+    if investigation.get("status") not in _STATUSES:
+        errors.append(f"investigation.status {investigation.get('status')!r} is not in the handoff")
+    if "isExample" in investigation:
+        errors.append("investigation.isExample is not in the handoff contract")
 
     nodes = playback.get("nodes")
     edges = playback.get("edges")
@@ -60,17 +64,25 @@ def validate_playback(playback: dict[str, Any]) -> list[str]:
         if not isinstance(evidence.get("quote"), str):
             errors.append(f"{edge.get('id')}: evidence.quote must be a string")
 
+    edge_ids = {edge.get("id") for edge in edges}
     for milestone in milestones:
         if milestone.get("kind") not in _MILESTONES:
             errors.append(f"{milestone.get('id')}: bad milestone kind")
+        if not isinstance(milestone.get("title"), str) or not isinstance(milestone.get("detail"), str):
+            errors.append(f"{milestone.get('id')}: milestone needs title and detail")
         if not isinstance(milestone.get("at"), int):
             errors.append(f"{milestone.get('id')}: milestone at must be unix ms")
         for node_id in milestone.get("nodeIds") or []:
             if node_id not in ids:
                 errors.append(f"{milestone.get('id')}: unknown node {node_id}")
+        if not isinstance(milestone.get("edgeIds"), list):
+            errors.append(f"{milestone.get('id')}: milestone needs edgeIds")
+        for edge_id in milestone.get("edgeIds") or []:
+            if edge_id not in edge_ids:
+                errors.append(f"{milestone.get('id')}: unknown edge {edge_id}")
 
     reaction = playback.get("reaction") or {}
-    if reaction.get("status") not in {"available", "unavailable", "not_applicable"}:
+    if reaction.get("status") not in _REACTIONS:
         errors.append("reaction.status is missing")
     if reaction.get("status") != "available" and reaction.get("buckets"):
         errors.append("unavailable reactions must not include buckets")

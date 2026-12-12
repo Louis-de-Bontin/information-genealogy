@@ -54,7 +54,9 @@ def test_known_pair_digiday_to_techcrunch():
     assert edge["kind"] == "possible_derivation"
     assert "new study" in edge["evidence"]["quote"].lower()
     wording = next(item for item in graph["milestones"] if item["kind"] == "wording_changed" and TECHCRUNCH in item["nodeIds"])
-    assert "new study" in wording["label"].lower()
+    assert "new study" in wording["title"].lower()
+    assert wording["edgeIds"]
+    assert isinstance(wording["detail"], str)
     assert graph["reaction"]["status"] == "unavailable"
     assert graph["conclusion"]["assessment"] == "mixed"
 
@@ -81,7 +83,7 @@ def test_citation_debunk_and_filters():
         assert dropped not in nodes
 
     assert sum(node["role"] == "primary_evidence" for node in graph["nodes"]) == 1
-    assert graph["investigation"]["isExample"] is False
+    assert "isExample" not in graph["investigation"]
     assert graph["reaction"]["buckets"] == []
 
 
@@ -89,7 +91,7 @@ def test_empty_export_is_a_valid_graph():
     graph = build_graph({"input": {"claim_text": "A claim with no pages", "raw": "A claim"}, "mentions": []})
     assert graph["nodes"] == []
     assert graph["conclusion"] is None
-    assert graph["investigation"]["status"] == "finding"
+    assert graph["investigation"]["status"] == "researching"
     assert validate_graph(graph) == []
 
 

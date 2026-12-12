@@ -62,8 +62,10 @@ def to_playback(
                         "id": f"ms-{item.id}-earliest",
                         "at": at,
                         "kind": "earliest_observed",
-                        "label": "Earliest observed version",
+                        "title": "Earliest observed version",
+                        "detail": item.text,
                         "nodeIds": [item.id],
+                        "edgeIds": [],
                     }
                 )
             continue
@@ -90,8 +92,10 @@ def to_playback(
                     "id": f"ms-{item.id}-wording",
                     "at": at,
                     "kind": "wording_changed",
-                    "label": _wording_label(item),
+                    "title": _wording_title(item),
+                    "detail": item.text,
                     "nodeIds": [item.parent_id, item.id],
+                    "edgeIds": [edge_id],
                 }
             )
         if role == "clarifies" and at is not None:
@@ -100,8 +104,10 @@ def to_playback(
                     "id": f"ms-{item.id}-correction",
                     "at": at,
                     "kind": "correction",
-                    "label": "Later page questions the earlier wording",
+                    "title": "Later page questions the earlier wording",
+                    "detail": item.text,
                     "nodeIds": [item.parent_id, item.id],
+                    "edgeIds": [edge_id],
                 }
             )
 
@@ -115,7 +121,7 @@ def to_playback(
 
     if not nodes:
         conclusion = None
-        status = "finding"
+        status = "researching"
     elif mutated:
         conclusion = {
             "asOf": as_of,
@@ -136,16 +142,15 @@ def to_playback(
         status = "ready"
     else:
         conclusion = None
-        status = "finding"
+        status = "researching"
 
     slug = _slug(claim) or "investigation"
     return {
         "investigation": {
             "id": slug,
             "question": claim or "Where did this claim start?",
-            "claim": claim,
+            "claim": claim or None,
             "status": status,
-            "isExample": False,
         },
         "nodes": nodes,
         "edges": edges,
@@ -177,7 +182,7 @@ def _edge_kind(item: Any) -> str:
     return "quotes"
 
 
-def _wording_label(item: Any) -> str:
+def _wording_title(item: Any) -> str:
     text = item.text.lower()
     if "new study" in text:
         return 'Publishers\' own numbers became "a new study"'
