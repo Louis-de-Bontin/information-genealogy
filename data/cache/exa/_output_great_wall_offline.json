@@ -1,0 +1,467 @@
+{
+  "schema_version": "0.1",
+  "generated_at": "2026-12-12T06:50:20+00:00",
+  "input": {
+    "kind": "claim_text",
+    "raw": "Great Wall of China visible from space claim origin",
+    "claim_text": "Great Wall of China visible from space claim origin",
+    "claim_source": "user"
+  },
+  "searches": [
+    {
+      "id": "q1",
+      "role": "main",
+      "endpoint": "/search",
+      "type": null,
+      "params": {
+        "role": "main",
+        "contents": {
+          "text": {
+            "maxCharacters": 4000
+          },
+          "highlights": true
+        },
+        "numResults": 5
+      },
+      "num_results_requested": 5,
+      "num_results": 5,
+      "http_status": 200,
+      "cost_dollars": 0.007,
+      "exa_request_id": "f0260f602271e1395df731e2e52d37f6",
+      "served_from_cache": true,
+      "cache_file": "../../data/cache/exa/genealogy_exa/d0600f7c1342d35b62eee7a526754c7cc0b6fbb1a2ac67d136d6d6504e44ed51.raw.json"
+    },
+    {
+      "id": "q2",
+      "role": "recent_window",
+      "endpoint": "/search",
+      "type": null,
+      "params": {
+        "role": "recent_window",
+        "contents": {
+          "text": {
+            "maxCharacters": 4000
+          },
+          "highlights": true
+        },
+        "numResults": 5,
+        "startPublishedDate": "2023-01-01"
+      },
+      "num_results_requested": 5,
+      "num_results": 5,
+      "http_status": 200,
+      "cost_dollars": 0.007,
+      "exa_request_id": "862d9b911712e26258bb4ddb3939ed25",
+      "served_from_cache": true,
+      "cache_file": "../../data/cache/exa/genealogy_exa/c8f4a6ca1fac26059e66e70b30119476e6b49cadbce8142bd7566bcf78958c4f.raw.json"
+    },
+    {
+      "id": "q3",
+      "role": "origin_window",
+      "endpoint": "/search",
+      "type": null,
+      "params": {
+        "role": "origin_window",
+        "contents": {
+          "text": {
+            "maxCharacters": 4000
+          },
+          "highlights": true
+        },
+        "numResults": 5,
+        "endPublishedDate": "2015-01-01"
+      },
+      "num_results_requested": 5,
+      "num_results": 5,
+      "http_status": 200,
+      "cost_dollars": 0.007,
+      "exa_request_id": "98306929f94d728dd73a6d579fbc3688",
+      "served_from_cache": true,
+      "cache_file": "../../data/cache/exa/genealogy_exa/24597e0fe621c3890d289cf20bdfcf1240f498317586c691f18ae6142f9a9523.raw.json"
+    }
+  ],
+  "snapshot": {
+    "enabled": false,
+    "as_of": null,
+    "status": "off"
+  },
+  "mentions": [
+    {
+      "id": "m_dcfdbeebb7",
+      "url": "https://www.snopes.com/fact-check/great-wall-from-moon/",
+      "exa_id": "https://www.snopes.com/fact-check/great-wall-from-moon/",
+      "domain": "snopes.com",
+      "platform": "web",
+      "title": "Is the Great Wall of China Visible from the Moon? | Snopes.com",
+      "author": "David Mikkelson",
+      "published_date": "2001-11-11T21:05:06.000Z",
+      "date_quality": "ok",
+      "highlights": [
+        "### David Mikkelson \n\n### Published Nov. 11, 2001\n\n...\n\nThe Great Wall of China is the only man-made object visible from the moon. \n\nRating:\n\n False \n\nThe claim that China's Great Wall is the only man-made object that can be seen from the moon with the naked eye is one of our more tenaciously incorrect \"facts,\" a bit of erroneous speculation which was spawned decades before we had the means to demonstrate it true, and which continues to have currency despite having long since been proved false. Some less specific versions of the Great Wall claim maintain it is the only man-made object that can be seen from \"space,\" but although the term \"space\" is rather non-specific, it is not difficult to show the Great Wall claim to be false for any reasonable definition of the term.\n\nIf we take \"space\" to mean a low Earth orbit such as the one traveled by the Space Shuttle (roughly 160 to 350 miles above Earth), the Great Wall claim fails twice. First of all, it's not the only object visible from that distance: NASA's Earth from Space photographic archive (particularly the Human Interactions section) shows that pictures taken from low orbit reveal human-built structures such as highways, airports, bridges, dams, and components of the Kennedy Space Center. Secondly, even though other objects are visible at this distance, according to Shuttle astronaut Jay Apt, the Great Wall is barely discernable, if not invisible:\n\n> We look for the Great Wall of China. Although we can see things as small as airport runways, the Great Wall seems to be made largely of materials that have the same color as the surrounding soil. Despite persistent stories that it can be seen from the moon, the Great Wall is almost invisible from only 180 miles up!\n\nAn object that can barely be seen from a height of 180 miles up is obviously not going to be visible from the moon (roughly 237,000 miles away), as confirmed by Apollo 12 astronaut Alan Bean:\n\n> The only thing you can see from the moon is a beautiful sphere, mostly white (clouds), some blue (ocean), patches of yellow (deserts), and every once in a while some green vegetation. No man-made object is visible on this scale. In fact, when first leaving earth's orbit and only a few thousand miles away, no man-made object is visible at that point either.\"\n\n(The Great Wall of China can be discerned in radar images taken from space, but not in ordinary photographs.)\n\nWhere did this belief come from? The exact source is unknown, but an important citing comes from Richard Halliburton's Second Book of Marvels, the Orient, published in 1938, which states that \"Astronomers say that the Great Wall is the only man-made thing on our planet visible to the human eye from the moon.\" Halliburton was an adventurer-lecturer whose travel writings were extremely popular and sold quite well during the first half of the twentieth century (and who wasn't above spinning tall tales in order to enthrall an audience), and if he himself wasn't the originator of this factoid, he undoubtedly helped it to spread widely.\n\nAn even earlier source, Henry Norman's 1904 The People and Politics of the Far East states: \"Besides its age it enjoys the reputation of being the only work of human hands on the globe visible from the moon.\"\n\nWhatever its source, since the Great Wall claim antedates man's launching of satellites (and thereby the possibility of photography from space) by decades, it was not the outgrowth of a misinterpreted photograph taken by satellite or a manned space mission. The Great Wall of China extends for some 1,500 miles (although it is actually a series of walls rather than one contiguous wall), and the claim that it is visible from the moon was probably an attempt to find a concise way of conveying the grand scale of the wall to people who had never seen it (outside of black-and-white photographs that could only reproduce small portions of the wall) and of asserting the triumph of man's mastery of the vastness of nature (i.e., even if we couldn't travel into space ourselves, we'd already constructed a man-made object of such large scale that it would surely be visible all the way from the moon).\n\n...\n\nHalliburton, Richard. Second Book of Marvels, the Orient."
+      ],
+      "snippet": "David Mikkelson Published Nov. 11, 2001 ... The Great Wall of China is the only man-made object visible from the moon. Rating: False The claim that China's Great Wall is the only man-made object that can be seen from the moon with the naked eye is one of our more tenaciously incorrect \"facts,\" a bit",
+      "found_by": [
+        "q1",
+        "q3"
+      ],
+      "rank": {
+        "q1": 4,
+        "q3": 4
+      },
+      "snapshot_version_date": null,
+      "is_seed": false,
+      "figures": [],
+      "claim_figure_match": null,
+      "names_origin_domain": false
+    },
+    {
+      "id": "m_5410552ffe",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=998050290&title=Great_Wall_of_China",
+      "exa_id": "https://en.wikipedia.org/w/index.php?oldid=998050290&title=Great_Wall_of_China",
+      "domain": "en.wikipedia.org",
+      "platform": "web",
+      "title": "Great Wall of China",
+      "author": null,
+      "published_date": "2002-08-03T03:33:20.000Z",
+      "date_quality": "ok",
+      "highlights": [
+        "## Visibility from space\n\nVarious factoids in popular culture claim that the Great Wall can be seen (with the naked eye) from space, with questionable degrees of veracity.\n\n### From the Moon\n\nThe Great Wall of China cannot be seen by the naked human eye from the Moon.[70] Even though the myth is thoroughly debunked,[71] it is still ingrained in popular culture.[72] The apparent width of the Great Wall from the Moon would be the same as that of a human hair viewed from 3 km (2 mi) away.[73]\n\nOne of the earliest known references to the myth that the Great Wall can be seen from the moon appears in a letter written in 1754 by the English antiquary William Stukeley. Stukeley wrote that, \"This mighty wall [Hadrian's wall] of four score miles [130 km] in length is only exceeded by the Chinese Wall, which makes a considerable figure upon the terrestrial globe, and may be discerned at the Moon.\"[74] The claim was also mentioned by Henry Norman in 1895 where he states \"besides its age it enjoys the reputation of being the only work of human hands on the globe visible from the Moon.\"[75] The issue of\"canals\" on Mars was prominent in the late 19th century and may have led to the belief that long, thin objects were visible from space. The claim that the Great Wall is visible from the moon also appears in 1932's Ripley's Believe It or Not! strip.[76]\n\n### From low Earth orbit\n\nI\n\n...\n\nA more controversial question is whether the wall is visible from low Earth orbit(an altitude of as little as 160 km (100 mi)). NASA claims that it is barely visible, and only under nearly perfect conditions; it is no more conspicuous than many other human-made objects.[77]\n\nVeteran US astronaut Gene Cernan has stated: \"At Earth orbit of 100 to 200 miles [160 to 320 km] high, the Great Wall of China is, indeed, visible to the naked eye.\" Ed Lu, Expedition 7 Science Officer aboard the International Space Station, adds that, \"It's less visible than a lot of other objects. And you have to know where to look.\"\n\nIn October 2003, Chinese astronaut Yang Liwei stated that he had not been able to see the Great Wall of China. In response, the European Space Agency(ESA) issued a press release reporting that from an orbit between 160 and 320 km (100 and 200 mi), the Great Wall is visible to the naked eye.[73] The image was actually a river in Beijing.[78]\n\nLeroy Chiao, a Chinese-American astronaut, took a photograph from the International Space Station that shows the wall. It was so indistinct that the photographer was not certain he had actually captured it. Based on the photograph, the China Daily later reported that the Great Wall can be seen from 'space' with the naked eye, under favorable viewing conditions, if one knows exactly where to look.[79][73]"
+      ],
+      "snippet": "Visibility from space Various factoids in popular culture claim that the Great Wall can be seen (with the naked eye) from space, with questionable degrees of veracity. From the Moon The Great Wall of China cannot be seen by the naked human eye from the Moon.[70] Even though the myth is thoroughly de",
+      "found_by": [
+        "q1",
+        "q3"
+      ],
+      "rank": {
+        "q1": 2,
+        "q3": 1
+      },
+      "snapshot_version_date": null,
+      "is_seed": false,
+      "figures": [],
+      "claim_figure_match": null,
+      "names_origin_domain": false
+    },
+    {
+      "id": "m_10d95585ce",
+      "url": "https://www.scmp.com/article/630124/fyi-chinas-great-wall-really-only-man-made-object-visible-space",
+      "exa_id": "https://www.scmp.com/article/630124/fyi-chinas-great-wall-really-only-man-made-object-visible-space",
+      "domain": "scmp.com",
+      "platform": "web",
+      "title": "FYI: Is China's Great Wall really the only man-made object visible from space? | South China Morning Post",
+      "author": "Jonathan Hopfner",
+      "published_date": "2008-03-15T16:00:00.000Z",
+      "date_quality": "ok",
+      "highlights": [
+        "Jonathan Hopfner\n\nPublished: 12:00am, 16 Mar 2008\n\nIt's undoubtedly big, and a very impressive feat of engineering, but contrary to established wisdom, the Great Wall of China isn't the only human achievement that can be seen all the way from the heavens - in fact, it's not even visible from space. \n\nThe origins of this belief are murky but are probably rooted in a 1932 newspaper cartoon produced by Ripley's Believe It or Not!, a venerable US media franchise that specialises in the dissemination of fantastical facts. The Great Wall is 'the mightiest work of man, the only one that would be visible to the human eye from the moon', Ripley's gushed. A few years later, respected adventurer Richard Halliburton made a similar assertion in his popular Second Book of Marvels, which detailed the wonders of the Orient, and the claim soon began appearing as gospel truth in school textbooks, at a time when it could be neither verified nor disproved.\n\nIt wasn't until man actually went to the moon that the Great Wall theory was seriously questioned. Neil Armstrong, commander of the Apollo 11 lunar mission in 1969, remarked that as far as he could tell there were no man-made objects visible from Earth's orbit - and that he couldn't find a single colleague who would testify to spotting the wall from a spacecraft."
+      ],
+      "snippet": "Jonathan Hopfner Published: 12:00am, 16 Mar 2008 It's undoubtedly big, and a very impressive feat of engineering, but contrary to established wisdom, the Great Wall of China isn't the only human achievement that can be seen all the way from the heavens - in fact, it's not even visible from space. Th",
+      "found_by": [
+        "q1",
+        "q3"
+      ],
+      "rank": {
+        "q1": 1,
+        "q3": 2
+      },
+      "snapshot_version_date": null,
+      "is_seed": false,
+      "figures": [],
+      "claim_figure_match": null,
+      "names_origin_domain": false
+    },
+    {
+      "id": "m_e0a72ddced",
+      "url": "https://www.john-howe.com/blog/the-view-from-outer-space/",
+      "exa_id": "https://www.john-howe.com/blog/the-view-from-outer-space/",
+      "domain": "john-howe.com",
+      "platform": "web",
+      "title": "The View from Outer Space | John Howe",
+      "author": null,
+      "published_date": "2009-07-16T08:44:28.000Z",
+      "date_quality": "ok",
+      "highlights": [
+        "According to most sources, the origin of the myth goes back to none other than Mr. Ripley, (Robert Leroy), he of the eponymous “Believe It or Not!”. The ubiquitous Mr. ... “Believe It or Not!” was syndicated and made its debut in seventeen newspapers in 1929.\n\n...\n\nAnother suspect is Richard Haliburton, a sympathetic and slightly crackpot adventurer who claimed to have been the first to pen the statement “Astronomers say that the Great Wall is the only man-made thing on our planet visible to the human eye from the moon.” in his “Second Book of Marvels” in 1938. ... An earlier source might be a letter written in 1754 by English antiquary William Stukeley. Stukeley, who wrote, referring to Hadrian’s Wall, “This mighty wall of four score miles in length is only exceeded by the Chinese Wall, which makes a considerable figure upon the terrestrial globe, and may be discerned at the moon.”* It’s doubtful that Ripley knew of the latter, and the former is more or less contemporary."
+      ],
+      "snippet": "According to most sources, the origin of the myth goes back to none other than Mr. Ripley, (Robert Leroy), he of the eponymous “Believe It or Not!”. The ubiquitous Mr. ... “Believe It or Not!” was syndicated and made its debut in seventeen newspapers in 1929. ... Another suspect is Richard Haliburto",
+      "found_by": [
+        "q1",
+        "q3"
+      ],
+      "rank": {
+        "q1": 5,
+        "q3": 5
+      },
+      "snapshot_version_date": null,
+      "is_seed": false,
+      "figures": [],
+      "claim_figure_match": null,
+      "names_origin_domain": false
+    },
+    {
+      "id": "m_5f78354a5b",
+      "url": "https://www.livescience.com/34212-great-wall-of-china-only-manmade-object-visible-from-space.html",
+      "exa_id": "https://www.livescience.com/34212-great-wall-of-china-only-manmade-object-visible-from-space.html",
+      "domain": "livescience.com",
+      "platform": "web",
+      "title": "Is the Great Wall of China Really Visible from Space? | Live Science",
+      "author": "Nicholas Gerbis",
+      "published_date": "2012-09-12T16:53:31.000Z",
+      "date_quality": "ok",
+      "highlights": [
+        "Published 12 September 2012 In News \n\n Can you see the Great Wall of China in this astronaut photo? Neither can we. The picture of central Inner Mongolia, about 200 miles north of Beijing, was taken Nov. 24, 2004, from the International Space Station, and NASA says parts of the wall are in fact visible. But the image was taken with a 180mm lens (Image credit: NASA.) \n\nSince at least 1932, when a \"Ripley's Believe It or Not!\" cartoon called it “the mightiest work of man, the only one that would be visible to the human eye from the moon,” people have claimed that the Great Wall of China is visible from space. It's as commonplace a piece of astronomical lore as the idea that NASA invented Tang, Teflon and Velcro. Yet, like those claims, this one rings false, for several reasons.\n\n...\n\nThe altitude where space begins is somewhat arbitrary; the atmosphere is not a bubble, with a clear boundary, but rather a collection of gas molecules, which gradually thin out as you go up. The Karman line, located 62 miles (100 kilometers) above mean sea level, is one widely accepted boundary; it marks the point where the air is so thin that aerodynamic flight is impossible. The lowest orbits taken by spacecraft and satellites, such as the International Space Station, range higher still — around 250 miles (400 kilometers) overhead. Can one see the Great Wall from such a distance?\n\nHere’s where things get a little complicated. Some say, yes, we can — but only under perfect atmospheric and lighting conditions. Even though the wall ranges 5,500 miles (8,850 kilometers) or more, it not continuous, and its pieces ramble along the regional topography, so they do not break the pattern of the landscape. Their component materials, which consist mostly of crumbling stone and clay, do not stand out either.\n\n(Image credit: NASA.)\n\nWhile the Great Wall of China is very difficult or impossible to see from low Earth orbit, sections of the wall can be seen readily in radar imagery. This image of sections of the wall in a desert about 435 miles west of Beijing was made by the Spaceborne Imaging Radar flown aboard the Space Shuttle Endeavour. The wall appears as an orange line extending the length of the image.\n\nEven China's first man in space, Yang Liwei, who had national pride at stake, admitted that he could not pick out the Great Wall during his 14-orbit mission in 2003. China’s widespread pollution haze probably didn’t help.\n\nBut there could be another reason for the Great Wall's inconspicuousness. According to Norberto López-Gil, a professor of vision sciences at University of Murcia, Spain, seeing the wall from space is physically impossible for the human eye.\n\n...\n\nSo why, even in this space age, do we remain convinced that the Chinese historical landmark can be seen from space? Some of the confusion probably arises from high-resolution space-based photographs, which can be zoomed, cropped and processed to show manmade features quite distinctly. In particular, a satellite with radar imaging and high resolution can easily pick out the Great Wall of China. But for our eyes — human, all too human, and moving 17,000 miles per hour (27,000 kilometers per hour) — such a feat is impossible."
+      ],
+      "snippet": "Published 12 September 2012 In News Can you see the Great Wall of China in this astronaut photo? Neither can we. The picture of central Inner Mongolia, about 200 miles north of Beijing, was taken Nov. 24, 2004, from the International Space Station, and NASA says parts of the wall are in fact visible",
+      "found_by": [
+        "q1",
+        "q3"
+      ],
+      "rank": {
+        "q1": 3,
+        "q3": 3
+      },
+      "snapshot_version_date": null,
+      "is_seed": false,
+      "figures": [],
+      "claim_figure_match": null,
+      "names_origin_domain": false
+    },
+    {
+      "id": "m_83755be860",
+      "url": "https://artwaste.land/strata/the-wall-that-was-never-there/",
+      "exa_id": "https://artwaste.land/strata/the-wall-that-was-never-there/",
+      "domain": "artwaste.land",
+      "platform": "web",
+      "title": "Can You See the Great Wall of China from Space?",
+      "author": null,
+      "published_date": "2026-06-15T00:00:00.000Z",
+      "date_quality": "ok",
+      "highlights": [
+        "“…it enjoys the reputation of being the only work of human hands on the globe visible from the Moon.”— Henry Norman, The Peoples and Politics of the Far East, 1895, p. 215 — reporting a reputation, not a measurement\n\nIn 1754 the English antiquarian William Stukeley, writing about Hadrian's Wall, reached for the grandest comparison he could find. The Great Wall of China, he wrote, “makes a considerable figure upon the terrestrial globe, and may be discerned at the Moon.” He had never been to the Moon. No one had. It was a flourish — a way to say vast — and so far as anyone has traced, it is the earliest written version of the visible- from-the-Moon claim. It was then repeated as fact for two and a half centuries.\n\nIn 1895 Henry Norman put it in his book on the Far East — carefully hedged as a “reputation,” a hedge that fell off in the retelling. In 1932 a Ripley's Believe It or Not! panel sent it to millions: the Wall, “the mightiest work of man — the only one that would be visible to the human eye from the Moon.” Richard Halliburton's wildly popular Second Book of Marvels (1938) attributed it, falsely, to “astronomers.” It entered schoolbooks, including Chinese ones, and stayed there until the people who had actually been to space were asked.\n\nFrom the Moon, it turns out, no single human structure is visible at all. Apollo 12's Alan Bean put it plainly: “The only thing you can see from the Moon is a beautiful sphere, mostly white, some blue and patches of yellow … No man-made object is visible at this scale.” Neil Armstrong reported making out continents, lakes and coastlines, but no works of human hands. And in October 2003, China's first astronaut, Yang Liwei, came home not from the Moon but from low orbit, a few hundred kilometres up, and said simply: “I did not see the Great Wall from space.” Chinese textbooks dropped the claim the next year.\n\n...\n\n## Why the story outran the check\n\nStukeley's 1754 line carries a specific reasoning error inside it. He knew that features on the Moon — craters hundreds of kilometres across — are visible from Earth, and reasoned that something large on Earth ought to be visible from the Moon in return. But a lunar crater is wide; the Wall is merely long. The mistake is to let length stand in for width when the eye only cares about the angle across the thing. Norman's 1895 version kept the Moon as the vantage, now with the Wall as the only work of human hands visible from it (as a reputation): at 384,400 km, a thing must be about 112 km wide to be resolved at all.\n\nThe claim spread because it was satisfying, not because it was true.\n\n...\n\n## Sources & reproduction\n\nWilliam Stukeley — The Family Memoirs of the Rev. William Stukeley (Surtees Society, 1887), vol. III The 1754 remark, verbatim: the Chinese Wall “makes a considerable figure upon the terrestrial globe, and may be discerned at the Moon.” The earliest traced written version of the visible-from-the-Moon claim.\n\nHenry Norman — The Peoples and Politics of the Far East (Scribner, 1895), p. 215“Besides its age it enjoys the reputation of being the only work of human hands on the globe visible from the Moon.” Norman reports it as a reputation; the hedge was lost in later retellings.\n\nRipley's Believe It or Not! (1932) · Richard Halliburton, Second Book of Marvels: The Orient (1938) The two channels that carried the claim to a mass 20th-century audience; Halliburton attributed it, falsely, to “astronomers.”"
+      ],
+      "snippet": "“…it enjoys the reputation of being the only work of human hands on the globe visible from the Moon.”— Henry Norman, The Peoples and Politics of the Far East, 1895, p. 215 — reporting a reputation, not a measurement In 1754 the English antiquarian William Stukeley, writing about Hadrian's Wall, reac",
+      "found_by": [
+        "q2"
+      ],
+      "rank": {
+        "q2": 2
+      },
+      "snapshot_version_date": null,
+      "is_seed": false,
+      "figures": [],
+      "claim_figure_match": null,
+      "names_origin_domain": false
+    },
+    {
+      "id": "m_eaf941a887",
+      "url": "https://asidehouse.com/unravelled/the-great-wall-is-visible-from-space-a-claim-older-than-spaceflight/",
+      "exa_id": "https://asidehouse.com/unravelled/the-great-wall-is-visible-from-space-a-claim-older-than-spaceflight/",
+      "domain": "asidehouse.com",
+      "platform": "web",
+      "title": "The Great Wall Is Visible From Space · Aside House",
+      "author": "Wren",
+      "published_date": "2026-07-10T15:04:29.000Z",
+      "date_quality": "ok",
+      "highlights": [
+        "## A claim that predates the evidence\n\nThe most telling feature of this myth is its date of birth. The version that reached a mass audience appears in Robert Ripley’s “Believe It or Not!” — the same syndicated cartoon feature that, in a separate panel, would later announce that Einstein had failed mathematics. In a 1932 instalment, Ripley described the Great Wall as the mightiest work of man, the only one that would be visible to the human eye from the Moon. This was 1932. The first human spaceflight, Yuri Gagarin’s single orbit, would not happen until 1961. The first crewed landing on the Moon was 1969. Ripley was making a rhetorical flourish about scale, and no observation lay behind it, and doing it in the confident register of a man who trafficked in astonishment for a living.\n\nThe claim had cousins much earlier. As far back as 1895, the English antiquarian Henry Norman wrote that the wall was, besides the works of nature, the only human construction that would be visible from the Moon — again, six decades before anyone could have known. Earlier still, in the 1750s, the English writer William Stukeley had mused in a letter that the wall was a mighty enough work to be noticed from the Moon, drawing a comparison with Hadrian’s Wall closer to home. A myth that arrives fully formed before its supposed evidence is a myth built out of a wish. What people wanted was a way to say the wall was almost unimaginably long, and “you could see it from the Moon” is a far more vivid way to say that than any figure in kilometres. The trouble is that the sentence quietly changed jobs over the following two centuries, sliding from an obvious poetic exaggeration into a literal claim printed in geography textbooks and repeated by teachers who had no reason to doubt it."
+      ],
+      "snippet": "A claim that predates the evidence The most telling feature of this myth is its date of birth. The version that reached a mass audience appears in Robert Ripley’s “Believe It or Not!” — the same syndicated cartoon feature that, in a separate panel, would later announce that Einstein had failed mathe",
+      "found_by": [
+        "q2"
+      ],
+      "rank": {
+        "q2": 5
+      },
+      "snapshot_version_date": null,
+      "is_seed": false,
+      "figures": [],
+      "claim_figure_match": null,
+      "names_origin_domain": false
+    },
+    {
+      "id": "m_852d60dcd0",
+      "url": "https://www.brivience.com/blog/great-wall-from-space",
+      "exa_id": "https://www.brivience.com/blog/great-wall-from-space",
+      "domain": "brivience.com",
+      "platform": "web",
+      "title": "Can You See the Great Wall of China from Space?",
+      "author": null,
+      "published_date": "2026-08-25T00:00:00.000Z",
+      "date_quality": "ok",
+      "highlights": [
+        "## Where the Myth Came From—and Why It Survived\n\nThe idea predates spaceflight. In a letter dated 23 October 1754, English antiquarian William Stukeley wrote that China's Wall might be discerned at the Moon. It is one of the earliest documented versions located, not proof that he alone invented the myth. A 1932 American newspaper later repeated that the Wall was supposedly the only human work visible from the Moon, attributing the claim vaguely to astronomers.\n\nThe story survived because cultural scale feels like visual scale. The Wall is famous and extraordinarily extensive, so “visible from space” sounds like a natural measure of its importance. Repetition in trivia, school material and tourism copy then made the claim feel observed long before anyone could test it.\n\nInstitutional wording can preserve the confusion. UNESCO's live Great Wall page still contains a"
+      ],
+      "snippet": "Where the Myth Came From—and Why It Survived The idea predates spaceflight. In a letter dated 23 October 1754, English antiquarian William Stukeley wrote that China's Wall might be discerned at the Moon. It is one of the earliest documented versions located, not proof that he alone invented the myth",
+      "found_by": [
+        "q2"
+      ],
+      "rank": {
+        "q2": 3
+      },
+      "snapshot_version_date": null,
+      "is_seed": false,
+      "figures": [],
+      "claim_figure_match": null,
+      "names_origin_domain": false
+    },
+    {
+      "id": "m_123a1a1fce",
+      "url": "https://mythpost.com/facts-history/myth-or-truth-great-wall-of-china-visible-from-space/",
+      "exa_id": "https://mythpost.com/facts-history/myth-or-truth-great-wall-of-china-visible-from-space/",
+      "domain": "mythpost.com",
+      "platform": "web",
+      "title": "Myth Or Truth: The Great Wall Of China Is Visible From Space — Astronauts Settle It",
+      "author": "Hamza Ali Basra",
+      "published_date": "2026-11-10T05:00:00.000Z",
+      "date_quality": "ok",
+      "highlights": [
+        "1895 — journalist Henry Norman ... 1932 — a Ripley’s Believe It or Not! cartoon repeats the claim. 1938 — Richard Halliburton’s bestselling Second Book of Marvels tells millions of young readers that “astronomers say” the same thing, naming no astronomer."
+      ],
+      "snippet": "1895 — journalist Henry Norman ... 1932 — a Ripley’s Believe It or Not! cartoon repeats the claim. 1938 — Richard Halliburton’s bestselling Second Book of Marvels tells millions of young readers that “astronomers say” the same thing, naming no astronomer.",
+      "found_by": [
+        "q2"
+      ],
+      "rank": {
+        "q2": 4
+      },
+      "snapshot_version_date": null,
+      "is_seed": false,
+      "figures": [],
+      "claim_figure_match": null,
+      "names_origin_domain": false
+    },
+    {
+      "id": "m_a9468b20c1",
+      "url": "https://www.ancient-origins.net/news-history-archaeology/great-wall-of-china-visible-from-space-fact-check-00128450",
+      "exa_id": "https://www.ancient-origins.net/news-history-archaeology/great-wall-of-china-visible-from-space-fact-check-00128450",
+      "domain": "ancient-origins.net",
+      "platform": "web",
+      "title": "Can You Really See the Great Wall of China From Space? | Ancient Origins",
+      "author": "Aris Manus",
+      "published_date": "2026-11-24T12:00:00.000Z",
+      "date_quality": "ok",
+      "highlights": [
+        "Aris Manus \n\nNovember 24 / 2026\n\nFact Check verdict: Fringe. NASA and astronauts say the wall is very hard to see even from low orbit and cannot be seen from the Moon, and many other human works show up more easily.\n\nThe Great Wall of China is often billed as the only human-made structure that can be seen from space, and some versions stretch the view all the way to the Moon. Even UNESCO's World Heritage listing for the wall carries the line \"The only work built by human hands on this planet that can be seen from the moon.\" NASA's account, astronaut reports and the arithmetic of human eyesight can all be set against it, so how much of the claim survives?\n\n## How did the claim begin?\n\nThe idea predates spaceflight by about two centuries, as a letter from 1754 shows. The antiquarian William Stukeley wrote to the Princess of Wales about the Roman wall in Cumberland, and the letter says \"This mighty wall of four score miles in length is only exceeded by the Chinese wall, which makes a considerable figure upon the terrestrial globe, and may be discerned at the moon.\" The passage is on page 142 of volume 3 of his family memoirs, published in 1887.\n\nIn 1895 the travel writer Henry Norman described a stretch of the wall northwest of Peking. He added, \"Besides its age it enjoys the reputation of being the only work of human hands on the globe visible from the moon,\" though he named no source.\n\nThe claim was still circulating in the 1930s. Scientific American says a 1932 Ripley's Believe It or Not! cartoon called the wall \"the mightiest work of man, the only one that would be visible to the human eye from the moon.\"\n\n## What do the optics say?\n\nUNESCO says the wall's sections, built from the 3rd century BC to the 17th century AD, run to more than 20,000 kilometers in total. Live Science puts most of the wall at under 6 meters wide, and the astronomer Phil Plait, writing in Scientific American in 2024, says one of the wider parts \"might be 10 meters.\" What's more, Scientific American reported in 2008 that the wall's mixture of stone and clay blends into the surrounding land.\n\n...\n\nNorberto López-Gil, a professor of vision sciences at the University of Murcia in Spain, set out the problem in a 2008 paper in the Journal of Optometry. According to Live Science, he compared looking at the wall from 160 kilometers up to looking at a cable two centimeters wide from more than a third of a mile, or half a kilometer, away. Live Science adds that the eye would need \"at least three times more acuity than the sharpest falcon, eagle or human eye.\"\n\nThe Moon is hopeless by comparison with low orbit. Plait gives its distance as about 380,000 kilometers and says a wall 10 meters wide would look roughly like a human hair seen from a kilometer away. Live Science says the eye would need 17,000 times normal acuity. NASA says the wall \"certainly isn't visible from the Moon,\" and it quotes the Apollo 12 astronaut Alan Bean as saying, \"No man-made object is visible at this scale.\"\n\n## What do astronauts report?\n\nScientific American reports that China's first astronaut, Yang Liwei, said after his 2003 flight that he had not seen the wall. The former shuttle astronaut Jeffrey Hoffman told the magazine that he flew over China many times and never saw the wall, and he said \"the human eye is most sensitive to contrast, and the color of the wall is not that different from the ground on either side of it.\"\n\nSome other astronauts disagree with that view. Scientific American says Eugene Cernan and Ed Lu have said they saw the wall from low orbit, and it adds that the wall tends to show up only in certain lighting, such as when a low sun casts long shadows.\n\nPart of Inner Mongolia, which NASA places about 200 miles north of Beijing, photographed on Nov. 24, 2004 from the International Space Station with a 180 mm lens. NASA says small sections of the wall appear in this scene and marks their estimated location on its own copy of the image. Photo by Leroy Chiao, NASA (ISS010-E-8497), image courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space Center, resized. Used under NASA's conditions of use, which say NASA does not maintain a copyright on these photographs.\n\nNASA says the first confirmed photograph came on Nov. 24, 2004, when Leroy Chiao used a digital camera with a 180 mm lens. NASA judged that small sections of the wall appear in it, though Chiao himself said he \"didn't see the wall, and wasn't sure if the picture showed it.\"\n\nKamlesh Lulla, NASA's chief scientist for Earth observation, said of the picture, \"It appears that the right set of conditions must have occurred for this photograph to capture the small segment of the wall.\" NASA adds that the day was sunny and recent snow had made the wall more visible.\n\n## What can you see from orbit?\n\nNASA's Lulla says cities at night are perhaps the most visible human works from low Earth orbit. Cities can also be seen by day, as can major roadways and bridges, airports, dams and reservoirs.\n\nRadar tells a very different story from the naked eye. NASA says sections of the wall can be seen readily in imagery from the Spaceborne Imaging Radar flown on the shuttle Endeavour, where the wall appears as an orange line. Lulla said \"you can see the wall in radar images taken from space.\"\n\nPhotographs from orbit can mislead as well, as one agency found. In May 2004 the European Space Agency published an image said to show the wall, and its correction on May 19 said the feature \"is actually a river running into the Miyun Reservoir, northeast of Beijing.\"\n\n## Where does this leave the claim?\n\nThe claim has two parts, and neither survives the evidence, since the wall cannot be seen by the naked eye from the Moon at all. From low orbit it is not the only human work visible, and it is far from the easiest. In the right conditions, such as a low sun or fresh snow, sections may show up, and a few astronauts say they saw them. Lulla called it \"very, very difficult\" to pick the wall out in astronaut photography. For now, the Great Wall remains far easier to admire from its own ramparts than from orbit.\n\n...\n\nStukeley, William (1887). The Family Memoirs of the Rev. William Stukeley, vol. 3. Surtees Society, p. 142. Internet Archive.\n\nNorman, Henry (1895). The Peoples and Politics of the Far East. New York: Charles Scribner's Sons, p. 215. Internet Archive scan."
+      ],
+      "snippet": "Aris Manus November 24 / 2026 Fact Check verdict: Fringe. NASA and astronauts say the wall is very hard to see even from low orbit and cannot be seen from the Moon, and many other human works show up more easily. The Great Wall of China is often billed as the only human-made structure that can be se",
+      "found_by": [
+        "q2"
+      ],
+      "rank": {
+        "q2": 1
+      },
+      "snapshot_version_date": null,
+      "is_seed": false,
+      "figures": [],
+      "claim_figure_match": null,
+      "names_origin_domain": false
+    }
+  ],
+  "origin_candidate": null,
+  "timeline": {
+    "by_year": [
+      {
+        "period": "2001",
+        "count": 1
+      },
+      {
+        "period": "2002",
+        "count": 1
+      },
+      {
+        "period": "2008",
+        "count": 1
+      },
+      {
+        "period": "2009",
+        "count": 1
+      },
+      {
+        "period": "2012",
+        "count": 1
+      },
+      {
+        "period": "2026",
+        "count": 5
+      }
+    ],
+    "by_month": [
+      {
+        "period": "2001-11",
+        "count": 1
+      },
+      {
+        "period": "2002-08",
+        "count": 1
+      },
+      {
+        "period": "2008-03",
+        "count": 1
+      },
+      {
+        "period": "2009-07",
+        "count": 1
+      },
+      {
+        "period": "2012-09",
+        "count": 1
+      },
+      {
+        "period": "2026-06",
+        "count": 1
+      },
+      {
+        "period": "2026-07",
+        "count": 1
+      },
+      {
+        "period": "2026-08",
+        "count": 1
+      },
+      {
+        "period": "2026-11",
+        "count": 2
+      }
+    ],
+    "undated": 0
+  },
+  "budget": {
+    "live_calls": 0,
+    "cache_hits": 3,
+    "snapshot_calls_this_run": 0,
+    "cost_dollars_original": 0.021
+  },
+  "warnings": [
+    "origin_candidate is null: the contract defines it as the earliest well-dated mention containing the claim's figure, and this claim has no figure, so the heuristic does not apply. Earliest published_date observed among these results: 2001-11-11 (snopes.com). That is only the earliest date Exa estimated in this small result set, NOT a proven origin.",
+    "names_origin_domain is false on every mention because there is no origin_candidate to look for; false here means 'not computed', not 'checked and absent'.",
+    "highlights are Exa's default highlights (genealogy_exa sends highlights=true, no highlights.query, no maxCharacters), not the claim-targeted 300-char passages the contract description assumes; some are several thousand characters. snippet is the first highlight cut to 300 chars.",
+    "page text (up to 4000 chars per result) is not in mentions because the contract's mention object has no text field; it is in the genealogy_exa records next to each searches[].cache_file (*.records.json).",
+    "published_date is Exa's page-parsed estimate. found_by/rank only say which search returned a page; they do not imply any relationship between sources.",
+    "author is null on 4 of 10 mentions (Exa returned none).",
+    "m_5410552ffe is a Wikipedia revision URL; its published_date (2002-08-03T03:33:20.000Z) may reflect article creation, not when that revision or any claim in it was written.",
+    "searches[].http_status=200 is inferred: genealogy_exa caches only successful responses (exa-py raises on non-2xx); the status code itself is not stored in the cache.",
+    "searches[].cache_file uses genealogy_exa's cache key (sha256 of endpoint + exa-py kwargs), not a hash of the HTTP request body.",
+    "budget.snapshot_trial_left omitted: the current plan has no Snapshot trial, so there is no real value.",
+    "exa_synthesis omitted: synthesis is not run by this adapter."
+  ],
+  "provenance": {
+    "mentions[].url|title|author|published_date|highlights": "exa: /search results[] via genealogy_exa ProvenanceRecord (author and date can be null; date is an estimate)",
+    "mentions[].exa_id": "exa: results[].id",
+    "mentions[].id": "local: 'm_' + sha1(genealogy_exa.urls.canonicalize_url(url))[:10]",
+    "mentions[].domain|platform": "local: hostname without www; PLATFORM_DOMAINS table in exa_layer/adapter.py",
+    "mentions[].snippet": "local: first highlight, heading marks stripped, whitespace collapsed, 300 chars",
+    "mentions[].found_by|rank": "local: which search returned the url and its 1-based position",
+    "mentions[].date_quality": "local: null date -> missing; /YYYY/ url segment 2+ years from published_date -> suspect_url_year_mismatch",
+    "mentions[].figures|claim_figure_match": "local regex over highlights / claim text (claim_figure_match null when the claim has no figure)",
+    "mentions[].names_origin_domain": "local heuristic: highlights mention the origin candidate's site name; false when there is no origin_candidate",
+    "mentions[].snapshot_version_date|is_seed": "local: null/false (no Snapshot, no seed URL in this adapter)",
+    "origin_candidate": "local heuristic: earliest well-dated mention containing the claim figure; null when the claim has no figure. Not proof of origin.",
+    "searches[].cost_dollars|exa_request_id": "exa: costDollars.total and requestId stored in the cached raw response",
+    "searches[].params": "exa-py request body as cached (camelCase), plus role",
+    "searches[].type": "the request did not set type (null); Exa's resolvedSearchType is in the cached raw response",
+    "timeline": "local: counts of mentions[].published_date with date_quality=ok by year and month",
+    "budget.cost_dollars_original": "exa: sum of costDollars.total of the searches used (what they cost when first made; a cached replay costs $0)",
+    "credibility": "NOT provided by Exa. Compute downstream."
+  },
+  "seed_page": null
+}
