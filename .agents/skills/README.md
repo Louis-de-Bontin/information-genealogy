@@ -12,10 +12,10 @@ Skills for coding agents and humans on this repo. Each folder has a `SKILL.md` (
 
 | Role | Load |
 |---|---|
-| 1 Frontend | `reactflow-provenance-graph`, `react-best-practices`, `typescript-best-practices`, `ux-skill`, `convex`, `convex-graph-schema`, `convex-design`, `convex-reviewer`, `convex-env`, `convex-seed`, `convex-docs`, `convex-expert`, `convex-deploy-guard`, `vercel-cli`, `playback-contract`, `offline-demo-mode` |
-| 2 Data engineer | `exa-snapshot`, `build-with-exa`, `exa-layer-contract`, `offline-demo-mode` |
-| 3 AI layer | `grok-llm-judge`, `playback-contract`, `exa-layer-contract`, `fastapi` and `vercel-functions` (backend glue), `offline-demo-mode` |
-| 4 PM | `offline-demo-mode`, `elevenlabs-narration`, `elevenlabs-text-to-speech`, `playback-contract`, `technical-writing`, `unslop` (pitch script and docs) |
+| 1 Frontend | `reactflow-provenance-graph`, `react-best-practices`, `typescript-best-practices`, `ux-skill`, `convex`, `convex-graph-schema`, `convex-design`, `convex-reviewer`, `convex-env`, `convex-seed`, `convex-docs`, `convex-expert`, `playback-contract`, `offline-demo-mode` |
+| 2 Data engineer | `exa-cache`, `build-with-exa`, `exa-layer-contract`, `offline-demo-mode` |
+| 3 AI layer | `grok-llm-judge`, `playback-contract`, `exa-layer-contract`, `fastapi`, `offline-demo-mode` |
+| 4 PM | `offline-demo-mode`, `playback-contract`, `technical-writing`, `unslop` (pitch script and docs) |
 | Everyone | `technical-writing` for any doc, PR or commit message; `unslop` for docs and UI copy |
 | Reference only | `appllama-app-design-skill` (Expo / React Native; our app is web, not mobile native) |
 
@@ -27,12 +27,13 @@ Skills for coding agents and humans on this repo. Each folder has a `SKILL.md` (
 |---|---|
 | `playback-contract` | InvestigationPlayback types, validators, fixtures, `npm run validate`. |
 | `exa-layer-contract` | The Data to AI handoff shape and how it maps into nodes. |
-| `exa-snapshot` | Exa plan limits, costs, caching and the Snapshot ledger rules. |
+| `exa-cache` | Exa Search/Contents, offline cache under `data/cache/exa/` (no Snapshot API, D14). |
+| `exa-snapshot` | Superseded; load `exa-cache` instead. |
 | `offline-demo-mode` | How cached mode works. The invariants that must not break. |
 | `grok-llm-judge` | Grok extraction and judge prompts, structured output, caching. |
 | `reactflow-provenance-graph` | React Flow plus dagre graph, node and edge mapping, diff panel. |
 | `convex-graph-schema` | Convex tables vs the contract, streaming, limits. |
-| `elevenlabs-narration` | The single pre-generated narration mp3. |
+| `elevenlabs-narration` | Retired (D14); do not load. |
 | `ux-skill` | Web dashboard and landing anti-slop rules (Laith0003/ux-skill; CLI optional). |
 
 ### Official skills, copied (one rename noted)
@@ -60,7 +61,7 @@ Skills for coding agents and humans on this repo. Each folder has a `SKILL.md` (
 ## Not included, on purpose
 
 - `ai-sdk` (Vercel AI SDK): the LLM calls run server-side in Python through the OpenAI SDK or `xai-sdk`. The frontend makes no LLM calls. Add it only if the team moves Grok calls into Next.js or Convex actions.
-- `exa-best-practices` (Cursor plugin): it covers the Exa MCP tools for chat, not API code. `build-with-exa` and `exa-snapshot` cover the code.
+- `exa-best-practices` (Cursor plugin): it covers the Exa MCP tools for chat, not API code. `build-with-exa` and `exa-cache` cover the code.
 - Other official skills worth knowing, not copied: Exa `exa-search`, `exa-contents`, `company-research` (https://github.com/exa-labs/agent-skills), ElevenLabs `agents`, `speech-to-text`, `sound-effects` (https://github.com/elevenlabs/skills), the other Convex skills (`convex-crons`, `convex-test`, `convex-verify` and more at https://github.com/convex/agent-skills), and Vercel's `web-design-guidelines` and `composition-patterns` (https://github.com/vercel-labs/agent-skills).
 
 ## Gaps and community options

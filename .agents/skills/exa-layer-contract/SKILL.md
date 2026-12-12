@@ -9,11 +9,11 @@ Schema: `contracts/exa_layer_contract.json` (v0.1, JSON Schema 2020-12 plus one 
 
 ## Top-level fields
 
-`schema_version`, `generated_at`, `input` (kind, raw, claim_text, claim_source), `seed_page`, `searches[]` (role: seed, main, recent_window, origin_window, synthesis, snapshot_search), `snapshot` (enabled, as_of, status), `mentions[]`, `origin_candidate`, `timeline`, `exa_synthesis`, `budget`, `warnings`, `provenance`.
+`schema_version`, `generated_at`, `input` (kind, raw, claim_text, claim_source), `seed_page`, `searches[]` (roles: seed, main, recent_window, origin_window, synthesis; `snapshot_search` unused in v1/D14), `snapshot` block (unused in v1), `mentions[]`, `origin_candidate`, `timeline`, `exa_synthesis`, `budget`, `warnings`, `provenance`.
 
 ## Mention fields
 
-`id` (m_ + 10 hex, sha1 of the normalized URL), `url`, `domain`, `platform`, `title`, `author`, `published_date`, `date_quality` (`ok`, `missing`, `suspect_url_year_mismatch`), `highlights[]`, `snippet`, `found_by[]`, `rank`, `snapshot_version_date`, `is_seed`, `figures[]`, `claim_figure_match`, `names_origin_domain`.
+`id` (m_ + 10 hex, sha1 of the normalized URL), `url`, `domain`, `platform`, `title`, `author`, `published_date`, `date_quality` (`ok`, `missing`, `suspect_url_year_mismatch`), `highlights[]`, `snippet`, `found_by[]`, `rank`, `snapshot_version_date` (unused in v1), `is_seed`, `figures[]`, `claim_figure_match`, `names_origin_domain`.
 
 Mentions are flat, one per distinct URL, sorted by date with undated last. Nulls mean Exa returned nothing. Nothing is guessed.
 
