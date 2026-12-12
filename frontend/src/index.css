@@ -1,0 +1,63 @@
+body:has(.dev-status) {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #1a1a1a;
+  background: #f6f6f4;
+  margin: 0;
+  min-height: 100vh;
+}
+
+.dev-status {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.dev-status h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0 0 0.25rem;
+}
+
+.dev-status .subtitle {
+  color: #555;
+  margin: 0 0 1.5rem;
+  font-size: 0.95rem;
+}
+
+.dev-status dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0 0 1.5rem;
+}
+
+.dev-status dt {
+  font-weight: 600;
+}
+
+.dev-status dd {
+  margin: 0;
+}
+
+.dev-status .status-ok {
+  color: #0a6b2d;
+}
+
+.dev-status .status-bad {
+  color: #9b1c1c;
+}
+
+.dev-status .claim {
+  margin: 0 0 1.5rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+.dev-status a {
+  color: #1d4ed8;
+}

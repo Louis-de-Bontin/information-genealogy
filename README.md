@@ -4,6 +4,14 @@ Trace how a claim appeared and changed across sources: earliest observed version
 
 ## Quickstart
 
+Run everything locally (FastAPI, Vite UI, Convex when configured) and open the browser:
+
+```bash
+./scripts/dev.sh
+```
+
+Contract check:
+
 ```bash
 cd contracts && npm ci && npm run validate
 ```

@@ -1,6 +1,6 @@
 # Review brief for Information Genealogy
 
-Review the early frontend on `fe/threejs-playback` in `Louis-de-Bontin/information-genealogy`. Compare it with `origin/master` and use the branch's description of offline replay in [the frontend README](README.md). Review the fullscreen design and tasks 01–04. Report findings with file and line references. Leave implementation to the frontend owner.
+Review the early frontend on `master` in `Louis-de-Bontin/information-genealogy`. Use `git diff 4d8b72d..HEAD -- frontend` to see the frontend changes over the local launcher commit. Review the fullscreen design and tasks 01–04. Report findings with file and line references. Leave implementation to the frontend owner. [Frontend README](README.md)
 
 ## What the demo should do
 
@@ -9,8 +9,8 @@ A viewer opens a cached investigation and follows how a claim appeared and chang
 ## Setup and walkthrough
 
 ```bash
-git fetch origin
-git switch --track origin/fe/threejs-playback
+git switch master
+git pull --ff-only origin master
 cd frontend
 npm ci
 npm run dev

@@ -1,5 +1,13 @@
 # scripts
 
+Local dev (API + Vite UI; Convex when `CONVEX_DEPLOYMENT` and `convex/schema.ts` exist):
+
+```bash
+./scripts/dev.sh
+```
+
+Logs: `.dev-logs/`. Copy env from `.env.example` to `.env` as needed.
+
 Local smoke (contracts + real playback rebuild):
 
 ```bash

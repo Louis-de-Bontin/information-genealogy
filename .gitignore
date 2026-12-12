@@ -32,5 +32,6 @@ Thumbs.db
 
 # Logs and caches
 *.log
+.dev-logs/
 .cache/
 pipeline/exa/cache/
