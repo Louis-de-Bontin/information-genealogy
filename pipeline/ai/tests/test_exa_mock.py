@@ -234,6 +234,33 @@ def test_mock_exa_flows_into_playback(monkeypatch):
     assert run.result.graph["reaction"]["status"] == "unavailable"
 
 
+def test_cli_summary_prints_role_title_url(tmp_path, monkeypatch, capsys):
+    _block_sockets(monkeypatch)
+    monkeypatch.delenv("EXA_API_KEY", raising=False)
+    monkeypatch.delenv("EXA_MODE", raising=False)
+    playback_path = tmp_path / "playback.json"
+    code = main(
+        [
+            "exa",
+            CLAIM,
+            "--mode",
+            "mock",
+            "--summary",
+            "-o",
+            str(playback_path),
+        ]
+    )
+    assert code == 0
+    err = capsys.readouterr().err
+    assert "4 nodes" in err
+    assert "judge=offline" in err
+    assert "mode=mock" in err
+    assert "primary_evidence" in err
+    assert "https://digiday.com/media/silent-world-facebook-video/" in err
+    playback = json.loads(playback_path.read_text(encoding="utf-8"))
+    assert validate_graph(playback) == []
+
+
 def test_cli_exa_writes_playback_and_contract(tmp_path, monkeypatch):
     _block_sockets(monkeypatch)
     monkeypatch.delenv("EXA_API_KEY", raising=False)

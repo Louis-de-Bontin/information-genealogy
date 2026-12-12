@@ -16,6 +16,36 @@ from ai_layer.paths import PLAYBACK_PATH
 from ai_layer.plan import query_plan
 
 
+def _print_summary(graph: dict, *, export: dict | None, judge: str, mode: str | None) -> None:
+    """One line of counts, then role, title, and URL for each node. Stderr, so JSON on stdout stays intact."""
+    nodes = graph.get("nodes") or []
+    edges = graph.get("edges") or []
+    milestones = graph.get("milestones") or []
+    bits = [
+        f"{len(nodes)} nodes",
+        f"{len(edges)} edges",
+        f"{len(milestones)} milestones",
+        f"judge={judge}",
+    ]
+    if mode:
+        bits.append(f"mode={mode}")
+    if export is not None:
+        bits.append(f"{len(export.get('searches') or [])} searches")
+        bits.append(f"{len(export.get('mentions') or [])} mentions")
+    print(", ".join(bits), file=sys.stderr)
+    roles: dict[str, int] = {}
+    for node in nodes:
+        role = str(node.get("role") or "")
+        roles[role] = roles.get(role, 0) + 1
+    if roles:
+        print(
+            "roles: " + ", ".join(f"{role} {roles[role]}" for role in sorted(roles)),
+            file=sys.stderr,
+        )
+    for node in nodes:
+        print(f"{node.get('role')}\t{node.get('title')}\t{node.get('url')}", file=sys.stderr)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="ai_layer", description="Claim engine: Exa plan and graph JSON.")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -49,6 +79,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Also write the exa_layer_contract JSON built from the Exa results.",
     )
     exa_cmd.add_argument("--judge", default="offline", choices=["offline", "grok"])
+    exa_cmd.add_argument(
+        "--summary",
+        action="store_true",
+        help="Print each node's role, title, and URL to stderr.",
+    )
 
     args = parser.parse_args(argv)
     if args.cmd == "plan":
@@ -62,12 +97,16 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write("\n")
         return 0
 
+    export = None
+    mode = None
     if args.cmd == "exa":
         try:
             run = investigate_with_exa(args.claim, mode=args.mode, judge=args.judge)
         except (ExaNotConfigured, ValueError) as exc:
             print(str(exc), file=sys.stderr)
             return 1
+        export = run.export
+        mode = run.mode
         for warning in run.export.get("warnings") or []:
             print(warning, file=sys.stderr)
         if args.exa_out is not None:
@@ -103,9 +142,14 @@ def main(argv: list[str] | None = None) -> int:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(encoded, encoding="utf-8")
         print(
-            f"Wrote {output} ({len(result.graph['nodes'])} nodes, judge={result.judge})",
+            "Wrote "
+            f"{output} ({len(result.graph['nodes'])} nodes, "
+            f"{len(result.graph['edges'])} edges, "
+            f"{len(result.graph['milestones'])} milestones, judge={result.judge})",
             file=sys.stderr,
         )
+    if getattr(args, "summary", False):
+        _print_summary(result.graph, export=export, judge=result.judge, mode=mode)
     return 0
 
 

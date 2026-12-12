@@ -12,6 +12,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+live = ["exa-py>=2.30.0"]
 
 [project.scripts]
 genealogy-ai = "ai_layer.cli:main"
