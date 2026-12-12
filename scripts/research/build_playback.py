@@ -98,6 +98,7 @@ nodes = [
       check("yahoo", 'But Trump "downplayed the concerns" and refused to intervene')),
 ]
 nodes.sort(key=lambda n: (n["at"] is None, n["at"] or 0))
+next(n for n in nodes if n["id"] == "nyt-nov22")["snapshotUrl"] = U["nightly"]
 
 def edge(id, frm, to, kind, key, quote, reason):
     return {"id": id, "fromId": frm, "toId": to, "kind": kind,
@@ -163,7 +164,7 @@ milestones = [
   "nodeIds": ids("nyt-nov10", "nymag-nov10", "narativ-nov13"), "edgeIds": ids("e-nov10-oct29", "e-nymag-nov10", "e-narativ-nov10")},
  {"id": "m-abc", "at": ms("2026-11-16T20:18:16Z"), "kind": "spread",
   "title": "ABC reports the same count from its own sources",
-  "detail": "ABC News says a U.S. official and sources briefed on the matter told it Trump was briefed twice and took no action. It does not credit the NYT in the cached text, so we treat it as separate sourcing. Both outlets rely on unnamed officials.",
+  "detail": "ABC News says a U.S. official and sources briefed on the matter told it Trump was briefed twice and took no action. It does not credit the NYT in the cached text, so we treat it as separate briefing sourcing—not two independent confirmations of the underlying allegation. Both outlets rely on unnamed officials.",
   "nodeIds": ids("abc-nov16"), "edgeIds": []},
  {"id": "m-nov22", "at": ms("2026-11-23T00:05:50Z"), "kind": "wording_changed",
   "title": "'Took no action' becomes 'did not want to intervene'",
@@ -190,6 +191,22 @@ milestones = [
   "detail": "Asked by PBS News about the report, Trump 'declined to comment on the briefings.' We found no on-record confirmation or denial of the two briefings in our results.",
   "nodeIds": ids("gomcgill-nov23"), "edgeIds": ids("e-gomcgill-nov22")},
 ]
+_nodes_by_id = {n["id"]: n for n in nodes}
+
+def _milestone_at(m):
+    dates = [
+        _nodes_by_id[nid]["at"]
+        for nid in m["nodeIds"]
+        if nid in _nodes_by_id and _nodes_by_id[nid]["at"] is not None
+    ]
+    if not dates:
+        return m["at"]
+    if m["kind"] == "earliest_observed":
+        return min(dates)
+    return max(dates)
+
+for _m in milestones:
+    _m["at"] = _milestone_at(_m)
 milestones.sort(key=lambda m: m["at"])
 
 playback = {
@@ -226,6 +243,12 @@ for e in edges:
         if a["at"] and b["at"]: assert b["at"] <= a["at"], ("target later than source", e["id"])
 for m in milestones:
     assert m["kind"] in MK and all(i in nid for i in m["nodeIds"]) and all(i in eid for i in m["edgeIds"]), m["id"]
+    _dates = [_nodes_by_id[i]["at"] for i in m["nodeIds"] if _nodes_by_id[i]["at"]]
+    if _dates:
+        if m["kind"] == "earliest_observed":
+            assert m["at"] == min(_dates), m["id"]
+        else:
+            assert m["at"] == max(_dates), m["id"]
 for i in playback["conclusion"]["evidenceNodeIds"]: assert i in nid
 if problems:
     print("PROBLEMS:"); [print(" ", p) for p in problems]; sys.exit(1)

@@ -1,1 +1,5 @@
-Static assets for Vercel. PM commits `narration.mp3` here after generation (D7). The cached demo graph can also be copied here for static load if needed.
+# public/
+
+Static assets for the Vite frontend (local dev). Optional copies of cached playback JSON for static load.
+
+No narration audio (D14).

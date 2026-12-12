@@ -210,20 +210,8 @@ def query_plan(
         )
 
     if snapshot_as_of:
-        calls.append(
-            SearchCall(
-                id="qs",
-                role="snapshot_search",
-                query=search_query,
-                search_type="auto",
-                num_results=10,
-                snapshot_as_of=snapshot_as_of,
-                query_from=query_from,
-            )
-        )
         warnings.append(
-            "Snapshot is a Data-engineer call. Log it in the Snapshot ledger. "
-            "The current key returns 403 SNAPSHOT_NOT_ON_PLAN until the account is topped up."
+            "snapshot_as_of is ignored in v1 (DECISIONS.md D14). Exa Snapshot API is out of scope."
         )
 
     return QueryPlan(

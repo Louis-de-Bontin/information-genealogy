@@ -111,6 +111,19 @@ def to_playback(
                 }
             )
 
+    by_id = {node["id"]: node for node in nodes}
+    for milestone in milestones:
+        times = [
+            by_id[nid]["at"]
+            for nid in milestone.get("nodeIds") or []
+            if nid in by_id and isinstance(by_id[nid].get("at"), int)
+        ]
+        if times:
+            if milestone["kind"] == "earliest_observed":
+                milestone["at"] = min(times)
+            else:
+                milestone["at"] = max(times)
+
     dated = [node["at"] for node in nodes if isinstance(node["at"], int)]
     as_of = max(dated) if dated else int(datetime.now().timestamp() * 1000)
     mutated = [edge for edge in edges if edge["kind"] == "possible_derivation"]

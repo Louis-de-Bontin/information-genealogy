@@ -81,7 +81,8 @@
       "role": "primary_evidence",
       "at": 1795392350000,
       "dateBasis": "published",
-      "excerpt": "Text as republished verbatim by The Nightly (nytimes.com text is cut off by the paywall in Exa): Before the scandal broke into public view, advisers to Trump told him on at least two occasions that U.S. intelligence had uncovered Alice Huang’s links to the Chinese spy agency and that she was in a close relationship with Jensen Huang while he was still running Nvidia, according to U.S. officials with direct knowledge of the briefings. Both times, including when his national security adviser discussed it with him, the president downplayed the concerns and made clear he did not want to intervene in the matter."
+      "excerpt": "Text as republished verbatim by The Nightly (nytimes.com text is cut off by the paywall in Exa): Before the scandal broke into public view, advisers to Trump told him on at least two occasions that U.S. intelligence had uncovered Alice Huang’s links to the Chinese spy agency and that she was in a close relationship with Jensen Huang while he was still running Nvidia, according to U.S. officials with direct knowledge of the briefings. Both times, including when his national security adviser discussed it with him, the president downplayed the concerns and made clear he did not want to intervene in the matter.",
+      "snapshotUrl": "https://thenightly.com.au/world/usa/new-york-times-us-intelligence-tracked-alice-huangs-contacts-during-her-affair-with-nvidia-boss-c-23199544"
     },
     {
       "id": "vinnews-nov22",
@@ -323,7 +324,7 @@
     },
     {
       "id": "m-nov10",
-      "at": 1794338879000,
+      "at": 1794594670000,
       "kind": "wording_changed",
       "title": "One briefing becomes 'at least the second time'",
       "detail": "NYT's Nov 10 article says it 'marked at least the second time in seven months' that Trump was told. This is the first 'twice' framing in our results. New York Magazine headlines it 'Twice Warned' the same day.",
@@ -343,25 +344,11 @@
       "at": 1794860296000,
       "kind": "spread",
       "title": "ABC reports the same count from its own sources",
-      "detail": "ABC News says a U.S. official and sources briefed on the matter told it Trump was briefed twice and took no action. It does not credit the NYT in the cached text, so we treat it as separate sourcing. Both outlets rely on unnamed officials.",
+      "detail": "ABC News says a U.S. official and sources briefed on the matter told it Trump was briefed twice and took no action. It does not credit the NYT in the cached text, so we treat it as separate briefing sourcing—not two independent confirmations of the underlying allegation. Both outlets rely on unnamed officials.",
       "nodeIds": [
         "abc-nov16"
       ],
       "edgeIds": []
-    },
-    {
-      "id": "m-nov22",
-      "at": 1795392350000,
-      "kind": "wording_changed",
-      "title": "'Took no action' becomes 'did not want to intervene'",
-      "detail": "NYT's Nov 22 article, read through verbatim republications, says advisers told Trump 'on at least two occasions' and that he 'made clear he did not want to intervene.' The source is 'U.S. officials with direct knowledge of the briefings.' It does not use 'reportedly' or 'alleged' in those sentences.",
-      "nodeIds": [
-        "nyt-nov22",
-        "nightly-nov23"
-      ],
-      "edgeIds": [
-        "e-nightly-nov22"
-      ]
     },
     {
       "id": "m-hedges",
@@ -392,25 +379,22 @@
       ]
     },
     {
-      "id": "m-stronger",
-      "at": 1795403276000,
+      "id": "m-nov22",
+      "at": 1795398675000,
       "kind": "wording_changed",
-      "title": "Some relays drop 'at least' and harden the verb",
-      "detail": "Archynewsy writes 'twice' and calls Alice Huang 'a Chinese operative' without 'alleged.' TV10 writes 'chose not to intervene.' Yahoo later writes 'refused to intervene.' The NYT wording is 'did not want to intervene.'",
+      "title": "'Took no action' becomes 'did not want to intervene'",
+      "detail": "NYT's Nov 22 article, read through verbatim republications, says advisers told Trump 'on at least two occasions' and that he 'made clear he did not want to intervene.' The source is 'U.S. officials with direct knowledge of the briefings.' It does not use 'reportedly' or 'alleged' in those sentences.",
       "nodeIds": [
-        "archynewsy-nov23",
-        "tv10-nov23",
-        "yahoo-nov24"
+        "nyt-nov22",
+        "nightly-nov23"
       ],
       "edgeIds": [
-        "e-archynewsy-nov22",
-        "e-tv10-nov22",
-        "e-yahoo-nov22"
+        "e-nightly-nov22"
       ]
     },
     {
       "id": "m-spread",
-      "at": 1795407214000,
+      "at": 1795403276000,
       "kind": "spread",
       "title": "Tenth publisher carries the Nov 22 report (livemint.com)",
       "detail": "Our Exa results hold 29 pages from 29 publishers that carry the Nov 22 report between 00:54 UTC on Nov 23 and Nov 24. NYT's own Chinese edition and pages with suspect dates are not counted. This is the count we retrieved, not a full census.",
@@ -434,6 +418,23 @@
       ],
       "edgeIds": [
         "e-gomcgill-nov22"
+      ]
+    },
+    {
+      "id": "m-stronger",
+      "at": 1795518955000,
+      "kind": "wording_changed",
+      "title": "Some relays drop 'at least' and harden the verb",
+      "detail": "Archynewsy writes 'twice' and calls Alice Huang 'a Chinese operative' without 'alleged.' TV10 writes 'chose not to intervene.' Yahoo later writes 'refused to intervene.' The NYT wording is 'did not want to intervene.'",
+      "nodeIds": [
+        "archynewsy-nov23",
+        "tv10-nov23",
+        "yahoo-nov24"
+      ],
+      "edgeIds": [
+        "e-archynewsy-nov22",
+        "e-tv10-nov22",
+        "e-yahoo-nov22"
       ]
     }
   ],

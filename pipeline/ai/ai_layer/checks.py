@@ -42,9 +42,10 @@ def validate_playback(playback: dict[str, Any]) -> list[str]:
         return errors + ["nodes, edges, and milestones must be arrays"]
 
     ids = {node.get("id") for node in nodes}
+    nodes_by_id = {node.get("id"): node for node in nodes}
     origins = [node for node in nodes if node.get("role") == "primary_evidence"]
-    if nodes and len(origins) != 1:
-        errors.append(f"expected one primary_evidence node, found {len(origins)}")
+    if nodes and not origins:
+        errors.append("expected at least one primary_evidence node")
 
     for node in nodes:
         if node.get("role") not in _ROLES:
@@ -80,6 +81,18 @@ def validate_playback(playback: dict[str, Any]) -> list[str]:
         for edge_id in milestone.get("edgeIds") or []:
             if edge_id not in edge_ids:
                 errors.append(f"{milestone.get('id')}: unknown edge {edge_id}")
+        node_times = [
+            nodes_by_id[nid]["at"]
+            for nid in milestone.get("nodeIds") or []
+            if nid in nodes_by_id and isinstance(nodes_by_id[nid].get("at"), int)
+        ]
+        if node_times and isinstance(milestone.get("at"), int):
+            kind = milestone.get("kind")
+            expected = min(node_times) if kind == "earliest_observed" else max(node_times)
+            if milestone["at"] != expected:
+                errors.append(
+                    f"{milestone.get('id')}: milestone at should be {expected}, got {milestone['at']}"
+                )
 
     reaction = playback.get("reaction") or {}
     if reaction.get("status") not in _REACTIONS:

@@ -30,4 +30,4 @@ cd contracts && npm ci && npm run validate
 
 ## Presentation
 
-No live Exa or Grok during the pitch. Use cache + optional Convex replay.
+No live Exa or Grok during the pitch. Replay `demo-claim-playback.real.json` or `demoClaimRealMaterializedFrames`. Optional Convex when wired locally. Graph build time is unknown—demo focuses on playback.

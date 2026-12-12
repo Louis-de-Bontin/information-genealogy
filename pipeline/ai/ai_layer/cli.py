@@ -22,7 +22,11 @@ def main(argv: list[str] | None = None) -> int:
     plan.add_argument("claim", help="Claim text or http(s) URL.")
     plan.add_argument("--cache-mode", default="normal", choices=["normal", "offline"])
     plan.add_argument("--synthesis", action="store_true", help="Add the optional Exa synthesis call.")
-    plan.add_argument("--snapshot-as-of", default=None, help="ISO time. Data logs this in the Snapshot ledger.")
+    plan.add_argument(
+        "--snapshot-as-of",
+        default=None,
+        help="Ignored in v1 (D14). Exa Snapshot API is out of scope.",
+    )
 
     build = sub.add_parser("build", help="Turn an Exa export into InvestigationPlayback JSON.")
     build.add_argument("exa_json", type=Path)

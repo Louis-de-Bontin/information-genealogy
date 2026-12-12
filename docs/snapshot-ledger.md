@@ -1,3 +1,7 @@
+# Snapshot ledger (historical)
+
+**Superseded:** Exa Snapshot API is out of scope (`DECISIONS.md` D14). Do not spend or log new Snapshot calls. Table below is archive only.
+
 # Snapshot ledger (100 trial requests total)
 
 | Time (ICT) | Query | Cutoff | Results | Left |

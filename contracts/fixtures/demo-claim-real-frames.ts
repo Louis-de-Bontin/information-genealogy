@@ -1,11 +1,11 @@
 import {
-  buildDemoClaimRevealFrames,
+  buildPublishBatchFrames,
   materializeFrames,
 } from "./demo-claim-frames";
 import { demoClaimRealPlayback } from "./demo-claim-real";
 
 export const demoClaimRealFrames =
-  buildDemoClaimRevealFrames(demoClaimRealPlayback);
+  buildPublishBatchFrames(demoClaimRealPlayback);
 
 export const demoClaimRealMaterializedFrames = materializeFrames(
   demoClaimRealFrames,

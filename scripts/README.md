@@ -1,6 +1,12 @@
 # scripts
 
-Contract validation:
+Local smoke (contracts + real playback rebuild):
+
+```bash
+./scripts/smoke-local.sh
+```
+
+Contract validation only:
 
 ```bash
 cd contracts && npm ci && npm run validate

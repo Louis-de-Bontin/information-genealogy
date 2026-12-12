@@ -33,7 +33,7 @@ Project: Information Genealogy. **Main must stay demo-able** via the real demo p
 
 ## Secrets
 
-- `EXA_API_KEY`: Data only. Snapshot only through Data, logged in `docs/snapshot-ledger.md`.
+- `EXA_API_KEY`: Data only (offline cache refresh; not on stage). Exa Snapshot API is out of scope (D14).
 - `XAI_API_KEY`: AI layer, server-side.
 - No secrets in `VITE_*`.
 

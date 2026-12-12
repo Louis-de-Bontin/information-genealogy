@@ -1,5 +1,7 @@
 # Exa layer for Information Genealogy
 
+> **D14:** Exa Snapshot API is out of scope. Sections about Snapshot below are historical. The Mario demo uses published-date search, republication URLs, and `data/cache/exa/demo-claim-cache.json`.
+
 Written 2026-12-12 (ICT) by Ezra. Everything below comes from real calls cached in `cache/`. Demo claim: **"85% of Facebook videos are watched without sound"** (a zombie stat: Digiday 2016, still repeated in Oct-Dec 2026 posts).
 
 **Big news first:** Snapshot returned **403 SNAPSHOT_NOT_ON_PLAN** on the first call. This key is on the Starter (free) plan, so Snapshot is off and I stopped after 1 attempt, as instructed. Everything else works. Time travel in the demo has to come from normal search with published-date windows until Louis tops up the account (his call, not mine).

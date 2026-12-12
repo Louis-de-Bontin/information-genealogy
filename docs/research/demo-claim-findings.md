@@ -1,7 +1,7 @@
 # Demo claim: findings, pipeline guideline, prompt wrappers
 
 Project: Information Genealogy (Grok Bot x exa.ai hackathon).
-Written 12 Dec 2026 (ICT) by Gene. Data: Ezra's cache in `data/cache/exa/demo-claim-cache.json` (14 Exa calls, 244 unique URLs, $0.30, 0 Snapshot calls).
+Written 12 Dec 2026 (ICT) by Gene. Data: Ezra's cache in `data/cache/exa/demo-claim-cache.json` (14 Exa calls, 244 unique URLs, $0.30). Exa Snapshot API is out of scope (D14).
 
 Related files in this folder:
 
@@ -144,7 +144,7 @@ Conclusion text is neutral and says it reflects retrieved sources, not a ruling 
 - Q1 (origin search on nytimes.com) ranked the 10 Nov article first. The 22 Nov article was rank 3.
 - Exa dates are estimates. MLQ differs between search and contents. Gate.com shows 11-08 in search and 11-11 on the page. Themedianow shows 21:00 UTC in Exa and 9:00 p.m. ET on the page.
 - dailynews.us text is garbled by character substitution. Do not quote it.
-- No Snapshot data. The key is on the free plan (403). The 22 Nov article is inside the 5-month window, so Snapshot could show later edits to the NYT page. Not tested.
+- Exa Snapshot API not used (D14). Nov 22 NYT wording comes from republications (The Nightly, Khaleej Times), not nytimes.com full text.
 - 191 of 244 rows are not hand-checked. Responses, denials and fact-checks are thin: one McGill Media row and one ABC row.
 - No data on X reactions. The reaction track stays unavailable.
 - Nothing in the data tests whether the allegations are true. The cache records how pages word them.
@@ -356,7 +356,7 @@ The contract has `at: number | null` and `dateBasis: published | updated | archi
 |---|---|---|
 | `date_quality == "ok"`, search date equals contents date (or no contents date), and P3 `date_in_text` is null or within 1 calendar day | Exa `publishedDate` | `published` |
 | Only date is an "Updated" stamp in the page text | that stamp | `updated` |
-| Snapshot call returned the page and no better date exists | Snapshot cutoff | `archived` (also set `snapshotAt`, `snapshotUrl` if any) |
+| Excerpt read from a republication; canonical URL stays the primary outlet | Exa `publishedDate` of republisher or primary | set `snapshotUrl` to the republisher URL (D14: not Exa Snapshot) |
 | `date_quality` is `missing` or `suspect` (URL year mismatch) | `null` | `unknown` |
 | Search date and contents date for the same URL differ by more than 30 minutes (MLQ: 01:29 vs 06:12) | `null` | `unknown` |
 | P3 `date_in_text` differs from Exa by more than 1 calendar day (Gate: 11-08 vs 11-11) | `null` | `unknown` |
@@ -387,6 +387,8 @@ The contract has `at: number | null` and `dateBasis: published | updated | archi
 | B5 | P5 conclusion, `reaction` unchanged | ready |
 
    An edge goes in the batch where both its nodes exist. Sleep `min_gap_s` (0.8 s) between batches so the build is visible. Keep ids stable across runs: node id is `<publisher-slug>-<mmdd>` or `sha1(norm_url)[:10]`. Edge id is `e-<from>-<to>`. `publishBatch` must upsert by id so a retry is safe.
+
+   **Offline stage replay:** Frontend uses `buildPublishBatchFrames()` in `contracts/fixtures/demo-claim-frames.ts` (same edge/milestone gating without Convex).
 4. `publishBatch` args: `{ investigationId, secret, seq, status, claim?, nodes, edges, milestones, conclusion? }`. Node, edge, milestone and conclusion objects are exactly the contract shapes. `seq` lets Convex ignore a repeated batch. `secret` is compared to a Convex env var, because the Python client calls a public mutation. Cole owns the Convex side. Python call:
 
 ```python
@@ -970,19 +972,19 @@ The worker adds `asOf` (now, Unix ms) and checks that every `evidence_node_ids` 
 | `nodes[].sourceType` | P3 `source_type` (force `social` when `platform_of(domain) != "web"`) |
 | `nodes[].role` | P3 `role` |
 | `nodes[].at`, `dateBasis` | date rules in 2.8 |
-| `nodes[].snapshotAt`, `snapshotUrl` | only when a Snapshot call returned the page |
+| `nodes[].snapshotAt`, `snapshotUrl` | republished/archived capture URL when excerpt was read there (not Exa Snapshot; D14) |
 | `nodes[].excerpt` | P3 `evidence_sentence`. Prefix "Text as republished by <outlet>: " for republication text. Keep wording changes out of the excerpt. |
 | `edges[].fromId`, `toId`, `kind` | P4 |
 | `edges[].evidence.url` | URL of the page that holds the quote (usually the from node) |
 | `edges[].evidence.quote`, `reason` | P4 |
-| `milestones[].at` | first node's `at`, or the spread timestamp. Milestones with no dated node are dropped. |
+| `milestones[].at` | `earliest_observed`: min `node.at` among `nodeIds`. All other kinds: **max** `node.at` (the event that changed the story). Drop milestones with no dated nodes. |
 | `milestones[].nodeIds`, `edgeIds` | P4 ids, converted |
 | `reaction` | `{ status: "unavailable", buckets: [] }` |
 | `conclusion` | P5 plus `asOf`, `null` until the last batch |
 
 ## 4. Exa call settings and cost
 
-All calls use `POST /search` with `type: "auto"` unless a row says `/contents`. `neural` and `keyword` no longer exist. Costs use the Exa price list in the exa-search-snapshot skill: `/search` auto is $7 per 1,000 requests for up to 10 results, plus $1 per 1,000 for each result over 10 (so 100 results cost $0.097, which matches Ezra's measurement). `/contents` is $1 per 1,000 pages per content type. Highlights are included in the search price in Ezra's runs. `costDollars.total` is an estimate, not an invoice.
+All calls use `POST /search` with `type: "auto"` unless a row says `/contents`. `neural` and `keyword` no longer exist. Costs use the Exa price list in the `exa-cache` skill: `/search` auto is $7 per 1,000 requests for up to 10 results, plus $1 per 1,000 for each result over 10 (so 100 results cost $0.097, which matches Ezra's measurement). `/contents` is $1 per 1,000 pages per content type. Highlights are included in the search price in Ezra's runs. `costDollars.total` is an estimate, not an invoice.
 
 ### 4.1 Settings by purpose
 
@@ -1013,17 +1015,13 @@ Plan total: 5 searches plus 2 to 3 contents calls is about $0.08 to $0.12. Ezra'
 - X is not searchable in practice. In Ezra's earlier social test, 9 of 10 hits were LinkedIn and none were X. Do not plan an X search. The post comes in as the input only.
 - Some pages return garbled text (dailynews.us). If P3 reports unreadable text, drop the page. Do not quote it.
 
-### 4.3 Snapshot (optional, default off)
+### 4.3 Snapshot
 
-- The key is on the free plan. Snapshot returns 403 `SNAPSHOT_NOT_ON_PLAN`. Pay-as-you-go gives 100 trial requests in total, each limited to 10 search results or 1 contents URL, with cutoffs within about 5 months. Credits do not lift the cap. The upgrade needs Louis's yes.
-- Where it helps this claim: the NYT 22 Nov article and its relays are inside the window. A page-as-read-then view could show whether a relay changed its wording later. Not tested.
-- Where it cannot help: anything older than about 5 months. This claim's whole chain (29 Oct to 24 Nov) is inside the window.
-- If enabled, spend at most 6 calls: `/contents` with `snapshotAsOf` for up to 3 URLs, at publication date plus 1 day. Use `/contents` top-level `snapshotAsOf`, never with `maxAgeHours`, `livecrawl` or `subpages` (INVALID_REQUEST). Log each call to `snapshot-ledger.md`. Cache the responses.
-- Map a result to the contract: `snapshotAt` = the cutoff, `snapshotUrl` only if Exa returns an archive URL, `dateBasis` unchanged unless there was no published date.
+**Out of scope (D14).** Use republication URLs and `node.snapshotUrl` instead of Exa `snapshotAsOf`.
 
 ### 4.4 Open items
 
 - Ezra: confirm whether `$1 per 1,000 per extra result` applies to `deep`. Not needed for this plan.
 - Cole: `publishBatch` args in 2.9 (upsert by id, `seq`, `secret`). Validators already exist in `contracts/playback-validators.ts`.
 - AI layer owner: run P1 to P5 on the cached candidates and diff against `data/cache/demo-claim-playback.real.json`. Targets: all 15 node roles, the 3 NYT `cites` and `quotes` edges, and the `wording_changed` milestones.
-- Louis: Snapshot upgrade (yes or no), and whether the stage verdict reads `supported` or `unresolved` (section 1.6).
+- Louis: whether the stage verdict reads `supported` or `unresolved` (section 1.6). Snapshot ruled out (D14).

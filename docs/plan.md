@@ -6,7 +6,7 @@ Repo: https://github.com/Louis-de-Bontin/information-genealogy. Decisions: `DECI
 
 ## Goal and demo story
 
-Goal: winning 3-minute demo. Live `getPlayback` on stage with cached replay fallback (D12).
+Goal: winning 3-minute demo. **Playback replay** on stage (`demo-claim-real`, D13); live `getPlayback` / graph when integrated (D12, D14 local-only).
 
 **Demo entry:** https://x.com/MarioNawfal/status/2124677596520518112
 
@@ -16,7 +16,7 @@ Goal: winning 3-minute demo. Live `getPlayback` on stage with cached replay fall
 
 IN: InvestigationPlayback, Exa cache, worker publishBatch, 3D timeline UI, Convex subscription, offline frames.
 
-OUT: Grok Bot (D5). X reaction buckets v1 (D11).
+OUT: Grok Bot (D5). X reaction buckets v1 (D11). ElevenLabs, Exa Snapshot API, Vercel hosting (D14).
 
 See full role table and timeline in git history of this file or `DECISIONS.md` D10/D11.
 

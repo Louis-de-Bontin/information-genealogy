@@ -24,6 +24,6 @@ flowchart LR
   fixtures[contracts/fixtures] --> ui
 ```
 
-**Cached fallback:** `replayFrames(demoClaimMaterializedFrames, ...)` or JSON in `data/cache/`.
+**Stage replay:** `replayFrames(demoClaimRealMaterializedFrames, ...)` or `data/cache/demo-claim-playback.real.json`. Placeholder: `demoClaimMaterializedFrames` / `demo-playback.json`. Local dev only (D14).
 
 Team rules: `AGENTS.md`. Contract: `contracts/playback-contract.ts`.

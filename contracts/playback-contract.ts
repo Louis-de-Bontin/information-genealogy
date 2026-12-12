@@ -40,7 +40,9 @@ export interface SourceNode {
   at: Timestamp | null;
   /** Archived means the source was observed by this date. */
   dateBasis: "published" | "updated" | "archived" | "unknown";
+  /** When the excerpt was read from an archive or republication (not Exa Snapshot API; D14). */
   snapshotAt?: Timestamp;
+  /** URL of the page where the excerpt or quote was retrieved (often a republication). */
   snapshotUrl?: string;
   excerpt: string;
 }

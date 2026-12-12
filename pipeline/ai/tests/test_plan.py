@@ -50,12 +50,13 @@ def test_x_url_plans_no_search():
     assert "SOURCE_NOT_AVAILABLE" in plan.warnings[0]
 
 
-def test_synthesis_and_snapshot_are_opt_in():
+def test_synthesis_is_opt_in_and_snapshot_ignored():
     plan = query_plan(
         "85% of Facebook videos are watched without sound",
         include_synthesis=True,
         snapshot_as_of="2026-10-25T00:00:00Z",
     )
     roles = [call.role for call in plan.calls]
-    assert roles == ["main", "recent_window", "origin_window", "synthesis", "snapshot_search"]
+    assert roles == ["main", "recent_window", "origin_window", "synthesis"]
     assert plan.snapshot_as_of == "2026-10-25T00:00:00Z"
+    assert any("D14" in warning for warning in plan.warnings)

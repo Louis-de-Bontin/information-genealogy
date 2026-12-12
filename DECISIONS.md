@@ -96,7 +96,7 @@ Entry format: decision, why, owner, revisit trigger.
 
 ### D12. Demo claim: Mario Nawfal X post (replaces D1 for demo)
 
-- Decision: demo entry is https://x.com/MarioNawfal/status/2124677596520518112 (2026-11-23). EXAMPLE fixture in `contracts/fixtures/demo-claim.ts` with only that node real; live run on stage with cached replay of the same investigation as fallback.
+- Decision: demo entry is https://x.com/MarioNawfal/status/2124677596520518112 (2026-11-23). EXAMPLE fixture in `contracts/fixtures/demo-claim.ts` for placeholder UI. **Stage:** replay real playback (D13), not live investigation latency.
 - Why: Louis's call; aligns with current events narrative and X as entry point.
 - Owner: Louis.
 - Note: D1 (85% Facebook) remains historical context for Exa cache research; not the stage demo.
@@ -108,3 +108,11 @@ Entry format: decision, why, owner, revisit trigger.
 - Why: Ezra's Exa cache and Gene's playback build from quoted substrings; Louis's go to merge research to master.
 - Owner: Gene (research doc), Ezra (cache), Louis (merge rule).
 - Revisit trigger: `python scripts/research/build_playback.py` fails quote checks after cache edits, or ABC/NYT sourcing is retracted.
+
+### D14. Out of scope: ElevenLabs, Exa Snapshot API, Vercel hosting (2026-12-12)
+
+- Decision: demo runs **locally** only. No ElevenLabs narration, no Exa `snapshotAsOf` spend, no Vercel deploy path. Supersedes the active use of D7 (ElevenLabs) and D9 (Snapshot upgrade). D7 and D9 entries remain as historical context.
+- Note: `nodes.snapshotAt` / `snapshotUrl` on `InvestigationPlayback` mean **archived or republished capture URL** when the excerpt was read somewhere other than canonical `url`—not the Exa Snapshot API.
+- Why: team scope; stage focuses on **playback replay** (D13) while the 3D graph may build asynchronously.
+- Owner: Louis.
+- Revisit trigger: deliberate sponsor or hosting requirement with a new decision entry.

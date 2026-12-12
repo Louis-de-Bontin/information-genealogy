@@ -49,7 +49,7 @@ class GraphNode(BaseModel):
     source: str | None = None
     title: str | None = None
     published_at: str | None = None
-    snapshot_as_of: str | None = None
+    snapshot_as_of: str | None = None  # retired graph-contract; unused (D14)
     text: str
     excerpt: str | None = None
     stance: Stance | None = None

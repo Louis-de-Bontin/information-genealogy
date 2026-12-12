@@ -15,7 +15,7 @@ class QueryPlan(BaseModel):
         default_factory=lambda: ["main", "recent_window", "origin_window"],
         description="Search roles: main, recent_window, origin_window, synthesis, snapshot_search",
     )
-    snapshot_as_of: str | None = None
+    snapshot_as_of: str | None = None  # unused in v1; Exa Snapshot API out of scope (D14)
     cache_mode: str = "normal"  # normal | offline
 
 
