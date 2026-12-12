@@ -69,6 +69,7 @@ Reads `ai_layer/fixtures/exa_search_d1.json`. Does not call Exa and does not spe
 
 ```bash
 python -m ai_layer exa "85% of Facebook videos are watched without sound" --mode mock --summary
+python -m ai_layer exa "85% of Facebook videos are watched without sound" --mode mock --md
 python -m pytest tests/test_exa_mock.py
 ```
 
@@ -91,6 +92,18 @@ set -a
 source ../../.env
 set +a
 python -m ai_layer exa "85% of Facebook videos are watched without sound" --mode live --summary -o /tmp/playback.json --exa-out /tmp/exa.json
+```
+
+### Markdown report
+
+`--md` writes a readable report. It works in mock and live mode, and next to `-o` and `--exa-out`. `--md` alone writes `reports/<slug>.md` in the current directory. Pass a path to choose the file. When `--md` is set and `-o` is omitted, the JSON is not printed on stdout.
+
+The report has the claim, mode, date, and judge, then a verdict, the origin page, a timeline table, edges as `A -> cites -> B`, and the Exa searches with mention and dropped counts. A mock example is `examples/exa_mock_report.md`.
+
+This live command spends Exa credits:
+
+```bash
+python -m ai_layer exa "Jensen Huang says kids should not learn to code because AI will do the programming" --mode live --md /tmp/jensen.md
 ```
 
 ### What the files contain

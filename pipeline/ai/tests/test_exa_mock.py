@@ -2,6 +2,7 @@
 
 import json
 import socket
+from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
@@ -259,6 +260,73 @@ def test_cli_summary_prints_role_title_url(tmp_path, monkeypatch, capsys):
     assert "https://digiday.com/media/silent-world-facebook-video/" in err
     playback = json.loads(playback_path.read_text(encoding="utf-8"))
     assert validate_graph(playback) == []
+
+
+def test_md_report_alongside_json(tmp_path, monkeypatch):
+    _block_sockets(monkeypatch)
+    monkeypatch.delenv("EXA_API_KEY", raising=False)
+    monkeypatch.delenv("EXA_MODE", raising=False)
+    report = tmp_path / "report.md"
+    playback_path = tmp_path / "playback.json"
+    export_path = tmp_path / "exa.json"
+    code = main(
+        [
+            "exa",
+            CLAIM,
+            "--mode",
+            "mock",
+            "--md",
+            str(report),
+            "-o",
+            str(playback_path),
+            "--exa-out",
+            str(export_path),
+        ]
+    )
+    assert code == 0
+    text = report.read_text(encoding="utf-8")
+    assert CLAIM in text
+    assert "Mode: mock" in text
+    assert "Judge: offline" in text
+    assert "## Origin" in text
+    assert "## Timeline" in text
+    assert "primary_evidence" in text
+    assert "digiday.com" in text
+    assert "-> cites ->" in text
+    assert "-> possible_derivation ->" in text
+    assert "q1" in text
+    assert "example.com" in text
+    assert "claim figure not in the passage" in text
+    assert '"schema_version"' not in text
+    assert not text.lstrip().startswith("{")
+    playback = json.loads(playback_path.read_text(encoding="utf-8"))
+    export = json.loads(export_path.read_text(encoding="utf-8"))
+    assert validate_graph(playback) == []
+    assert export["schema_version"] == "0.1"
+
+
+def test_md_without_a_path_writes_reports_and_skips_stdout(tmp_path, monkeypatch, capsys):
+    _block_sockets(monkeypatch)
+    monkeypatch.delenv("EXA_API_KEY", raising=False)
+    monkeypatch.chdir(tmp_path)
+    code = main(["exa", CLAIM, "--mode", "mock", "--md"])
+    assert code == 0
+    reports = list((tmp_path / "reports").glob("*.md"))
+    assert len(reports) == 1
+    assert "Mode: mock" in reports[0].read_text(encoding="utf-8")
+    assert not capsys.readouterr().out.lstrip().startswith("{")
+
+
+def test_example_mock_report_matches_the_format():
+    path = Path(__file__).resolve().parents[1] / "examples" / "exa_mock_report.md"
+    text = path.read_text(encoding="utf-8")
+    assert "Mode: mock" in text
+    assert "Judge: offline" in text
+    assert "## Origin" in text
+    assert "## Timeline" in text
+    assert "primary_evidence" in text
+    assert "-> cites ->" in text
+    assert "claim figure not in the passage" in text
 
 
 def test_cli_exa_writes_playback_and_contract(tmp_path, monkeypatch):
