@@ -13,7 +13,8 @@ type ClockAction =
   | { type: "pause" }
   | { type: "seek"; at: number }
   | { type: "toggle" }
-  | { type: "replay"; revision: PlaybackRevision };
+  | { type: "replay"; revision: PlaybackRevision }
+  | { type: "preview"; revision: PlaybackRevision };
 
 export function startClock(revision: PlaybackRevision, autoPlay: boolean): Clock {
   const story = compileStory(revision);
@@ -44,6 +45,22 @@ export function updateClock(clock: Clock, action: ClockAction): Clock {
         : { ...clock, playing: true, offset: clock.offset >= story.duration ? 0 : clock.offset };
     case "replay":
       return isNewReadyRevision(clock.revision, action.revision) ? startClock(action.revision, true) : clock;
+    case "preview": {
+      if (clock.playing) return clock;
+      const pinnedId = clock.revision.playback.investigation.id;
+      const incomingId = action.revision.playback.investigation.id;
+      if (pinnedId !== incomingId) {
+        return startClock(action.revision, false);
+      }
+      const nextStory = compileStory(action.revision);
+      const holdAtEnd = clock.offset >= clock.story.duration - 1;
+      return {
+        revision: action.revision,
+        story: nextStory,
+        offset: holdAtEnd ? nextStory.duration : Math.min(clock.offset, nextStory.duration),
+        playing: false,
+      };
+    }
   }
 }
 
@@ -53,9 +70,15 @@ function isNewReadyRevision(pinned: PlaybackRevision, incoming: PlaybackRevision
     && incoming.playback.investigation.status === "ready";
 }
 
-export function useStoryController(latest: PlaybackRevision, autoPlay: boolean) {
-  const [clock, dispatch] = useReducer(updateClock, { latest, autoPlay }, (initial) =>
-    startClock(initial.latest, initial.autoPlay),
+export function useStoryController(
+  latest: PlaybackRevision,
+  autoPlay: boolean,
+  bootstrapRevision?: PlaybackRevision,
+) {
+  const [clock, dispatch] = useReducer(
+    updateClock,
+    { latest: bootstrapRevision ?? latest, autoPlay },
+    (initial) => startClock(initial.latest, initial.autoPlay),
   );
 
   useEffect(() => {
@@ -76,6 +99,10 @@ export function useStoryController(latest: PlaybackRevision, autoPlay: boolean) 
   }, [clock.playing, clock.revision.id]);
 
   const pause = useCallback(() => dispatch({ type: "pause" }), []);
+  const applyPreview = useCallback(
+    (revision: PlaybackRevision) => dispatch({ type: "preview", revision }),
+    [],
+  );
 
   return {
     playback: clock.revision.playback,
@@ -89,5 +116,6 @@ export function useStoryController(latest: PlaybackRevision, autoPlay: boolean) 
     seek: (at: number) => dispatch({ type: "seek", at }),
     toggle: () => dispatch({ type: "toggle" }),
     replayLatest: () => dispatch({ type: "replay", revision: latest }),
+    applyPreview,
   };
 }

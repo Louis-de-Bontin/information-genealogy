@@ -27,12 +27,14 @@ load_env_file() {
 cleanup() {
   local code=$?
   trap - EXIT INT TERM
-  echo
-  echo "dev.sh: stopping local processes..."
-  [[ -n "$PID_CONVEX" ]] && kill "$PID_CONVEX" 2>/dev/null || true
-  [[ -n "$PID_UI" ]] && kill "$PID_UI" 2>/dev/null || true
-  [[ -n "$PID_API" ]] && kill "$PID_API" 2>/dev/null || true
-  wait 2>/dev/null || true
+  if [[ "$STARTED_CONVEX" -eq 1 || "$STARTED_UI" -eq 1 || "$STARTED_API" -eq 1 ]]; then
+    echo
+    echo "dev.sh: stopping processes this script started (Ctrl+C)..."
+    [[ -n "$PID_CONVEX" ]] && kill "$PID_CONVEX" 2>/dev/null || true
+    [[ -n "$PID_UI" ]] && kill "$PID_UI" 2>/dev/null || true
+    [[ -n "$PID_API" ]] && kill "$PID_API" 2>/dev/null || true
+    wait 2>/dev/null || true
+  fi
   exit "$code"
 }
 
@@ -95,6 +97,11 @@ wait_for_url() {
 load_env_file "$ROOT/.env"
 load_env_file "$ROOT/.env.local"
 export VITE_API_URL="${VITE_API_URL:-http://127.0.0.1:8000}"
+_vite_convex_url="${VITE_CONVEX_URL:-}"
+_convex_url="${CONVEX_URL:-}"
+if [[ -z "${_vite_convex_url//[[:space:]]/}" ]] && [[ -n "${_convex_url//[[:space:]]/}" ]]; then
+  export VITE_CONVEX_URL="$_convex_url"
+fi
 
 mkdir -p "$LOG_DIR"
 
@@ -106,12 +113,19 @@ fi
 BACKEND_PY=""
 if [[ -x "$ROOT/backend/.venv/bin/python" ]]; then
   BACKEND_PY="$ROOT/backend/.venv/bin/python"
+  # Keep editable installs current (e.g. convex added after the venv was first created).
+  "$BACKEND_PY" -m pip install -q -e "$ROOT/backend"
+  if ! "$BACKEND_PY" -c "import ai_layer" 2>/dev/null; then
+    echo "dev.sh: installing AI layer into backend venv..."
+    "$BACKEND_PY" -m pip install -q -e "$ROOT/pipeline/ai[live]"
+  fi
 elif command -v fastapi >/dev/null 2>&1; then
   BACKEND_PY="system"
 else
   echo "dev.sh: creating backend venv and installing dependencies..."
   python3 -m venv "$ROOT/backend/.venv"
   "$ROOT/backend/.venv/bin/pip" install -q -e "$ROOT/backend"
+  "$ROOT/backend/.venv/bin/pip" install -q -e "$ROOT/pipeline/ai[live]"
   BACKEND_PY="$ROOT/backend/.venv/bin/python"
 fi
 
@@ -153,8 +167,13 @@ else
 fi
 
 SCHEMA_FILE="$ROOT/convex/schema.ts"
-if [[ -n "${CONVEX_DEPLOYMENT:-}" ]] && [[ -f "$SCHEMA_FILE" ]]; then
-  echo "dev.sh: starting Convex dev (deployment: $CONVEX_DEPLOYMENT)"
+_worker_secret="${WORKER_SECRET:-}"
+if [[ -z "${_worker_secret//[[:space:]]/}" ]]; then
+  echo "dev.sh: warning — WORKER_SECRET is not set (add to .env and: npx convex env set WORKER_SECRET <same-value>)."
+fi
+
+if [[ -f "$SCHEMA_FILE" ]] && [[ -n "${CONVEX_DEPLOYMENT:-}${CONVEX_URL:-}" ]]; then
+  echo "dev.sh: starting Convex dev (deployment: ${CONVEX_DEPLOYMENT:-local})"
   (cd "$ROOT" && npx --prefix frontend convex dev </dev/null) >>"$LOG_DIR/convex.log" 2>&1 &
   PID_CONVEX=$!
   STARTED_CONVEX=1
