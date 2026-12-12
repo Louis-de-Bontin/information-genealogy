@@ -6,7 +6,15 @@
 
 **Contract:** `contracts/playback-contract.ts`. Types: `src/playback-contract.ts` (re-export).
 
-**Env:** `VITE_CONVEX_URL`. No API secrets in `VITE_*`.
+**Env:** Root `.env` / `.env.local` — `VITE_CONVEX_URL`, optional `VITE_API_URL` (default `http://127.0.0.1:8000`). No API secrets in `VITE_*`.
+
+From repo root (starts API, this app, and Convex when wired):
+
+```bash
+./scripts/dev.sh
+```
+
+Frontend only:
 
 ```bash
 npm install && npm run dev
