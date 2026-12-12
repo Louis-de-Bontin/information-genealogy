@@ -1,13 +1,13 @@
 # Narration script (PM)
 
-Write spoken lines here before generating `frontend/public/narration.mp3`. Every fact must match `data/cache/demo-graph.json` and Ezra's mention counts when cited.
+Base facts on `contracts/fixtures/demo-claim.ts`. Only the Mario Nawfal excerpt is from a real post.
 
-## Skeleton (replace with final copy)
+## Skeleton
 
-1. We traced the claim that most Facebook videos play without sound.
-2. The earliest source in our graph is Digiday, May 2016, quoting publishers' own view stats.
-3. Over time the wording shifted toward all Facebook video, not just those publishers' analytics.
-4. Dozens of pages repeat the number; only one node in the demo graph counts as independent evidence.
-5. A 2026 fact-check points back to that same Digiday article.
+1. This investigation starts from a high-reach post on X.
+2. Our timeline shows an earlier upstream brief with hedged language, before social posts repeated it more sharply.
+3. Several outlets and aggregators in the fixture are placeholders until Exa fills them in.
+4. The post attributes a newspaper; we have not yet traced that chain in live data.
+5. We label the story unresolved: investigators have not established the underlying allegation.
 
-Generate once with ElevenLabs; see `elevenlabs-narration` skill.
+Generate once to `frontend/public/narration.mp3`.

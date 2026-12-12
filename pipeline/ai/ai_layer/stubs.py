@@ -1,4 +1,4 @@
-"""Entry points. Kept so existing imports of ai_layer.stubs keep working."""
+"""Entry points. Output is InvestigationPlayback for the worker and Convex."""
 
 from ai_layer.engine import build_graph
 from ai_layer.models import QueryPlan, UserInput

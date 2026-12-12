@@ -23,7 +23,7 @@ Mentions are flat, one per distinct URL, sorted by date with undated last. Nulls
 2. `origin_candidate` is a heuristic (earliest well-dated mention with the claim figure). Check it, do not trust it.
 3. `exa_synthesis` and `seed_page.stance` are LLM output and can flip between runs. Use as hints only.
 4. Drop mentions with `claim_figure_match === false`. Put `missing` and `suspect` dates in the side list (`published_at: null`).
-5. The mapping to the graph is in the `graph-contract` doc, section "Field mapping from the Exa layer".
+5. Mapping into playback nodes is owned by the AI layer. See `docs/archive/README.md` for retired graph fields; output target is `InvestigationPlayback` (`playback-contract` skill).
 
 ## Changing it
 

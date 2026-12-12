@@ -41,64 +41,55 @@ def test_known_pair_digiday_to_techcrunch():
 
     nodes = {node["id"]: node for node in graph["nodes"]}
     origin = nodes[DIGIDAY]
-    assert origin["is_origin"] is True
-    assert origin["stance"] == "reports_original"
-    assert origin["independence"] == "independent"
-    assert origin["published_at"] == "2016-05-17T04:00:25.000Z"
+    assert origin["role"] == "primary_evidence"
+    assert origin["at"] == 1463457625000
+    assert "multiple publishers" in origin["excerpt"].lower()
 
     techcrunch = nodes[TECHCRUNCH]
-    assert techcrunch["cluster_id"] == "c_mutated_all_facebook"
-    assert techcrunch["stance"] == "repeats_as_fact"
-    assert "new study" in techcrunch["text"].lower()
+    assert techcrunch["role"] == "reports"
+    assert "new study" in techcrunch["excerpt"].lower()
 
-    edge = next(
-        item
-        for item in graph["edges"]
-        if item["source"] == DIGIDAY and item["target"] == TECHCRUNCH
-    )
-    assert edge["type"] == "mutated-to"
-    assert edge["diff"]["before"] == origin["text"]
-    assert "new study" in edge["diff"]["after"].lower()
-    assert edge["diff"] is not None
-    assert any(item["edge_id"] == edge["id"] for item in graph["summary"]["key_mutations"])
-    assert "new study" in graph["summary"]["key_mutations"][0]["description"].lower()
+    edge = next(item for item in graph["edges"] if item["fromId"] == TECHCRUNCH)
+    assert edge["toId"] == DIGIDAY
+    assert edge["kind"] == "possible_derivation"
+    assert "new study" in edge["evidence"]["quote"].lower()
+    wording = next(item for item in graph["milestones"] if item["kind"] == "wording_changed" and TECHCRUNCH in item["nodeIds"])
+    assert "new study" in wording["label"].lower()
+    assert graph["reaction"]["status"] == "unavailable"
+    assert graph["conclusion"]["assessment"] == "mixed"
 
 
 def test_citation_debunk_and_filters():
     graph = _graph()
     nodes = {node["id"]: node for node in graph["nodes"]}
 
-    tubefilter = next(item for item in graph["edges"] if item["target"] == TUBEFILTER)
-    assert tubefilter["source"] == DIGIDAY
-    assert tubefilter["type"] == "derived-from"
-    assert tubefilter["diff"] is None
+    tubefilter = next(item for item in graph["edges"] if item["fromId"] == TUBEFILTER)
+    assert tubefilter["toId"] == DIGIDAY
+    assert tubefilter["kind"] == "cites"
 
-    assert nodes[CAPTION]["stance"] == "questions_or_debunks"
-    caption_edge = next(item for item in graph["edges"] if item["target"] == CAPTION)
-    assert caption_edge["type"] == "derived-from"
-    assert caption_edge["diff"] is None
+    assert nodes[CAPTION]["role"] == "clarifies"
+    caption_edge = next(item for item in graph["edges"] if item["fromId"] == CAPTION)
+    assert caption_edge["kind"] == "corrects"
 
-    assert nodes[MAGISTO]["published_at"] is None
-    magisto_edge = next(item for item in graph["edges"] if item["target"] == MAGISTO)
-    assert magisto_edge["type"] == "similar-to"
-    assert magisto_edge["source"] == TECHCRUNCH
-    assert magisto_edge["diff"] is None
+    assert nodes[MAGISTO]["at"] is None
+    magisto_edge = next(item for item in graph["edges"] if item["fromId"] == MAGISTO)
+    assert magisto_edge["kind"] == "possible_derivation"
+    assert magisto_edge["toId"] == TECHCRUNCH
 
-    assert nodes[SUSPECT]["published_at"] is None
+    assert nodes[SUSPECT]["at"] is None
     for dropped in DROPPED:
         assert dropped not in nodes
 
-    assert graph["summary"]["origin_node_id"] == DIGIDAY
-    assert sum(node["is_origin"] for node in graph["nodes"]) == 1
-    assert graph["summary"]["independent_count"] == 1
-    assert graph["is_example"] is False
-    assert graph["mode"] == "cached"
+    assert sum(node["role"] == "primary_evidence" for node in graph["nodes"]) == 1
+    assert graph["investigation"]["isExample"] is False
+    assert graph["reaction"]["buckets"] == []
 
 
 def test_empty_export_is_a_valid_graph():
     graph = build_graph({"input": {"claim_text": "A claim with no pages", "raw": "A claim"}, "mentions": []})
     assert graph["nodes"] == []
-    assert graph["summary"]["origin_node_id"] is None
+    assert graph["conclusion"] is None
+    assert graph["investigation"]["status"] == "finding"
     assert validate_graph(graph) == []
 
 
@@ -106,8 +97,9 @@ def test_grok_without_a_key_uses_the_offline_judge(monkeypatch):
     monkeypatch.delenv("XAI_API_KEY", raising=False)
     monkeypatch.delenv("GROK_API_KEY", raising=False)
     graph = build_graph(load_demo_exa(), judge="grok")
-    edge = next(item for item in graph["edges"] if item["target"] == TECHCRUNCH)
-    assert edge["type"] == "mutated-to"
+    edge = next(item for item in graph["edges"] if item["fromId"] == TECHCRUNCH)
+    assert edge["kind"] == "possible_derivation"
+    assert edge["toId"] == DIGIDAY
     assert validate_graph(graph) == []
 
 
@@ -184,7 +176,7 @@ def test_cli_demo_writes_a_valid_file(tmp_path):
     assert main(["demo", "-o", str(output)]) == 0
     graph = json.loads(output.read_text(encoding="utf-8"))
     assert validate_graph(graph) == []
-    assert graph["claim"].startswith("85%")
+    assert graph["investigation"]["claim"].startswith("85%")
 
 
 def _mention(i, *, year="2016", rank=1, match=True, dated=True):

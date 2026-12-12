@@ -2,7 +2,7 @@
 
 The contract file ships a trimmed example (9 of 125 mentions) that omits
 TechCrunch. The pitch mutation is that page, and its quote is the sentence
-recorded in docs/graph-contract.md from Ezra's cache. `load_demo_exa` inserts
+recorded in docs/archive/graph-contract.md from Ezra's cache. `load_demo_exa` inserts
 that one mention when the export does not already contain it.
 """
 

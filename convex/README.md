@@ -1,8 +1,8 @@
 # convex
 
-**Owner:** Frontend (align schema to `contracts/graph-contract.json`).
+**Owner:** Frontend.
 
-**Purpose:** Reactive store and live graph build (`mode: live` / replay). Map Convex `replay` to contract `cached` per `docs/graph-contract.md`.
+**Purpose:** `investigations` documents with nested `playback` per `contracts/playback-validators.ts`. API: `startInvestigation`, `getPlayback`, `publishBatch`.
 
 **Inputs:** Ingest graph JSON or incremental mutations from Frontend.
 

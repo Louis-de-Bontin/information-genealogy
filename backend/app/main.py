@@ -1,4 +1,4 @@
-"""FastAPI: /health and /graph (cached JSON by default)."""
+"""FastAPI: /health and playback cache for dev fallback."""
 
 from __future__ import annotations
 
@@ -9,20 +9,9 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-_DEMO_CLAIM = "85% of Facebook videos are watched without sound"
+_DEFAULT_PLAYBACK = _REPO_ROOT / "data" / "cache" / "demo-playback.json"
 
-
-def resolve_cached_graph(repo_root: Path | None = None) -> Path:
-    """AI-produced D1 graph when it exists, otherwise the EXAMPLE scaffold."""
-    root = repo_root or _REPO_ROOT
-    produced = root / "data" / "cache" / "d1-graph.json"
-    example = root / "data" / "cache" / "demo-graph.json"
-    if produced.is_file():
-        return produced
-    return example
-
-
-app = FastAPI(title="Information Genealogy API", version="0.1.0")
+app = FastAPI(title="Information Genealogy API", version="0.2.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -35,11 +24,10 @@ app.add_middleware(
 )
 
 
-def _load_cached_graph() -> dict:
-    path = resolve_cached_graph()
-    if not path.is_file():
-        raise HTTPException(status_code=500, detail="Cached graph file missing")
-    return json.loads(path.read_text(encoding="utf-8"))
+def _load_demo_playback() -> dict:
+    if not _DEFAULT_PLAYBACK.is_file():
+        raise HTTPException(status_code=500, detail="demo-playback.json missing")
+    return json.loads(_DEFAULT_PLAYBACK.read_text(encoding="utf-8"))
 
 
 @app.get("/health")
@@ -47,13 +35,15 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.get("/graph")
-async def graph(
-    claim: str = Query(
-        default=_DEMO_CLAIM,
-        description="User claim. The cached demo serves the D1 graph for every claim.",
-    ),
+@app.get("/playback")
+async def playback(
+    investigation_id: str | None = Query(default=None, alias="investigationId"),
 ) -> dict:
-    # One cached claim for the pitch (D1). The file is produced by pipeline/ai.
-    _ = claim
-    return _load_cached_graph()
+    _ = investigation_id
+    return _load_demo_playback()
+
+
+@app.get("/graph")
+async def graph_legacy() -> dict:
+    """Legacy route: returns InvestigationPlayback-shaped JSON."""
+    return _load_demo_playback()

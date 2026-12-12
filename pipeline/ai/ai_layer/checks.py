@@ -1,98 +1,90 @@
-"""Schema plus the graph rules the JSON Schema does not check."""
+"""Semantic checks for InvestigationPlayback. The TypeScript contract is the source of truth."""
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
-from jsonschema import Draft202012Validator, FormatChecker
+_ROLES = {
+    "primary_evidence",
+    "reports",
+    "repeats",
+    "clarifies",
+    "corrects",
+    "retracts",
+}
+_KINDS = {"cites", "quotes", "possible_derivation", "corrects", "retracts"}
+_MILESTONES = {
+    "earliest_observed",
+    "wording_changed",
+    "spread",
+    "official_response",
+    "correction",
+}
+_ASSESSMENTS = {"corroborated", "unverified", "disputed", "retracted", "mixed", "unresolved"}
 
-from ai_layer.paths import GRAPH_SCHEMA_PATH
 
-_validator: Draft202012Validator | None = None
-
-
-def _get_validator() -> Draft202012Validator:
-    global _validator
-    if _validator is None:
-        schema = json.loads(GRAPH_SCHEMA_PATH.read_text(encoding="utf-8"))
-        _validator = Draft202012Validator(schema, format_checker=FormatChecker())
-    return _validator
-
-
-def validate_graph(graph: dict[str, Any]) -> list[str]:
+def validate_playback(playback: dict[str, Any]) -> list[str]:
     errors: list[str] = []
-    for error in sorted(_get_validator().iter_errors(graph), key=lambda item: list(item.path)):
-        path = "/".join(map(str, error.path)) or "<root>"
-        errors.append(f"{path}: {error.message}")
+    investigation = playback.get("investigation")
+    if not isinstance(investigation, dict):
+        return ["investigation must be an object"]
+    if not investigation.get("claim") and not investigation.get("question"):
+        errors.append("investigation needs a claim or question")
 
-    nodes = graph.get("nodes") or []
-    edges = graph.get("edges") or []
-    summary = graph.get("summary") or {}
-    if not isinstance(nodes, list) or not isinstance(edges, list) or not isinstance(summary, dict):
-        return errors
+    nodes = playback.get("nodes")
+    edges = playback.get("edges")
+    milestones = playback.get("milestones")
+    if not isinstance(nodes, list) or not isinstance(edges, list) or not isinstance(milestones, list):
+        return errors + ["nodes, edges, and milestones must be arrays"]
 
-    ids = [node.get("id") for node in nodes if isinstance(node, dict)]
-    if len(ids) != len(set(ids)):
-        errors.append("nodes: duplicate id")
-    id_set = set(ids)
-    by_id = {node.get("id"): node for node in nodes if isinstance(node, dict)}
+    ids = {node.get("id") for node in nodes}
+    origins = [node for node in nodes if node.get("role") == "primary_evidence"]
+    if nodes and len(origins) != 1:
+        errors.append(f"expected one primary_evidence node, found {len(origins)}")
 
-    origins = [node for node in nodes if isinstance(node, dict) and node.get("is_origin")]
-    origin_id = summary.get("origin_node_id")
-    if len(origins) > 1:
-        errors.append("nodes: more than one is_origin")
-    if origin_id is None and origins:
-        errors.append("summary: origin_node_id is null while a node is_origin")
-    if origin_id is not None:
-        if origin_id not in id_set:
-            errors.append("summary: origin_node_id is not a node")
-        elif not by_id[origin_id].get("is_origin"):
-            errors.append("summary: origin_node_id is not marked is_origin")
-        if len(origins) != 1:
-            errors.append("summary: origin_node_id set but is_origin count is not 1")
+    for node in nodes:
+        if node.get("role") not in _ROLES:
+            errors.append(f"{node.get('id')}: bad role {node.get('role')!r}")
+        at = node.get("at")
+        if at is not None and not isinstance(at, int):
+            errors.append(f"{node.get('id')}: at must be unix ms or null")
+        if not isinstance(node.get("url"), str) or not isinstance(node.get("excerpt"), str):
+            errors.append(f"{node.get('id')}: url and excerpt must be strings")
 
-    independent = sum(1 for node in nodes if isinstance(node, dict) and node.get("independence") == "independent")
-    repetition = sum(1 for node in nodes if isinstance(node, dict) and node.get("independence") == "repetition")
-    if summary.get("independent_count") != independent:
-        errors.append("summary: independent_count does not match nodes")
-    if summary.get("repetition_count") != repetition:
-        errors.append("summary: repetition_count does not match nodes")
-
-    edge_ids = []
-    mutated_ids = set()
     for edge in edges:
-        if not isinstance(edge, dict):
-            errors.append("edges: item is not an object")
-            continue
-        edge_ids.append(edge.get("id"))
-        source = edge.get("source")
-        target = edge.get("target")
-        if source not in id_set or target not in id_set:
-            errors.append(f"edges/{edge.get('id')}: endpoint is not a node")
-            continue
-        if source == target:
-            errors.append(f"edges/{edge.get('id')}: source and target are the same node")
-        source_at = by_id[source].get("published_at")
-        target_at = by_id[target].get("published_at")
-        if source_at and target_at and str(source_at) > str(target_at):
-            errors.append(f"edges/{edge.get('id')}: source is later than target")
-        if edge.get("type") == "mutated-to":
-            mutated_ids.add(edge.get("id"))
-            diff = edge.get("diff")
-            if not isinstance(diff, dict) or not diff.get("before") or not diff.get("after"):
-                errors.append(f"edges/{edge.get('id')}: mutated-to needs diff.before and diff.after")
-        elif edge.get("diff") is not None:
-            errors.append(f"edges/{edge.get('id')}: diff must be null unless type is mutated-to")
+        if edge.get("fromId") not in ids or edge.get("toId") not in ids:
+            errors.append(f"{edge.get('id')}: edge endpoint is missing")
+        if edge.get("kind") not in _KINDS:
+            errors.append(f"{edge.get('id')}: bad kind {edge.get('kind')!r}")
+        evidence = edge.get("evidence") or {}
+        if not isinstance(evidence.get("quote"), str):
+            errors.append(f"{edge.get('id')}: evidence.quote must be a string")
 
-    if len(edge_ids) != len(set(edge_ids)):
-        errors.append("edges: duplicate id")
+    for milestone in milestones:
+        if milestone.get("kind") not in _MILESTONES:
+            errors.append(f"{milestone.get('id')}: bad milestone kind")
+        if not isinstance(milestone.get("at"), int):
+            errors.append(f"{milestone.get('id')}: milestone at must be unix ms")
+        for node_id in milestone.get("nodeIds") or []:
+            if node_id not in ids:
+                errors.append(f"{milestone.get('id')}: unknown node {node_id}")
 
-    for item in summary.get("key_mutations") or []:
-        if not isinstance(item, dict):
-            continue
-        edge_id = item.get("edge_id")
-        if edge_id not in mutated_ids:
-            errors.append(f"summary/key_mutations: {edge_id} is not a mutated-to edge")
+    reaction = playback.get("reaction") or {}
+    if reaction.get("status") not in {"available", "unavailable", "not_applicable"}:
+        errors.append("reaction.status is missing")
+    if reaction.get("status") != "available" and reaction.get("buckets"):
+        errors.append("unavailable reactions must not include buckets")
 
+    conclusion = playback.get("conclusion")
+    if conclusion is not None:
+        if conclusion.get("assessment") not in _ASSESSMENTS:
+            errors.append("conclusion.assessment is not a known value")
+        for node_id in conclusion.get("evidenceNodeIds") or []:
+            if node_id not in ids:
+                errors.append(f"conclusion cites unknown node {node_id}")
     return errors
+
+
+def validate_graph(playback: dict[str, Any]) -> list[str]:
+    """Name kept so the CLI and tests call one function."""
+    return validate_playback(playback)

@@ -1,4 +1,4 @@
-"""Exa export -> graph-contract JSON.
+"""Exa export -> InvestigationPlayback.
 
 Offline judge is the pitch path: no network, same labels every run.
 Grok (grok-4.3 extract, grok-4.7 judge) may relabel non-origin nodes when
@@ -10,7 +10,6 @@ from __future__ import annotations
 import logging
 import re
 from dataclasses import dataclass
-from datetime import datetime, timezone
 from typing import Any
 
 from ai_layer.grok_client import (
@@ -655,104 +654,6 @@ def _apply_contract_rules(items: list[Judgment]) -> list[Judgment]:
     return items
 
 
-def assemble(
-    exa_output: dict[str, Any],
-    mentions: list[dict[str, Any]],
-    judgments: list[Judgment],
-) -> dict[str, Any]:
-    by_mention = _mention_by_id(mentions)
-    judgments = _apply_contract_rules(judgments)
-    by_id = {item.id: item for item in judgments}
-
-    nodes: list[dict[str, Any]] = []
-    for item in judgments:
-        mention = by_mention[item.id]
-        excerpt = mention.get("snippet")
-        nodes.append(
-            {
-                "id": item.id,
-                "kind": "doc",
-                "url": mention.get("url"),
-                "source": mention.get("domain"),
-                "title": mention.get("title"),
-                "published_at": item.published_at,
-                "snapshot_as_of": mention.get("snapshot_version_date"),
-                "text": item.text,
-                "excerpt": excerpt if excerpt else None,
-                "stance": item.stance,
-                "cluster_id": item.cluster_id,
-                "is_origin": item.is_origin,
-                "independence": item.independence,
-            }
-        )
-
-    edges: list[dict[str, Any]] = []
-    ordered = [
-        item
-        for item in judgments
-        if item.parent_id and item.edge_type in {"derived-from", "similar-to", "mutated-to"}
-    ]
-    for index, item in enumerate(ordered, start=1):
-        parent = by_id[str(item.parent_id)]
-        diff = None
-        if item.edge_type == "mutated-to":
-            diff = {"before": parent.text, "after": item.text}
-        edges.append(
-            {
-                "id": f"e{index}",
-                "source": parent.id,
-                "target": item.id,
-                "type": item.edge_type,
-                "confidence": round(item.confidence, 2),
-                "evidence": item.evidence,
-                "diff": diff,
-            }
-        )
-
-    origin = next((item for item in judgments if item.is_origin), None)
-    key_mutations = []
-    for edge in edges:
-        if edge["type"] != "mutated-to" or not edge["diff"]:
-            continue
-        key_mutations.append(
-            {
-                "edge_id": edge["id"],
-                "description": _mutation_description(edge["diff"]["before"], edge["diff"]["after"]),
-            }
-        )
-
-    return {
-        "schema_version": "0.1",
-        "claim": _claim_text(exa_output),
-        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "mode": "cached",
-        "is_example": False,
-        "nodes": nodes,
-        "edges": edges,
-        "summary": {
-            "origin_node_id": origin.id if origin else None,
-            "independent_count": sum(1 for item in judgments if item.independence == "independent"),
-            "repetition_count": sum(1 for item in judgments if item.independence == "repetition"),
-            "key_mutations": key_mutations,
-        },
-    }
-
-
-def _mutation_description(before: str, after: str) -> str:
-    after_low = after.lower()
-    before_low = before.lower()
-    if "publisher" in before_low and "new study" in after_low:
-        return (
-            "Publishers' own analytics became a platform-wide Facebook figure, "
-            "and this page calls it a new study."
-        )
-    if "facebook" not in after_low and ("facebook" in before_low or "publisher" in before_low):
-        return "The Facebook qualifier was dropped. The figure is stated about videos in general."
-    if "facebook" in after_low:
-        return "A figure from specific publishers is restated as a Facebook-wide measurement."
-    return "The wording of the figure changed from the earlier page."
-
-
 def _claim_text(exa_output: dict[str, Any]) -> str:
     payload = exa_output.get("input") or {}
     claim = payload.get("claim_text") or payload.get("raw") or ""
@@ -886,10 +787,12 @@ def build_graph_result(
     if used == "offline":
         judgments = _apply_contract_rules(judgments)
 
-    graph = assemble(exa_output, selected, judgments)
-    return BuildResult(graph=graph, judge=used, warnings=warnings)
+    from ai_layer.playback import to_playback
+
+    playback = to_playback(exa_output, selected, judgments)
+    return BuildResult(graph=playback, judge=used, warnings=warnings)
 
 
 def build_graph(exa_output: dict[str, Any], *, judge: str | None = None) -> dict[str, Any]:
-    """Map an exa_layer_contract export to a graph-contract dict."""
+    """Map an exa_layer_contract export to an InvestigationPlayback dict."""
     return build_graph_result(exa_output, judge=judge).graph

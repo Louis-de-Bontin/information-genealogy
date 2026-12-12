@@ -1,4 +1,4 @@
-"""Pydantic models aligned to contracts/graph-contract.json (v0.1). Placeholders only."""
+"""Retired graph-contract placeholders. Live JSON is InvestigationPlayback (contracts/playback-contract.ts)."""
 
 from __future__ import annotations
 

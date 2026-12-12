@@ -1,23 +1,13 @@
 # frontend
 
-**Owner:** Frontend (Convex with Cole).
+**Owner:** Frontend.
 
-**Purpose:** Claim input, React Flow + dagre provenance graph, detail and summary panels, Vercel deploy. Load graph from Convex, `GET /graph`, or static `public/` JSON.
+**Purpose:** 3D timeline and graph UI. Subscribe to `getPlayback({ investigationId })`. Offline: `contracts/fixtures/demo-claim-frames.ts`.
 
-**Contract:** `contracts/graph-contract.json`. Types: `src/graph-contract.ts`.
+**Contract:** `contracts/playback-contract.ts`. Types: `src/playback-contract.ts` (re-export).
 
-**Inputs:** `ProvenanceGraph` JSON.
-
-**Outputs:** Deployed UI; writes user claim to AI layer when live path exists.
-
-**Run (after `npm install` and app scaffold):**
+**Env:** `VITE_CONVEX_URL`. No API secrets in `VITE_*`.
 
 ```bash
-cd frontend
-npm install
-npm run dev
+npm install && npm run dev
 ```
-
-**Env (client-safe only):** `VITE_CONVEX_URL`, `VITE_API_URL` (backend base). Never put `EXA_API_KEY` or `XAI_API_KEY` here.
-
-**Do not touch:** `convex/` schema owned here but lives in `/convex` at repo root per monorepo layout. Do not change contract field names locally.

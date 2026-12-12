@@ -19,6 +19,7 @@ build/
 
 # Vite / frontend
 frontend/dist/
+contracts/node_modules/
 
 # IDE
 .idea/

@@ -84,3 +84,20 @@ Entry format: decision, why, owner, revisit trigger.
 - Owner: Louis.
 - Open: the split does not name owners for the FastAPI glue (D3), the ElevenLabs narration (D7) or the cached offline demo. Gene recommends the AI layer for FastAPI, and the PM for the narration and the cached demo.
 - Revisit trigger: a handoff fails at a checkpoint because no role owns it.
+
+### D11. Single contract: InvestigationPlayback (frontend playback)
+
+- Decision: adopt `contracts/playback-contract.ts` as the only Frontend and Convex API shape. Retire `graph-contract.json` v0.1 to `docs/archive/`. Convex stores one nested `playback` field validated with `contracts/playback-validators.ts`.
+- API: `startInvestigation({ input })`, `getPlayback({ investigationId })`, and `publishBatch` for the worker.
+- X reaction buckets cut for v1: investigations may finish with `reaction.status: "unavailable"`.
+- Why: frontend handoff doc locks the visualization contract; fake fixtures unblock parallel build.
+- Owner: Louis (frontend contract), Gene (log).
+- Revisit trigger: Convex or backend cannot validate nested playback without schema changes both roles accept.
+
+### D12. Demo claim: Mario Nawfal X post (replaces D1 for demo)
+
+- Decision: demo entry is https://x.com/MarioNawfal/status/2124677596520518112 (2026-11-23). EXAMPLE fixture in `contracts/fixtures/demo-claim.ts` with only that node real; live run on stage with cached replay of the same investigation as fallback.
+- Why: Louis's call; aligns with current events narrative and X as entry point.
+- Owner: Louis.
+- Note: D1 (85% Facebook) remains historical context for Exa cache research; not the stage demo.
+- Revisit trigger: fixture cannot be built to ten usable nodes without inventing real-outlet quotes.

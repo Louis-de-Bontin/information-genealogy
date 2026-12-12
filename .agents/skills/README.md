@@ -12,10 +12,10 @@ Skills for coding agents and humans on this repo. Each folder has a `SKILL.md` (
 
 | Role | Load |
 |---|---|
-| 1 Frontend | `reactflow-provenance-graph`, `react-best-practices`, `typescript-best-practices`, `ux-skill`, `convex`, `convex-graph-schema`, `convex-design`, `convex-reviewer`, `convex-env`, `convex-seed`, `convex-docs`, `convex-expert`, `convex-deploy-guard`, `vercel-cli`, `graph-contract`, `offline-demo-mode` |
+| 1 Frontend | `reactflow-provenance-graph`, `react-best-practices`, `typescript-best-practices`, `ux-skill`, `convex`, `convex-graph-schema`, `convex-design`, `convex-reviewer`, `convex-env`, `convex-seed`, `convex-docs`, `convex-expert`, `convex-deploy-guard`, `vercel-cli`, `playback-contract`, `offline-demo-mode` |
 | 2 Data engineer | `exa-snapshot`, `build-with-exa`, `exa-layer-contract`, `offline-demo-mode` |
-| 3 AI layer | `grok-llm-judge`, `graph-contract`, `exa-layer-contract`, `fastapi` and `vercel-functions` (backend glue), `offline-demo-mode` |
-| 4 PM | `offline-demo-mode`, `elevenlabs-narration`, `elevenlabs-text-to-speech`, `graph-contract`, `technical-writing`, `unslop` (pitch script and docs) |
+| 3 AI layer | `grok-llm-judge`, `playback-contract`, `exa-layer-contract`, `fastapi` and `vercel-functions` (backend glue), `offline-demo-mode` |
+| 4 PM | `offline-demo-mode`, `elevenlabs-narration`, `elevenlabs-text-to-speech`, `playback-contract`, `technical-writing`, `unslop` (pitch script and docs) |
 | Everyone | `technical-writing` for any doc, PR or commit message; `unslop` for docs and UI copy |
 | Reference only | `appllama-app-design-skill` (Expo / React Native; our app is web, not mobile native) |
 
@@ -25,7 +25,7 @@ Skills for coding agents and humans on this repo. Each folder has a `SKILL.md` (
 
 | Skill | Purpose |
 |---|---|
-| `graph-contract` | Read, produce and validate the graph JSON. Includes `validate_graph.py`. |
+| `playback-contract` | InvestigationPlayback types, validators, fixtures, `npm run validate`. |
 | `exa-layer-contract` | The Data to AI handoff shape and how it maps into nodes. |
 | `exa-snapshot` | Exa plan limits, costs, caching and the Snapshot ledger rules. |
 | `offline-demo-mode` | How cached mode works. The invariants that must not break. |

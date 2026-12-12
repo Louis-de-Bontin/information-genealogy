@@ -1,7 +1,7 @@
 [project]
 name = "information-genealogy-ai"
 version = "0.1.0"
-description = "Claim engine: Exa query plans and graph-contract JSON"
+description = "Claim engine: Exa query plans and InvestigationPlayback"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

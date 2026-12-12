@@ -31,6 +31,17 @@ def test_article_url_starts_with_seed():
     assert any("seed_page.claim_core" in warning for warning in plan.warnings)
 
 
+def test_mario_post_searches_the_claim_in_the_post():
+    plan = query_plan("https://x.com/MarioNawfal/status/2124677596520518112", cache_mode="offline")
+    assert plan.input_kind == "social_post_url"
+    assert plan.raw.startswith("https://x.com/MarioNawfal/")
+    assert "Alice Huang" in plan.claim_text
+    assert [call.role for call in plan.calls] == ["main", "recent_window", "origin_window"]
+    assert plan.calls[0].query == plan.claim_text
+    assert plan.cache_mode == "offline"
+    assert any("cannot fetch" in warning for warning in plan.warnings)
+
+
 def test_x_url_plans_no_search():
     plan = query_plan("https://x.com/digiday/status/123")
     assert plan.input_kind == "social_post_url"

@@ -1,14 +1,9 @@
 # scripts
 
-**Owner:** PM / shared.
-
-**Purpose:** Repo-wide checks.
-
-| Script | Use |
-|--------|-----|
-| `validate_graph.py` | Schema + semantic checks (delegates to `.agents/skills/graph-contract/validate_graph.py`) |
+Contract validation:
 
 ```bash
-pip install jsonschema
-python3 scripts/validate_graph.py
+cd contracts && npm ci && npm run validate
 ```
+
+Retired: `validate_graph.py` (graph-contract v0.1). See `docs/archive/`.

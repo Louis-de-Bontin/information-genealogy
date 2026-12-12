@@ -10,6 +10,11 @@ from ai_layer.models import CacheMode, InputKind, QueryFrom, QueryPlan, SearchCa
 # Ezra's D1 cache uses this window: about five months before 12 Dec 2026.
 RECENT_WINDOW_START = "2026-07-16T00:00:00Z"
 DEMO_CLAIM = "85% of Facebook videos are watched without sound"
+MARIO_STATUS_PATH = "/MarioNawfal/status/2124677596520518112"
+MARIO_CLAIM = (
+    "Trump was warned at least twice about Alice Huang's alleged Chinese intelligence ties "
+    "while Jensen Huang ran Nvidia, and chose not to intervene."
+)
 # End of the first year that had 3+ figure hits in the D1 cache (2016).
 D1_ORIGIN_END = "2016-12-31T23:59:59Z"
 
@@ -56,6 +61,14 @@ def _is_x(host: str) -> bool:
     return _is_host(host, "x.com") or _is_host(host, "twitter.com")
 
 
+def _is_mario(raw: str) -> bool:
+    parsed = urlparse(raw.strip())
+    host = (parsed.hostname or "").lower().removeprefix("www.")
+    if host not in {"x.com", "twitter.com"}:
+        return False
+    return parsed.path.rstrip("/") == MARIO_STATUS_PATH
+
+
 def _kind_for(raw: str) -> InputKind:
     host = _host(raw)
     if host is None:
@@ -94,7 +107,7 @@ def query_plan(
     host = _host(raw)
     warnings: list[str] = []
 
-    if host is not None and _is_x(host):
+    if host is not None and _is_x(host) and not _is_mario(raw):
         warnings.append(
             "x.com posts return SOURCE_NOT_AVAILABLE from Exa. "
             "Ask the user to paste the claim text. No search calls were planned."
@@ -111,7 +124,15 @@ def query_plan(
             warnings=warnings,
         )
 
+    input_kind = kind
     claim_text = raw
+    if _is_mario(raw):
+        warnings.append(
+            "Exa cannot fetch this x.com post. Searches use the claim stated in the post."
+        )
+        claim_text = MARIO_CLAIM
+        kind = "claim_text"
+        input_kind = "social_post_url"
     query_from: QueryFrom = "claim_text"
     calls: list[SearchCall] = []
 
@@ -208,7 +229,7 @@ def query_plan(
     return QueryPlan(
         claim_text=claim_text,
         raw=raw,
-        input_kind=kind,
+        input_kind=input_kind,
         roles=[call.role for call in calls],
         calls=calls,
         highlights_query=claim_text if query_from == "claim_text" else "",

@@ -10,7 +10,7 @@ from pathlib import Path
 from ai_layer.checks import validate_graph
 from ai_layer.demo_input import load_demo_exa
 from ai_layer.engine import build_graph_result
-from ai_layer.paths import D1_GRAPH_PATH
+from ai_layer.paths import PLAYBACK_PATH
 from ai_layer.plan import query_plan
 
 
@@ -24,13 +24,13 @@ def main(argv: list[str] | None = None) -> int:
     plan.add_argument("--synthesis", action="store_true", help="Add the optional Exa synthesis call.")
     plan.add_argument("--snapshot-as-of", default=None, help="ISO time. Data logs this in the Snapshot ledger.")
 
-    build = sub.add_parser("build", help="Turn an Exa export into graph-contract JSON.")
+    build = sub.add_parser("build", help="Turn an Exa export into InvestigationPlayback JSON.")
     build.add_argument("exa_json", type=Path)
     build.add_argument("-o", "--output", type=Path, default=None)
     build.add_argument("--judge", default="offline", choices=["offline", "grok"])
 
-    demo = sub.add_parser("demo", help="Write the cached D1 graph from the trimmed Exa example.")
-    demo.add_argument("-o", "--output", type=Path, default=D1_GRAPH_PATH)
+    demo = sub.add_parser("demo", help="Write InvestigationPlayback from the trimmed Exa example.")
+    demo.add_argument("-o", "--output", type=Path, default=PLAYBACK_PATH)
     demo.add_argument("--judge", default="offline", choices=["offline", "grok"])
 
     args = parser.parse_args(argv)
