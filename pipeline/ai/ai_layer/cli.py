@@ -10,6 +10,8 @@ from pathlib import Path
 from ai_layer.checks import validate_graph
 from ai_layer.demo_input import load_demo_exa
 from ai_layer.engine import build_graph_result
+from ai_layer.exa_client import ExaNotConfigured
+from ai_layer.exa_flow import investigate_with_exa
 from ai_layer.paths import PLAYBACK_PATH
 from ai_layer.plan import query_plan
 
@@ -33,6 +35,21 @@ def main(argv: list[str] | None = None) -> int:
     demo.add_argument("-o", "--output", type=Path, default=PLAYBACK_PATH)
     demo.add_argument("--judge", default="offline", choices=["offline", "grok"])
 
+    exa_cmd = sub.add_parser(
+        "exa",
+        help="Run Exa and write InvestigationPlayback. Mock when EXA_API_KEY is unset.",
+    )
+    exa_cmd.add_argument("claim", help="Claim text or http(s) URL.")
+    exa_cmd.add_argument("--mode", choices=["mock", "live"], default=None)
+    exa_cmd.add_argument("-o", "--output", type=Path, default=None)
+    exa_cmd.add_argument(
+        "--exa-out",
+        type=Path,
+        default=None,
+        help="Also write the exa_layer_contract JSON built from the Exa results.",
+    )
+    exa_cmd.add_argument("--judge", default="offline", choices=["offline", "grok"])
+
     args = parser.parse_args(argv)
     if args.cmd == "plan":
         planned = query_plan(
@@ -45,14 +62,31 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write("\n")
         return 0
 
-    if args.cmd == "demo":
+    if args.cmd == "exa":
+        try:
+            run = investigate_with_exa(args.claim, mode=args.mode, judge=args.judge)
+        except (ExaNotConfigured, ValueError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
+        for warning in run.export.get("warnings") or []:
+            print(warning, file=sys.stderr)
+        if args.exa_out is not None:
+            args.exa_out.parent.mkdir(parents=True, exist_ok=True)
+            args.exa_out.write_text(
+                json.dumps(run.export, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+            print(f"Wrote {args.exa_out} (mode={run.mode})", file=sys.stderr)
+        result = run.result
+        output = args.output
+    elif args.cmd == "demo":
         exa = load_demo_exa()
         output = args.output
+        result = build_graph_result(exa, judge=args.judge)
     else:
         exa = json.loads(args.exa_json.read_text(encoding="utf-8"))
         output = args.output
-
-    result = build_graph_result(exa, judge=args.judge)
+        result = build_graph_result(exa, judge=args.judge)
     for warning in result.warnings:
         print(warning, file=sys.stderr)
     errors = validate_graph(result.graph)

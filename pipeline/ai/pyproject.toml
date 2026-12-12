@@ -23,5 +23,8 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 include = ["ai_layer*"]
 
+[tool.setuptools.package-data]
+ai_layer = ["fixtures/*.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
