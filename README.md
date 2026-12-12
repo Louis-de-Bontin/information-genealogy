@@ -1,34 +1,29 @@
 # Information Genealogy: Ancestry of Knowledge
 
-Trace a claim backward through the web: origin, spread, mutation, and what is independent evidence versus repetition. Hackathon demo claim: **85% of Facebook videos are watched without sound**.
+Trace how a claim appeared and changed across sources: earliest observed version, citations, repetition, and corrections. **Demo entry (D12):** [Mario Nawfal X post](https://x.com/MarioNawfal/status/2124677596520518112) on Trump/Nvidia warnings (EXAMPLE fixture until Exa cache lands).
 
 ## Quickstart
 
 ```bash
-pip install jsonschema
-python scripts/validate_graph.py
-
-cd backend && pip install -e . && fastapi dev app/main.py
-# GET http://127.0.0.1:8000/graph
+cd contracts && npm ci && npm run validate
 ```
 
-Frontend and Convex: see `frontend/README.md` and `convex/README.md`. Cached graph: `data/cache/demo-graph.json`.
+Frontend: import `demoClaimPlayback` from `contracts/fixtures/demo-claim.ts`. Convex: `getPlayback({ investigationId })` returns `InvestigationPlayback`.
+
+Static cache: `data/cache/demo-playback.json`.
 
 ## Data flow
 
 ```mermaid
 flowchart LR
-  claim[User claim] --> ai_plan[AI query plan]
-  ai_plan --> exa[Exa layer]
-  exa --> ai_graph[AI graph JSON]
-  ai_graph --> api[GET /graph or static file]
-  ai_graph --> convex[Convex]
-  convex --> ui[React Flow UI]
-  api --> ui
-  cache[(data/cache)] --> api
-  cache --> ui
+  input[Claim URL or text] --> start[startInvestigation]
+  start --> worker[Exa + Grok worker]
+  worker --> publish[publishBatch]
+  publish --> convex[(Convex playback)]
+  convex --> ui[3D timeline UI]
+  fixtures[contracts/fixtures] --> ui
 ```
 
-**Cached path (demo default):** skip live Exa/Grok; load `data/cache/demo-graph.json` via backend or static file. Must work offline at hour 6.
+**Cached fallback:** `replayFrames(demoClaimMaterializedFrames, ...)` or JSON in `data/cache/`.
 
-Team rules: `AGENTS.md`. Plan: `docs/plan.md`. Decisions: `DECISIONS.md`.
+Team rules: `AGENTS.md`. Contract: `contracts/playback-contract.ts`.

@@ -30,6 +30,6 @@ Examples: `references/patterns.md`.
 
 ## Project notes
 
-- Scope: `frontend/` and `convex/` in this repo. The graph types come from `contracts/graph-contract.json`. Do not hand-edit generated types.
+- Scope: `frontend/` and `convex/` in this repo. Playback types come from `contracts/playback-contract.ts`. Do not fork a second copy; import or mirror once.
 - Parse every graph JSON at the boundary (static file, Convex row, HTTP response) into the contract type. Trust the type after that.
 - Source: adapted from the pstack `typescript-best-practices` skill, with references to other skills removed.

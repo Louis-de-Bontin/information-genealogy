@@ -1,4 +1,4 @@
-name: validate-graph
+name: validate-contracts
 
 on:
   push:
@@ -10,10 +10,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.12"
-      - name: Install validator deps
-        run: pip install jsonschema
-      - name: Validate cached graphs
-        run: python scripts/validate_graph.py
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: contracts/package-lock.json
+      - name: Install contract deps
+        working-directory: contracts
+        run: npm ci
+      - name: Typecheck contracts and fixtures
+        working-directory: contracts
+        run: npm run validate

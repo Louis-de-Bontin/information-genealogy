@@ -20,12 +20,12 @@
 
 ## Contract changes
 
-One PR: schema JSON, `docs/graph-contract.md` or `docs/exa-layer.md`, entry in `DECISIONS.md`, ping both roles on the handoff.
+One PR: `playback-contract.ts` + validators + fixtures, or Exa schema + `docs/exa-layer.md`, plus `DECISIONS.md`, ping both roles on the handoff.
 
 ## Before merge
 
 ```bash
-python scripts/validate_graph.py
+cd contracts && npm ci && npm run validate
 ```
 
 ## Presentation

@@ -1,0 +1,14 @@
+{
+  "name": "@information-genealogy/contracts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "tsc --noEmit"
+  },
+  "dependencies": {
+    "convex": "^1.17.0"
+  },
+  "devDependencies": {
+    "typescript": "~5.6.0"
+  }
+}

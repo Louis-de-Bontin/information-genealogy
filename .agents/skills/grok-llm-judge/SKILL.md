@@ -30,8 +30,8 @@ The OpenAPI spec lists `POST /v1/embeddings` but the docs have no embeddings pag
 ## Structured output
 
 - Use JSON-schema structured output (`text.format` with `json_schema`, or a Pydantic model through `responses.parse`). Supported keywords include type, enum, const, anyOf, `$ref`/`$defs`, bounds, `required`, `additionalProperties`.
-- NOT enforced by the API: `if/then/else`, `uniqueItems`, `multipleOf`, `not`. The contract rule "mutated-to needs a diff" uses `if/then/else`, so check it in code after parsing (the validator does).
-- Build the Pydantic models from `contracts/graph-contract.json` or hand-write the small judge schemas below. Never loosen the contract to fit a model output.
+- NOT enforced by the API: `if/then/else`, `uniqueItems`, `multipleOf`, `not`. Check relationship rules in code after parsing.
+- Worker output must become `InvestigationPlayback` (`contracts/playback-contract.ts`). Hand-write judge schemas below; never loosen the contract to fit a model output.
 
 ## Three small schemas
 

@@ -1,4 +1,4 @@
-"""Stubs for claim → plan → graph. Producer of graph-contract JSON."""
+"""Stubs for claim → plan → InvestigationPlayback (worker output)."""
 
 from __future__ import annotations
 
@@ -27,5 +27,5 @@ def query_plan(user_input: UserInput | str) -> QueryPlan:
 
 
 def build_graph(exa_output: dict[str, Any]) -> dict[str, Any]:
-    """Map exa_layer_contract export to graph-contract.json dict."""
+    """Map exa_layer_contract export to InvestigationPlayback dict."""
     raise NotImplementedError("Grok extraction + LLM-as-judge; write to data/cache/")

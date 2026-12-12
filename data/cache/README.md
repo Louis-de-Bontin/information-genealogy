@@ -1,17 +1,15 @@
 # data/cache
 
-**Owner:** PM for demo assets; Data engineer for Exa replay files; AI layer for produced graph JSON.
+| Path | Purpose |
+|------|---------|
+| `demo-playback.json` | Exported `demoClaimPlayback` for static load / backend fallback |
+| `exa/` | Exa offline replay (Data engineer) |
+| `grok/` | Grok judge cache (AI layer) |
 
-**Purpose:** Cached artifacts so `mode: cached` and offline demo never break.
+Source of truth for types: `contracts/fixtures/demo-claim.ts`. Regenerate JSON after fixture edits:
 
-| Path | Contract | Producer |
-|------|----------|----------|
-| `demo-graph.json` | `contracts/graph-contract.json` | AI layer (EXAMPLE scaffold until real D1 graph) |
-| `exa/` | `contracts/exa_layer_contract.json` | Data engineer live + offline replay |
-| `grok/` | (prompt hash files) | AI layer judge cache |
+```bash
+cd contracts && npx tsx --eval "import { writeFileSync } from 'node:fs'; import { demoClaimPlayback } from './fixtures/demo-claim.ts'; writeFileSync('../data/cache/demo-playback.json', JSON.stringify(demoClaimPlayback, null, 2));"
+```
 
-**Inputs:** Live pipeline outputs written here before presentation.
-
-**Outputs:** Read by `backend` (`GET /graph`), `frontend/public`, Convex ingest.
-
-**Do not touch:** Delete or rename `demo-graph.json` without updating CI and the backend default path.
+Retired: `demo-graph.json` (graph-contract v0.1). See `docs/archive/`.
