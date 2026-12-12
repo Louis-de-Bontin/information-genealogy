@@ -61,7 +61,7 @@ def run_investigation(investigation_id: str, claim_input: str, *, reused: bool) 
     secret = _worker_secret()
 
     try:
-        run = investigate_with_exa(claim_input, mode="live")
+        run = investigate_with_exa(claim_input, mode="live", judge="grok" if (os.environ.get("XAI_API_KEY") or os.environ.get("GROK_API_KEY")) else "offline")
     except ExaNotConfigured as exc:
         _fail(client, investigation_id, str(exc))
         return {"status": "failed", "error": "exa_not_configured"}

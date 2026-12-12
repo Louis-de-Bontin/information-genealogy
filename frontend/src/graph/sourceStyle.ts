@@ -1,4 +1,4 @@
-import type { SourceNode, SourceRelationship } from "./playback-contract";
+import type { SourceNode, SourceRelationship } from "../types/playback";
 
 export const sourceStyle = {
   government: { label: "Government", color: "#6ee1b5", lane: 1.8 },

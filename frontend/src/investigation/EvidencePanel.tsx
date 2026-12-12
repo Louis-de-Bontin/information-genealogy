@@ -1,6 +1,6 @@
 import type { FeaturedFinding } from "./cases";
-import type { InvestigationPlayback, ReactionBucket, SourceNode, SourceRelationship } from "./playback-contract";
-import { relationshipLabel, sourceStyle } from "./sourceStyle";
+import type { InvestigationPlayback, ReactionBucket, SourceNode, SourceRelationship } from "../types/playback";
+import { relationshipLabel, sourceStyle } from "../graph/sourceStyle";
 import type { TraceLink } from "./trace";
 
 interface Props {

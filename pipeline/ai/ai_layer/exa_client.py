@@ -302,9 +302,8 @@ class ExaClient:
             "contents": {
                 "highlights": {
                     "query": query,
-                    "max_characters": 400,
+                    "max_characters": 600,
                 },
-                "maxAgeHours": 3,
             },
         }
         if start_published_date:
@@ -319,7 +318,7 @@ class ExaClient:
         exa = exa_cls(api_key=self.api_key)
         raw = exa.get_contents(
             list(urls),
+            text={"max_characters": 4000},
             highlights=True,
-            max_age_hours=3,
         )
         return normalize_response(raw)

@@ -4,10 +4,10 @@ import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { createGraphLayout, plotHeight } from "./graphLayout";
-import type { SourceNode, SourceRelationship } from "./playback-contract";
+import type { SourceNode, SourceRelationship } from "../types/playback";
 import { connectionKind, connectionStyle, sourceStyle } from "./sourceStyle";
 import { createStarMaterial } from "./starMaterial";
-import type { TraceLink } from "./trace";
+import type { TraceLink } from "../investigation/trace";
 
 interface SceneOptions {
   host: HTMLElement;

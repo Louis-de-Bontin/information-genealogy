@@ -147,7 +147,7 @@ def test_live_stub_calls_exa_py_with_highlights_and_no_network():
     assert seen["kwargs"]["num_results"] == 4
     assert seen["kwargs"]["end_published_date"] == "2016-12-31T23:59:59Z"
     assert "start_published_date" not in seen["kwargs"]
-    assert seen["kwargs"]["contents"]["highlights"]["max_characters"] == 400
+    assert seen["kwargs"]["contents"]["highlights"]["max_characters"] == 600
     result = payload["results"][0]
     assert result["publishedDate"].startswith("2016-05-17")
     assert result["score"] == 0.5
@@ -362,8 +362,9 @@ def test_other_claim_warns_that_the_fixture_is_d1():
 
 def test_unreadable_x_post_searches_nothing(monkeypatch):
     _block_sockets(monkeypatch)
-    run = investigate_with_exa("https://x.com/digiday/status/123", mode="mock")
-    assert run.export["mentions"] == []
-    assert run.export["searches"] == []
-    assert run.result.graph["investigation"]["status"] == "researching"
-    assert run.result.graph["nodes"] == []
+    import pytest
+
+    from ai_layer.exa_flow import InvestigationInputError
+
+    with pytest.raises(InvestigationInputError):
+        investigate_with_exa("https://x.com/digiday/status/123", mode="mock")

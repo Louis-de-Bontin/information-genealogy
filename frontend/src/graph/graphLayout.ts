@@ -1,4 +1,4 @@
-import type { SourceNode } from "./playback-contract";
+import type { SourceNode } from "../types/playback";
 import { sourceStyle } from "./sourceStyle";
 
 export const plotHeight = 13.6;

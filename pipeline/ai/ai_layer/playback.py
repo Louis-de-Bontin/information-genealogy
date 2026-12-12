@@ -139,7 +139,7 @@ def to_playback(
         conclusion = {
             "asOf": as_of,
             "assessment": "mixed",
-            "summary": "Later pages keep the number and change who measured it.",
+            "summary": "Later pages changed the wording or scope of the claim.",
             "evidenceNodeIds": evidence_ids,
             "unresolved": [],
         }
@@ -199,8 +199,6 @@ def _wording_title(item: Any) -> str:
     text = item.text.lower()
     if "new study" in text:
         return 'Publishers\' own numbers became "a new study"'
-    if "facebook" in text and "multiple publishers" not in text:
-        return "The Facebook-wide qualifier was added"
     return "The wording changed from the earlier page"
 
 

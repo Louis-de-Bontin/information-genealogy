@@ -1,18 +1,41 @@
 # Information Genealogy frontend
 
-The Three.js investigation viewer runs from local data. It needs no API keys or Convex deployment.
+Vite + React + Three.js viewer for `InvestigationPlayback` (`../contracts/playback-contract.ts`).
+
+## Run
+
+From the repo root, start the API and the UI together:
 
 ```bash
-cd frontend
-npm ci
-npm run dev
+npm run dev        # scripts/dev.sh: FastAPI on :8000, Vite on :5173
 ```
 
-Open the localhost URL printed by Vite. Select **Replay story** to start at the earliest dated source. **Mario Nawfal post** uses the research-backed cache. **Riverton transit** uses fictional data to demonstrate a retraction and reaction bars.
+Open http://127.0.0.1:5173. `/status` shows the API health check.
 
-To start the frontend and FastAPI together, run `./scripts/dev.sh` from the repository root. Visit `/status` on the frontend for the API health check and playback status.
+## Modes
 
-The frontend consumes `InvestigationPlayback` from `../contracts/playback-contract.ts`. With `VITE_CONVEX_URL` set, the search box starts a live investigation (`startInvestigation`, worker `POST /investigations/run`, reactive `getPlayback`). **Mario Nawfal post** and **Riverton transit** buttons still load cached fixtures without Convex. [Frontend review brief](REVIEW.md)
+| Mode | When | What a search does |
+|---|---|---|
+| Local pipeline | `VITE_CONVEX_URL` empty | `POST /investigate` on FastAPI: live Exa search, Grok judge, playback returned in one response (1–2 min). Runs are saved in `data/cache/runs/` and listed above the search box. Open one directly with `?run=<id>`. |
+| Convex | `VITE_CONVEX_URL` set | `startInvestigation` in Convex, worker `POST /investigations/run`, the UI subscribes to `getPlayback` as batches arrive. |
+
+**Mario Nawfal post (saved research)** is the research-backed cache in `contracts/fixtures/demo-claim-real.ts`.
+
+## Layout
+
+```
+src/
+  main.tsx            entry: picks Convex or local mode, /status page
+  config.ts           VITE_API_URL, VITE_CONVEX_URL
+  api/                FastAPI client (http, pipeline, worker)
+  app/                App, AppChrome, LocalApp, ConvexApp, LiveInvestigation
+  investigation/      InvestigationShell, story, timeline, evidence panel, cases, runCase
+  graph/              Three.js scene, layout, styles
+  status/             dev status page
+  types/playback.ts   re-export of the playback contract
+```
+
+## Checks
 
 ```bash
 npm run build
