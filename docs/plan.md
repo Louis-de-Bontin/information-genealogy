@@ -10,7 +10,7 @@ Goal: winning 3-minute demo. Live `getPlayback` on stage with cached replay fall
 
 **Demo entry:** https://x.com/MarioNawfal/status/2124677596520518112
 
-**Dev fixture:** `contracts/fixtures/demo-claim.ts` (EXAMPLE; one real X node).
+**Demo playback:** `contracts/fixtures/demo-claim-real.ts` + `data/cache/demo-claim-playback.real.json` (15 nodes; verdict `supported` with limits, D13). **UI placeholder:** `contracts/fixtures/demo-claim.ts`. AI prompts: `docs/research/demo-claim-findings.md` (P1–P5). Worker must use `data/cache/inputs/mario-nawfal-2124677596520518112.txt` for the seed post (oEmbed truncates).
 
 ## Scope (high level)
 
@@ -31,4 +31,4 @@ Convex: `startInvestigation({ input })`, `getPlayback({ investigationId })`, `pu
 
 ## Status snapshot
 
-Playback contract and fixtures landed on master. Exa D1 cache remains useful research data; stage demo follows D12.
+Playback contract landed on master. Real Mario Nawfal / Alice Huang research cache and playback landed (D13); stage demo replays `demo-claim-playback.real.json`.

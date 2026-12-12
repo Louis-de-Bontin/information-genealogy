@@ -1,0 +1,465 @@
+{
+  "investigation": {
+    "id": "real-alice-huang-warnings",
+    "question": "https://x.com/MarioNawfal/status/2124677596520518112",
+    "claim": "Trump was warned at least twice about Alice Huang's alleged Chinese intelligence ties while Jensen Huang ran Nvidia, and chose not to intervene.",
+    "status": "ready"
+  },
+  "nodes": [
+    {
+      "id": "nyt-oct29",
+      "url": "https://www.nytimes.com/2026/10/29/us/politics/nvidia-china-jensen-huang-trump.html",
+      "title": "Nvidia Chief, Jensen Huang, Is Seen as Target of Chinese Spy Plot",
+      "publisher": "The New York Times",
+      "sourceType": "news",
+      "role": "primary_evidence",
+      "at": 1793264512000,
+      "dateBasis": "published",
+      "excerpt": "President Trump was briefed and took no action."
+    },
+    {
+      "id": "qz-oct29",
+      "url": "https://qz.com/nvidia-ceo-associate-chinese-intelligence-asset-trump-briefed-102926",
+      "title": "Nvidia CEO's associate identified as Chinese intelligence asset",
+      "publisher": "Quartz",
+      "sourceType": "news",
+      "role": "repeats",
+      "at": 1793265208000,
+      "dateBasis": "published",
+      "excerpt": "President Donald Trump was briefed on the findings roughly a year ago and chose not to act on them, according to The Times."
+    },
+    {
+      "id": "nyt-nov10",
+      "url": "https://www.nytimes.com/2026/11/10/us/politics/trump-china-trip-nvidia.html",
+      "title": "Despite Denial, Trump Was Told on Trip to China About Spying on Nvidia's Jensen Huang",
+      "publisher": "The New York Times",
+      "sourceType": "news",
+      "role": "primary_evidence",
+      "at": 1794338879000,
+      "dateBasis": "published",
+      "excerpt": "It marked at least the second time in seven months that the president had been told of intelligence about Mr. Huang"
+    },
+    {
+      "id": "nymag-nov10",
+      "url": "https://nymag.com/intelligencer/article/trump-was-twice-warned-about-jensen-huangs-spy-lover.html",
+      "title": "Trump Was Twice Warned About Jensen Huang's Spy Lover",
+      "publisher": "New York Magazine (Intelligencer)",
+      "sourceType": "news",
+      "role": "repeats",
+      "at": 1794350682000,
+      "dateBasis": "published",
+      "excerpt": "And it was the second time Trump had been informed that Huang may be compromised, having been previously briefed on the matter."
+    },
+    {
+      "id": "narativ-nov13",
+      "url": "https://www.narativ.org/p/1113-huang",
+      "title": "Trump Urged Huang to Stay, Then Doubted Spy Finding",
+      "publisher": "Narativ",
+      "sourceType": "news",
+      "role": "repeats",
+      "at": 1794594670000,
+      "dateBasis": "published",
+      "excerpt": "Trump had been warned at least twice, late last year and again this spring, that Alice Huang, the woman Jensen Huang was seeing, was a suspected Chinese agent. He took no action either time, the Times reported."
+    },
+    {
+      "id": "abc-nov16",
+      "url": "https://www.goodmorningamerica.com/news/story/trump-mind-jensen-huang-reinstated-nvidia-ceo-138174468",
+      "title": "Trump says he 'would not mind' if Jensen Huang is reinstated as Nvidia CEO",
+      "publisher": "ABC News (Good Morning America)",
+      "sourceType": "news",
+      "role": "reports",
+      "at": 1794860296000,
+      "dateBasis": "published",
+      "excerpt": "Trump had been briefed twice over the past year on Jensen Huang's relationship with Alice Huang by intelligence officials and Secretary of State Marco Rubio, a U.S. official and sources briefed on the matter told ABC News. The president did not take any action at the time, the sources said."
+    },
+    {
+      "id": "nyt-nov22",
+      "url": "https://www.nytimes.com/2026/11/22/us/politics/alice-huang-china-spy-agency-nvidia.html",
+      "title": "U.S. Tracked Alice Huang’s Contacts With China Spy Agency During Nvidia Affair",
+      "publisher": "The New York Times",
+      "sourceType": "news",
+      "role": "primary_evidence",
+      "at": 1795392350000,
+      "dateBasis": "published",
+      "excerpt": "Text as republished verbatim by The Nightly (nytimes.com text is cut off by the paywall in Exa): Before the scandal broke into public view, advisers to Trump told him on at least two occasions that U.S. intelligence had uncovered Alice Huang’s links to the Chinese spy agency and that she was in a close relationship with Jensen Huang while he was still running Nvidia, according to U.S. officials with direct knowledge of the briefings. Both times, including when his national security adviser discussed it with him, the president downplayed the concerns and made clear he did not want to intervene in the matter."
+    },
+    {
+      "id": "vinnews-nov22",
+      "url": "https://vinnews.com/2026/11/22/nyt-u-s-tracked-alice-huangs-contacts-with-chinese-spy-agency-during-nvidia-scandal/",
+      "title": "NYT: U.S. Tracked Alice Huang's Contacts With Chinese Spy Agency During Nvidia Scandal",
+      "publisher": "VINnews",
+      "sourceType": "news",
+      "role": "repeats",
+      "at": 1795395254000,
+      "dateBasis": "published",
+      "excerpt": "President Donald Trump was briefed at least twice about Alice Huang's alleged intelligence connections and her relationship with Jensen Huang, according to U.S. officials cited by The Times. Trump reportedly downplayed the concerns, citing Jensen Huang's importance to Nvidia and the American economy."
+    },
+    {
+      "id": "mario-post",
+      "url": "https://x.com/MarioNawfal/status/2124677596520518112",
+      "title": "Mario Nawfal on X (post citing NYT)",
+      "publisher": "Mario Nawfal (X)",
+      "sourceType": "social",
+      "role": "repeats",
+      "at": 1795397588000,
+      "dateBasis": "published",
+      "excerpt": "🇺🇸🇨🇳 BREAKING: THE JENSEN HUANG SPY SCANDAL JUST GOT A LOT MORE SERIOUS. U.S. intelligence reportedly tracked Alice Huang's contacts with China's top spy agency for OVER A YEAR, including while she was secretly involved with Nvidia's former CEO. And her husband, Kang Wei? Intelligence reportedly links him to the SAME agency. Meanwhile, their business was acquiring advanced Nvidia chips, some of which investigators suspect were illegally diverted to China. Here's the part that's especially wild. According to the NYT, Trump was warned about Alice's intelligence ties at least TWICE while Jensen was still running Nvidia. He reportedly chose not to intervene. Now Trump wants Jensen back at Nvidia, while the company's board has rejected the idea. An alleged Chinese intelligence operation, a billionaire's secret affair, restricted AI chips, and a president who reportedly knew about the warnings. And investigators still haven't established that Jensen knowingly assisted Chinese intelligence. Source: NYT / Writer: Oliver"
+    },
+    {
+      "id": "nightly-nov23",
+      "url": "https://thenightly.com.au/world/usa/new-york-times-us-intelligence-tracked-alice-huangs-contacts-during-her-affair-with-nvidia-boss-c-23199544",
+      "title": "NEW YORK TIMES: US intelligence tracked Alice Huang's contacts during her affair with Nvidia boss",
+      "publisher": "The Nightly",
+      "sourceType": "news",
+      "role": "repeats",
+      "at": 1795398675000,
+      "dateBasis": "published",
+      "excerpt": "Before the scandal broke into public view, advisers to Trump told him on at least two occasions that U.S. intelligence had uncovered Alice Huang’s links to the Chinese spy agency and that she was in a close relationship with Jensen Huang while he was still running Nvidia, according to U.S. officials with direct knowledge of the briefings."
+    },
+    {
+      "id": "archynewsy-nov23",
+      "url": "https://www.archynewsy.com/alice-huang-contacted-chinese-intelligence-officer-for-over-a-year-nyt-reports/",
+      "title": "Alice Huang Contacted Chinese Intelligence Officer for Over a Year, NYT Reports",
+      "publisher": "Archynewsy",
+      "sourceType": "news",
+      "role": "repeats",
+      "at": 1795403276000,
+      "dateBasis": "published",
+      "excerpt": "President Donald Trump was briefed twice by advisers before the scandal broke that Alice Huang was a Chinese operative involved with the Nvidia CEO, the Times reported. Both times Trump dismissed the risks and made clear he would not intervene, according to the same sources."
+    },
+    {
+      "id": "tv10-nov23",
+      "url": "https://tv10.news/news/tech/127606/alice-huang-contact-chinese-intelligence/",
+      "title": "Alice Huang Was in Contact With Chinese Intelligence",
+      "publisher": "TV10 Global",
+      "sourceType": "news",
+      "role": "repeats",
+      "at": 1795427723000,
+      "dateBasis": "published",
+      "excerpt": "Administration officials say Trump was briefed at least twice on Huang's ties to Chinese intelligence while she was involved with Nvidia's CEO, but chose not to intervene"
+    },
+    {
+      "id": "gomcgill-nov23",
+      "url": "https://gomcgill.com/trump-declines-to-address-report-about-briefings-on-alleged-china-spy-links",
+      "title": "Trump declines to address report about briefings on alleged China spy links",
+      "publisher": "McGill Media",
+      "sourceType": "news",
+      "role": "clarifies",
+      "at": 1795456908000,
+      "dateBasis": "published",
+      "excerpt": "The report also said Trump had been briefed twice about the matter. But when PBS News' Liz Landers asked about the report, Trump declined to comment on the briefings."
+    },
+    {
+      "id": "yahoo-nov24",
+      "url": "https://www.yahoo.com/news/politics/article/trump-says-jensen-huangs-nvidia-return-is-not-a-national-security-risk-why-are-others-concerned-172651151.html",
+      "title": "Trump says Jensen Huang's Nvidia return is not a national security risk. Why are others concerned?",
+      "publisher": "Yahoo News",
+      "sourceType": "news",
+      "role": "repeats",
+      "at": 1795518955000,
+      "dateBasis": "published",
+      "excerpt": "But Trump \"downplayed the concerns\" and refused to intervene"
+    },
+    {
+      "id": "mlq-nov23",
+      "url": "https://mlq.ai/news/alice-huang-was-in-touch-with-a-chinese-intelligence-officer-from-spring-2025-until-this-fall-nyt-reports/",
+      "title": "Alice Huang was in touch with a Chinese intelligence officer from spring 2025 until this fall, NYT reports",
+      "publisher": "MLQ.ai",
+      "sourceType": "news",
+      "role": "repeats",
+      "at": null,
+      "dateBasis": "unknown",
+      "excerpt": "President Trump was briefed at least twice on Huang's alleged intelligence connections and her relationship with Jensen Huang, according to US officials cited by the Times"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-qz-oct29",
+      "fromId": "qz-oct29",
+      "toId": "nyt-oct29",
+      "kind": "cites",
+      "evidence": {
+        "url": "https://qz.com/nvidia-ceo-associate-chinese-intelligence-asset-trump-briefed-102926",
+        "quote": "according to The Times",
+        "reason": "Quartz attributes the single-briefing account to The Times, the same day as the NYT report."
+      }
+    },
+    {
+      "id": "e-nov10-oct29",
+      "fromId": "nyt-nov10",
+      "toId": "nyt-oct29",
+      "kind": "cites",
+      "evidence": {
+        "url": "https://www.inquirer.com/news/nation-world/trump-nvidia-jensen-huang-affair-chinese-spy-rubio-trip-china-20261110.html",
+        "quote": "When first briefed on the issue late last fall, Trump chose to take no action, the New York Times reported last month.",
+        "reason": "The Nov 10 NYT article (read through the Inquirer's syndicated copy) points back to NYT's earlier report. Matching it to the Oct 29 article is an inference from 'last month'."
+      }
+    },
+    {
+      "id": "e-nymag-nov10",
+      "fromId": "nymag-nov10",
+      "toId": "nyt-nov10",
+      "kind": "cites",
+      "evidence": {
+        "url": "https://nymag.com/intelligencer/article/trump-was-twice-warned-about-jensen-huangs-spy-lover.html",
+        "quote": "The New York Times reports that Secretary of State Marco Rubio briefed (or actually reminded) Trump aboard Air Force One",
+        "reason": "New York Magazine names the NYT and describes the Air Force One briefing from the Nov 10 article. Its headline already says 'Twice Warned'."
+      }
+    },
+    {
+      "id": "e-narativ-nov10",
+      "fromId": "narativ-nov13",
+      "toId": "nyt-nov10",
+      "kind": "possible_derivation",
+      "evidence": {
+        "url": "https://www.narativ.org/p/1113-huang",
+        "quote": "He took no action either time, the Times reported.",
+        "reason": "Says 'the Times reported' without naming the article. 'Late last year and again this spring' matches the Nov 10 'second time in seven months' framing. Inferred, not stated."
+      }
+    },
+    {
+      "id": "e-nightly-nov22",
+      "fromId": "nightly-nov23",
+      "toId": "nyt-nov22",
+      "kind": "quotes",
+      "evidence": {
+        "url": "https://thenightly.com.au/world/usa/new-york-times-us-intelligence-tracked-alice-huangs-contacts-during-her-affair-with-nvidia-boss-c-23199544",
+        "quote": "Before the scandal broke into public view, advisers to Trump told him on at least two occasions that U.S. intelligence had uncovered Alice Huang’s links to the Chinese spy agency and that she was in a close relationship with Jensen Huang while he was still running Nvidia, according to U.S. officials with direct knowledge of the briefings.",
+        "reason": "Full republication of the NYT text under the NYT bylines. Used here as the source for the NYT wording."
+      }
+    },
+    {
+      "id": "e-vinnews-nov22",
+      "fromId": "vinnews-nov22",
+      "toId": "nyt-nov22",
+      "kind": "cites",
+      "evidence": {
+        "url": "https://vinnews.com/2026/11/22/nyt-u-s-tracked-alice-huangs-contacts-with-chinese-spy-agency-during-nvidia-scandal/",
+        "quote": "according to U.S. officials cited by The Times",
+        "reason": "Headline starts 'NYT:' and the lede attributes to The Times. Adds 'alleged' and 'reportedly'. Leaves out 'did not want to intervene'."
+      }
+    },
+    {
+      "id": "e-mlq-vinnews",
+      "fromId": "mlq-nov23",
+      "toId": "vinnews-nov22",
+      "kind": "cites",
+      "evidence": {
+        "url": "https://mlq.ai/news/alice-huang-was-in-touch-with-a-chinese-intelligence-officer-from-spring-2025-until-this-fall-nyt-reports/",
+        "quote": "The Times report, as relayed by VINnews",
+        "reason": "MLQ says it relayed the Times report through VINnews and repeats VINnews's wording."
+      }
+    },
+    {
+      "id": "e-mario-nov22",
+      "fromId": "mario-post",
+      "toId": "nyt-nov22",
+      "kind": "possible_derivation",
+      "evidence": {
+        "url": "https://x.com/MarioNawfal/status/2124677596520518112",
+        "quote": "According to the NYT, Trump was warned about Alice's intelligence ties at least TWICE while Jensen was still running Nvidia.",
+        "reason": "The post says 'Source: NYT' but does not link an article, and Exa cannot read x.com. The Nov 22 article is inferred from timing (87 minutes earlier) and wording."
+      }
+    },
+    {
+      "id": "e-archynewsy-nov22",
+      "fromId": "archynewsy-nov23",
+      "toId": "nyt-nov22",
+      "kind": "cites",
+      "evidence": {
+        "url": "https://www.archynewsy.com/alice-huang-contacted-chinese-intelligence-officer-for-over-a-year-nyt-reports/",
+        "quote": "the Times reported",
+        "reason": "Attributes to the Times. Drops 'at least', states 'a Chinese operative' without 'alleged', and says 'would not intervene'."
+      }
+    },
+    {
+      "id": "e-tv10-nov22",
+      "fromId": "tv10-nov23",
+      "toId": "nyt-nov22",
+      "kind": "possible_derivation",
+      "evidence": {
+        "url": "https://tv10.news/news/tech/127606/alice-huang-contact-chinese-intelligence/",
+        "quote": "Administration officials say Trump was briefed at least twice",
+        "reason": "Same two-briefing structure and the same reasoning as the NYT piece. The cached excerpt does not name the NYT. Inferred."
+      }
+    },
+    {
+      "id": "e-yahoo-nov22",
+      "fromId": "yahoo-nov24",
+      "toId": "nyt-nov22",
+      "kind": "quotes",
+      "evidence": {
+        "url": "https://www.yahoo.com/news/politics/article/trump-says-jensen-huangs-nvidia-return-is-not-a-national-security-risk-why-are-others-concerned-172651151.html",
+        "quote": "But Trump \"downplayed the concerns\" and refused to intervene",
+        "reason": "Quotes the NYT phrase 'downplayed the concerns' and then restates the next NYT clause as 'refused to intervene', which is stronger than the NYT wording."
+      }
+    },
+    {
+      "id": "e-gomcgill-nov22",
+      "fromId": "gomcgill-nov23",
+      "toId": "nyt-nov22",
+      "kind": "cites",
+      "evidence": {
+        "url": "https://gomcgill.com/trump-declines-to-address-report-about-briefings-on-alleged-china-spy-links",
+        "quote": "The report also said Trump had been briefed twice about the matter.",
+        "reason": "Reports the NYT story, then records that Trump declined to comment on the briefings when asked."
+      }
+    }
+  ],
+  "milestones": [
+    {
+      "id": "m-earliest",
+      "at": 1793264512000,
+      "kind": "earliest_observed",
+      "title": "First NYT report: one briefing, no action",
+      "detail": "The earliest page in our results. NYT says Trump 'was briefed and took no action.' It describes one briefing, not two. Quartz repeats it 12 minutes later.",
+      "nodeIds": [
+        "nyt-oct29",
+        "qz-oct29"
+      ],
+      "edgeIds": [
+        "e-qz-oct29"
+      ]
+    },
+    {
+      "id": "m-nov10",
+      "at": 1794338879000,
+      "kind": "wording_changed",
+      "title": "One briefing becomes 'at least the second time'",
+      "detail": "NYT's Nov 10 article says it 'marked at least the second time in seven months' that Trump was told. This is the first 'twice' framing in our results. New York Magazine headlines it 'Twice Warned' the same day.",
+      "nodeIds": [
+        "nyt-nov10",
+        "nymag-nov10",
+        "narativ-nov13"
+      ],
+      "edgeIds": [
+        "e-nov10-oct29",
+        "e-nymag-nov10",
+        "e-narativ-nov10"
+      ]
+    },
+    {
+      "id": "m-abc",
+      "at": 1794860296000,
+      "kind": "spread",
+      "title": "ABC reports the same count from its own sources",
+      "detail": "ABC News says a U.S. official and sources briefed on the matter told it Trump was briefed twice and took no action. It does not credit the NYT in the cached text, so we treat it as separate sourcing. Both outlets rely on unnamed officials.",
+      "nodeIds": [
+        "abc-nov16"
+      ],
+      "edgeIds": []
+    },
+    {
+      "id": "m-nov22",
+      "at": 1795392350000,
+      "kind": "wording_changed",
+      "title": "'Took no action' becomes 'did not want to intervene'",
+      "detail": "NYT's Nov 22 article, read through verbatim republications, says advisers told Trump 'on at least two occasions' and that he 'made clear he did not want to intervene.' The source is 'U.S. officials with direct knowledge of the briefings.' It does not use 'reportedly' or 'alleged' in those sentences.",
+      "nodeIds": [
+        "nyt-nov22",
+        "nightly-nov23"
+      ],
+      "edgeIds": [
+        "e-nightly-nov22"
+      ]
+    },
+    {
+      "id": "m-hedges",
+      "at": 1795395254000,
+      "kind": "wording_changed",
+      "title": "First relay adds hedges and drops 'intervene'",
+      "detail": "VINnews posts 48 minutes after the NYT. It adds 'alleged' and 'reportedly' and says only that Trump 'downplayed the concerns.' MLQ then copies the VINnews wording and says so.",
+      "nodeIds": [
+        "vinnews-nov22",
+        "mlq-nov23"
+      ],
+      "edgeIds": [
+        "e-vinnews-nov22",
+        "e-mlq-vinnews"
+      ]
+    },
+    {
+      "id": "m-post",
+      "at": 1795397588000,
+      "kind": "spread",
+      "title": "The X post, 87 minutes after the NYT article",
+      "detail": "Mario Nawfal posts 'According to the NYT... at least TWICE' and 'He reportedly chose not to intervene.' Exa cannot read x.com, so the link to the Nov 22 article is inferred from timing and wording.",
+      "nodeIds": [
+        "mario-post"
+      ],
+      "edgeIds": [
+        "e-mario-nov22"
+      ]
+    },
+    {
+      "id": "m-stronger",
+      "at": 1795403276000,
+      "kind": "wording_changed",
+      "title": "Some relays drop 'at least' and harden the verb",
+      "detail": "Archynewsy writes 'twice' and calls Alice Huang 'a Chinese operative' without 'alleged.' TV10 writes 'chose not to intervene.' Yahoo later writes 'refused to intervene.' The NYT wording is 'did not want to intervene.'",
+      "nodeIds": [
+        "archynewsy-nov23",
+        "tv10-nov23",
+        "yahoo-nov24"
+      ],
+      "edgeIds": [
+        "e-archynewsy-nov22",
+        "e-tv10-nov22",
+        "e-yahoo-nov22"
+      ]
+    },
+    {
+      "id": "m-spread",
+      "at": 1795407214000,
+      "kind": "spread",
+      "title": "Tenth publisher carries the Nov 22 report (livemint.com)",
+      "detail": "Our Exa results hold 29 pages from 29 publishers that carry the Nov 22 report between 00:54 UTC on Nov 23 and Nov 24. NYT's own Chinese edition and pages with suspect dates are not counted. This is the count we retrieved, not a full census.",
+      "nodeIds": [
+        "vinnews-nov22",
+        "archynewsy-nov23"
+      ],
+      "edgeIds": [
+        "e-vinnews-nov22",
+        "e-archynewsy-nov22"
+      ]
+    },
+    {
+      "id": "m-response",
+      "at": 1795456908000,
+      "kind": "official_response",
+      "title": "Trump declines to comment on the briefings",
+      "detail": "Asked by PBS News about the report, Trump 'declined to comment on the briefings.' We found no on-record confirmation or denial of the two briefings in our results.",
+      "nodeIds": [
+        "gomcgill-nov23"
+      ],
+      "edgeIds": [
+        "e-gomcgill-nov22"
+      ]
+    }
+  ],
+  "reaction": {
+    "status": "unavailable",
+    "buckets": []
+  },
+  "conclusion": {
+    "asOf": 1797055980000,
+    "assessment": "supported",
+    "summary": "Two outlets with their own unnamed sources report that Trump was told about Alice Huang twice and took no action: The New York Times and ABC News. No one has confirmed it on the record, and Trump declined to comment on the briefings. NYT wording is 'did not want to intervene.' Later relays vary it from 'reluctant' to 'refused'. The X post repeats the NYT account and adds 'reportedly'. This reflects the sources we retrieved. It is not a ruling on any allegation about the people named.",
+    "evidenceNodeIds": [
+      "nyt-nov22",
+      "nyt-nov10",
+      "nyt-oct29",
+      "abc-nov16",
+      "gomcgill-nov23"
+    ],
+    "unresolved": [
+      "Which NYT article the X post cites. Exa cannot read x.com, so the Nov 22 article is inferred from timing and wording.",
+      "nytimes.com text is cut off by the paywall. The Nov 22 wording comes from verbatim republications (The Nightly, Khaleej Times).",
+      "Every account rests on unnamed U.S. officials. We found no on-record confirmation of the briefings.",
+      "Whether Trump 'chose' not to intervene is the outlets' characterization. NYT says he 'made clear he did not want to intervene.'",
+      "Whether ABC's reporting is fully separate from the NYT's. The cached ABC text does not credit the NYT.",
+      "No correction or retraction appears in our results. The search was not exhaustive (244 pages, 14 Exa calls).",
+      "Exa dates are estimates. MLQ's date conflicts between search (01:29 UTC) and contents (06:12 UTC), so MLQ sits in the undated list."
+    ]
+  }
+}

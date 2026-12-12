@@ -1,6 +1,6 @@
 # Information Genealogy: Ancestry of Knowledge
 
-Trace how a claim appeared and changed across sources: earliest observed version, citations, repetition, and corrections. **Demo entry (D12):** [Mario Nawfal X post](https://x.com/MarioNawfal/status/2124677596520518112) on Trump/Nvidia warnings (EXAMPLE fixture until Exa cache lands).
+Trace how a claim appeared and changed across sources: earliest observed version, citations, repetition, and corrections. **Demo entry (D12/D13):** [Mario Nawfal X post](https://x.com/MarioNawfal/status/2124677596520518112) on Trump/Nvidia warnings — real playback in `data/cache/demo-claim-playback.real.json` (rebuild with `python scripts/research/build_playback.py`). EXAMPLE UI fixture: `contracts/fixtures/demo-claim.ts`.
 
 ## Quickstart
 
@@ -8,9 +8,9 @@ Trace how a claim appeared and changed across sources: earliest observed version
 cd contracts && npm ci && npm run validate
 ```
 
-Frontend: import `demoClaimPlayback` from `contracts/fixtures/demo-claim.ts`. Convex: `getPlayback({ investigationId })` returns `InvestigationPlayback`.
+Frontend: import `demoClaimRealPlayback` from `contracts/fixtures/demo-claim-real.ts` (or `demoClaimPlayback` for placeholder UI). Convex: `getPlayback({ investigationId })` returns `InvestigationPlayback`.
 
-Static cache: `data/cache/demo-playback.json`.
+Static caches: `data/cache/demo-claim-playback.real.json` (demo), `data/cache/demo-playback.json` (placeholder). Research write-up: `docs/research/demo-claim-findings.md`.
 
 ## Data flow
 

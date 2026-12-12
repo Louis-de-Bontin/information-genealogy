@@ -14,7 +14,7 @@ The 3-minute presentation runs from cached data with the network off. A live API
 | Exa layer | `cache_mode="offline"` reads `data/cache/exa/` only. Never touches the network. |
 | AI / worker | Publishes from cache; demo investigation replayed from fixtures. |
 | Convex | Preferred live path; fallback is fixture frames. |
-| Frontend | `contracts/fixtures/demo-claim-frames.ts` + `replayFrames()`, or static `data/cache/demo-playback.json`. |
+| Frontend | `demoClaimRealMaterializedFrames` from `contracts/fixtures/demo-claim-real-frames.ts` + `replayFrames()`, or static `data/cache/demo-claim-playback.real.json`. Placeholder UI: `demo-claim-frames.ts` / `data/cache/demo-playback.json`. |
 | Narration | One pre-generated mp3 in `frontend/public/`. No ElevenLabs call at runtime. |
 
 Folder READMEs win on path details.
@@ -23,7 +23,7 @@ Folder READMEs win on path details.
 
 1. Cached mode needs no API key and no network for the fallback ladder.
 2. `cd contracts && npm run validate` passes (`playback-contract` skill).
-3. `main` can run the demo playback from fixtures or `data/cache/demo-playback.json`.
+3. `main` can run the demo from `demo-claim-real` fixtures or `data/cache/demo-claim-playback.real.json` (`python scripts/research/build_playback.py` must pass).
 4. No new live call on the demo path without an explicit flag and cap.
 5. Secrets never enter cache files.
 6. Placeholder fixture nodes stay labeled; only Mario Nawfal node is real in `demo-claim.ts`.
@@ -38,5 +38,5 @@ cd contracts && npm ci && npm run validate
 ## Fallback ladder
 
 1. Live `getPlayback` on stage (Louis, D12).
-2. Cached replay of the same investigation via `demoClaimMaterializedFrames`.
+2. Cached replay via `demoClaimRealMaterializedFrames` (rebuild checks: `python scripts/research/build_playback.py`).
 3. Screen recording backup.

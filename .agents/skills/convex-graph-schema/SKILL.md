@@ -19,7 +19,7 @@ One `investigations` document per run with a nested, validated `playback` field 
 | `getPlayback({ investigationId })` | Query; reactive `InvestigationPlayback` |
 | `publishBatch` | Mutation the worker calls; idempotent batches |
 
-Seed dev UI from `contracts/fixtures/demo-claim.ts` and `demo-claim-frames.ts` when Convex is not wired.
+Seed staging UI from `contracts/fixtures/demo-claim-real.ts` and `demo-claim-real-frames.ts` when Convex is not wired. Use `demo-claim.ts` only for placeholder-only UI experiments.
 
 ## Rules
 

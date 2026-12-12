@@ -38,8 +38,9 @@ cd contracts && npm ci && npm run validate
 | Export | File |
 |--------|------|
 | `fictionalPlayback` | `contracts/fixtures/riverton.ts` |
-| `demoClaimPlayback` | `contracts/fixtures/demo-claim.ts` |
-| `demoClaimFrames`, `replayFrames` | `contracts/fixtures/demo-claim-frames.ts` |
+| `demoClaimRealPlayback` | `contracts/fixtures/demo-claim-real.ts` (+ JSON `data/cache/demo-claim-playback.real.json`) |
+| `demoClaimPlayback` (EXAMPLE UI) | `contracts/fixtures/demo-claim.ts` |
+| `demoClaimRealFrames`, `buildDemoClaimRevealFrames`, `replayFrames` | `contracts/fixtures/demo-claim-frames.ts`, `demo-claim-real-frames.ts` |
 
 ## Convex
 

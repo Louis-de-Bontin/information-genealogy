@@ -1,6 +1,6 @@
 # Agent and human rules
 
-Project: Information Genealogy. **Main must stay demo-able** via `contracts/fixtures/demo-claim.ts` and `data/cache/demo-playback.json`.
+Project: Information Genealogy. **Main must stay demo-able** via the real demo playback (`contracts/fixtures/demo-claim-real.ts`, `data/cache/demo-claim-playback.real.json`) and the EXAMPLE placeholder (`contracts/fixtures/demo-claim.ts`, `data/cache/demo-playback.json`) for UI-only work.
 
 ## Read order
 
@@ -39,7 +39,9 @@ Project: Information Genealogy. **Main must stay demo-able** via `contracts/fixt
 
 ## Cached offline mode
 
-- Fallback: `demoClaimMaterializedFrames` or `data/cache/demo-playback.json`.
+- **Demo target:** `demoClaimRealMaterializedFrames` / `data/cache/demo-claim-playback.real.json`. Rebuild: `python scripts/research/build_playback.py`. Mario full text: `data/cache/inputs/mario-nawfal-2124677596520518112.txt`.
+- **UI placeholder:** `demoClaimMaterializedFrames` or `data/cache/demo-playback.json`.
+- Grok prompt templates (P1–P5) and Exa settings: `docs/research/demo-claim-findings.md`.
 - Do not delete fixtures without updating CI and docs.
 
 ## Checks

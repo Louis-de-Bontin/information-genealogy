@@ -101,3 +101,10 @@ Entry format: decision, why, owner, revisit trigger.
 - Owner: Louis.
 - Note: D1 (85% Facebook) remains historical context for Exa cache research; not the stage demo.
 - Revisit trigger: fixture cannot be built to ten usable nodes without inventing real-outlet quotes.
+
+### D13. Real demo research playback (2026-12-12)
+
+- Decision: stage demo replays the real investigation at `data/cache/demo-claim-playback.real.json` (15 nodes, 12 edges, 9 milestones). Fixture: `contracts/fixtures/demo-claim-real.ts`. Conclusion assessment: **supported**, with limits in the summary (anonymous sourcing; Trump declined to comment on the briefings). NYT and ABC report the twice-briefed account from their own unnamed sources; relays mutate wording (`intervene` → `refused`, etc.).
+- Why: Ezra's Exa cache and Gene's playback build from quoted substrings; Louis's go to merge research to master.
+- Owner: Gene (research doc), Ezra (cache), Louis (merge rule).
+- Revisit trigger: `python scripts/research/build_playback.py` fails quote checks after cache edits, or ABC/NYT sourcing is retracted.

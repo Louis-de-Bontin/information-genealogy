@@ -47,83 +47,82 @@ export function materializeFrames(
   return out;
 }
 
-/** Eight batches for timed reveal without Convex. */
-export const demoClaimFrames: PartialPlaybackFrame[] = [
-  {
-    investigation: {
-      id: demoClaimPlayback.investigation.id,
-      question: demoClaimPlayback.investigation.question,
-      claim: demoClaimPlayback.investigation.claim,
-      status: "queued",
+function takeRatio<T>(items: T[], ratio: number, min = 0): T[] {
+  if (items.length === 0) {
+    return [];
+  }
+  const count = Math.min(
+    items.length,
+    Math.max(min, Math.ceil(items.length * ratio)),
+  );
+  return items.slice(0, count);
+}
+
+/** Eight batches for timed reveal without Convex (same pacing for any claim playback). */
+export function buildDemoClaimRevealFrames(
+  playback: InvestigationPlayback,
+): PartialPlaybackFrame[] {
+  const inv = playback.investigation;
+  const { nodes, edges, milestones, reaction, conclusion } = playback;
+  const researching = { ...inv, status: "researching" as const };
+  const milestonePair =
+    milestones.length >= 3
+      ? [milestones[0]!, milestones[2]!]
+      : milestones.slice(0, Math.min(2, milestones.length));
+
+  return [
+    {
+      investigation: { ...inv, status: "queued" },
     },
-  },
-  {
-    investigation: {
-      ...demoClaimPlayback.investigation,
-      status: "researching",
+    {
+      investigation: researching,
+      nodes: takeRatio(nodes, 0.1, 1),
+      milestones: milestones.slice(0, 1),
+      reaction: { status: "pending", buckets: [] },
     },
-    nodes: [demoClaimPlayback.nodes[0]!],
-    milestones: [demoClaimPlayback.milestones[0]!],
-    reaction: { status: "pending", buckets: [] },
-  },
-  {
-    investigation: {
-      ...demoClaimPlayback.investigation,
-      status: "researching",
+    {
+      investigation: researching,
+      nodes: takeRatio(nodes, 0.3, 1),
+      edges: takeRatio(edges, 0.22, edges.length > 0 ? 1 : 0),
+      milestones: milestones.slice(0, 1),
     },
-    nodes: demoClaimPlayback.nodes.slice(0, 3),
-    edges: demoClaimPlayback.edges.slice(0, 2),
-    milestones: [demoClaimPlayback.milestones[0]!],
-  },
-  {
-    investigation: {
-      ...demoClaimPlayback.investigation,
-      status: "researching",
+    {
+      investigation: researching,
+      nodes: takeRatio(nodes, 0.6, 1),
+      edges: takeRatio(edges, 0.44, edges.length > 0 ? 1 : 0),
+      milestones: milestones.slice(0, 1),
     },
-    nodes: demoClaimPlayback.nodes.slice(0, 6),
-    edges: demoClaimPlayback.edges.slice(0, 4),
-    milestones: [demoClaimPlayback.milestones[0]!],
-  },
-  {
-    investigation: {
-      ...demoClaimPlayback.investigation,
-      status: "researching",
+    {
+      investigation: researching,
+      nodes: takeRatio(nodes, 0.8, 1),
+      edges: takeRatio(edges, 0.78, edges.length > 0 ? 1 : 0),
+      milestones: milestonePair,
     },
-    nodes: demoClaimPlayback.nodes.slice(0, 8),
-    edges: demoClaimPlayback.edges.slice(0, 7),
-    milestones: [demoClaimPlayback.milestones[0]!, demoClaimPlayback.milestones[2]!],
-  },
-  {
-    investigation: {
-      ...demoClaimPlayback.investigation,
-      status: "researching",
+    {
+      investigation: researching,
+      nodes: takeRatio(nodes, 0.9, 1),
+      edges: takeRatio(edges, 0.89, edges.length > 0 ? 1 : 0),
+      milestones: milestones.slice(0, Math.min(3, milestones.length)),
     },
-    nodes: demoClaimPlayback.nodes.slice(0, 9),
-    edges: demoClaimPlayback.edges.slice(0, 8),
-    milestones: demoClaimPlayback.milestones.slice(0, 3),
-  },
-  {
-    investigation: {
-      ...demoClaimPlayback.investigation,
-      status: "researching",
+    {
+      investigation: researching,
+      nodes,
+      edges,
+      milestones,
+      reaction: emptyReaction,
     },
-    nodes: demoClaimPlayback.nodes,
-    edges: demoClaimPlayback.edges,
-    milestones: demoClaimPlayback.milestones,
-    reaction: emptyReaction,
-  },
-  {
-    investigation: {
-      ...demoClaimPlayback.investigation,
-      status: "ready",
+    {
+      investigation: { ...inv, status: "ready" },
+      nodes,
+      edges,
+      milestones,
+      reaction,
+      conclusion,
     },
-    nodes: demoClaimPlayback.nodes,
-    edges: demoClaimPlayback.edges,
-    milestones: demoClaimPlayback.milestones,
-    reaction: demoClaimPlayback.reaction,
-    conclusion: demoClaimPlayback.conclusion,
-  },
-];
+  ];
+}
+
+export const demoClaimFrames = buildDemoClaimRevealFrames(demoClaimPlayback);
 
 export const demoClaimMaterializedFrames = materializeFrames(demoClaimFrames);
 

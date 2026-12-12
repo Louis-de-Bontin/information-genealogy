@@ -25,6 +25,14 @@ Mentions are flat, one per distinct URL, sorted by date with undated last. Nulls
 4. Drop mentions with `claim_figure_match === false`. Put `missing` and `suspect` dates in the side list (`published_at: null`).
 5. Mapping into playback nodes is owned by the AI layer. See `docs/archive/README.md` for retired graph fields; output target is `InvestigationPlayback` (`playback-contract` skill).
 
+## Demo claim cache (D13)
+
+- Merged cache: `data/cache/exa/demo-claim-cache.json`. Quote corpus supplements (when highlights are split across rows): `data/cache/exa/corpus-supplement.json`. Optional raw Exa JSON: `data/cache/exa/raw/*.json`.
+- **Exa search type:** use `auto` (the old `neural` type was removed). Do not send boolean `OR` query strings; rephrase as natural language (see `docs/research/demo-claim-findings.md`).
+- **nytimes.com:** Exa `text` / `highlights` truncate around ~1000 characters (paywall). Use syndicated republications (e.g. The Nightly, Inquirer) for verbatim NYT wording.
+- **Dates:** when `date_quality` is `suspect_*` or otherwise unreliable, map to `at: null` in playback nodes.
+- Seed X post: full text in `data/cache/inputs/mario-nawfal-2124677596520518112.txt` (oEmbed misses the TWICE sentence).
+
 ## Changing it
 
 Same rule as every contract: PR with schema, doc and `DECISIONS.md` entry. Ask the AI layer owner to review before merge.

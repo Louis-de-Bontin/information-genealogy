@@ -123,8 +123,9 @@ export const demoClaimPlayback = {
       role: "repeats",
       at: marioPublished,
       dateBasis: "published",
+      // Full post text (X API export): data/cache/inputs/mario-nawfal-2124677596520518112.txt
       excerpt:
-        "According to the NYT, Trump was warned about Alice's intelligence ties at least TWICE while Jensen was still running Nvidia. He reportedly chose not to intervene.",
+        "According to the NYT, Trump was warned about Alice's intelligence ties at least TWICE while Jensen was still running Nvidia.\n\nHe reportedly chose not to intervene.",
     },
     {
       id: "aggregator-c",

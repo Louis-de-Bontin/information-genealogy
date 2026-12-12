@@ -53,7 +53,11 @@ The OpenAPI spec lists `POST /v1/embeddings` but the docs have no embeddings pag
 
 Cache each Grok response on disk keyed by a hash of (model, prompt, input), in `data/cache/grok/`. The demo graph is built once and committed. Offline mode never calls Grok (`offline-demo-mode` skill).
 
-## Regression cases for the demo claim (D1)
+## Prompt templates (demo claim, D12/D13)
+
+Use the P1–P5 Grok prompt templates and worked example in `docs/research/demo-claim-findings.md`. Target output: `data/cache/demo-claim-playback.real.json` / `contracts/fixtures/demo-claim-real.ts`.
+
+## Regression cases for the demo claim (D1 / historical)
 
 Hand-check these before the freeze. The expected labels are the team's reading of the cached Exa highlights, not ground truth:
 
