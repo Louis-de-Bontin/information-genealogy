@@ -157,7 +157,11 @@ export function createGraphScene({ host, label, getView, onPick, onHover, onExpl
 
   function sync(nodes: SourceNode[], edges: SourceRelationship[], edgeDates: ReadonlyMap<string, number>, start: number, end: number) {
     const dated = nodes.filter((node) => node.at !== null);
-    if (!layout && dated.length) layout = createGraphLayout(start, end);
+    type LayoutState = ReturnType<typeof createGraphLayout> & { rangeStart: number; rangeEnd: number };
+    const current = layout as LayoutState | undefined;
+    if (dated.length && (!current || start < current.rangeStart || end > current.rangeEnd)) {
+      layout = Object.assign(createGraphLayout(start, end), { rangeStart: start, rangeEnd: end });
+    }
     const ids = new Set(dated.map((node) => node.id));
     const relocated = new Set<string>();
     for (const [id, star] of stars) {

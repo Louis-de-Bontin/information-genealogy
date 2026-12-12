@@ -1,0 +1,11 @@
+{
+  "name": "information-genealogy",
+  "private": true,
+  "dependencies": {
+    "convex": "^1.17.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~5.6.0"
+  }
+}

@@ -1,33 +1,157 @@
-import { lazy, Suspense, useCallback, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useMutation, useQuery } from "convex/react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { api } from "../../convex/_generated/api";
+import type { Id } from "../../convex/_generated/dataModel";
 import { cachedCases, findCachedCase, stageCase, type CachedCase } from "./cases";
 import { EvidencePanel } from "./EvidencePanel";
+import { startWorkerRun } from "./investigationApi";
 import { connectionKind, connectionStyle, sourceStyle } from "./sourceStyle";
-import { fullDateLabel, projectAtTime } from "./story";
+import { fullDateLabel, projectAtTime, type PlaybackRevision } from "./story";
 import { majorEventLabel, PlaybackControls, TimelineControls } from "./TimelineControls";
 import { traceAround } from "./trace";
 import { useStoryController } from "./useStoryController";
 
 const GraphCanvas = lazy(() => import("./GraphCanvas"));
 
-export function App() {
+type RunMode =
+  | { kind: "cached"; data: CachedCase; count: number; input?: string }
+  | { kind: "live"; investigationId: Id<"investigations">; input: string; count: number };
+
+export function App({ convexEnabled = false }: { convexEnabled?: boolean }) {
+  return convexEnabled ? <ConvexApp /> : <OfflineApp />;
+}
+
+function OfflineApp() {
   const [query, setQuery] = useState("");
   const [hint, setHint] = useState("");
-  const [run, setRun] = useState<{ data: CachedCase; count: number; input?: string }>({ data: stageCase, count: 0 });
+  const [run, setRun] = useState<RunMode>({ kind: "cached", data: stageCase, count: 0 });
 
-  function open(data: CachedCase, input?: string) {
+  function openCached(data: CachedCase, input?: string) {
     setQuery("");
     setHint("");
-    setRun((current) => ({ data, input, count: current.count + 1 }));
+    setRun((current) => ({ kind: "cached", data, input, count: current.count + 1 }));
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const input = query.trim();
-    const next = input ? findCachedCase(input) : run.data;
-    if (next) open(next, input ? query : run.input);
-    else setHint("This build replays cached cases. Choose a cached investigation.");
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    const cached = findCachedCase(trimmed);
+    if (cached) openCached(cached, query);
+    else setHint("Live search needs Convex (CONVEX_URL / VITE_CONVEX_URL). Use the cached cases below.");
   }
 
+  return (
+    <AppChrome
+      query={query}
+      setQuery={setQuery}
+      hint={hint}
+      notice={run.kind === "cached" ? run.data.notice : ""}
+      mastheadStatus="Cached replay"
+      activeCaseId={run.kind === "cached" ? run.data.id : "live"}
+      onSubmit={submit}
+      onPickCase={openCached}
+    >
+      {run.kind === "cached" ? (
+        <CachedInvestigation key={run.count} data={run.data} input={run.input} autoPlay={run.count > 0} sidebar={null} />
+      ) : null}
+    </AppChrome>
+  );
+}
+
+function ConvexApp() {
+  const [query, setQuery] = useState("");
+  const [hint, setHint] = useState("");
+  const [run, setRun] = useState<RunMode>({ kind: "cached", data: stageCase, count: 0 });
+  const activeLiveId = useRef<Id<"investigations"> | null>(null);
+
+  const startInvestigation = useMutation(api.investigations.startInvestigation);
+  const cancelInvestigation = useMutation(api.investigations.cancelInvestigation);
+
+  function openCached(data: CachedCase) {
+    if (activeLiveId.current) {
+      void cancelInvestigation({ investigationId: activeLiveId.current });
+      activeLiveId.current = null;
+    }
+    setQuery("");
+    setHint("");
+    setRun((current) => ({ kind: "cached", data, count: current.count + 1 }));
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed) return;
+
+    if (activeLiveId.current) {
+      try {
+        await cancelInvestigation({ investigationId: activeLiveId.current });
+      } catch {
+        /* best effort */
+      }
+      activeLiveId.current = null;
+    }
+
+    try {
+      const { investigationId, reused } = await startInvestigation({ input: trimmed });
+      activeLiveId.current = investigationId;
+      setHint("");
+      setRun({ kind: "live", investigationId, input: trimmed, count: Date.now() });
+      if (!reused) {
+        void startWorkerRun({ investigationId, input: trimmed, reused: false }).catch((error: unknown) => {
+          const message = error instanceof Error ? error.message : "Worker request failed";
+          setHint(message);
+        });
+      }
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Request failed";
+      setHint(`Could not start the investigation: ${message}. Check that Convex dev is running (${import.meta.env.VITE_CONVEX_URL || __APP_CONVEX_URL__ || "CONVEX_URL"}).`);
+    }
+  }
+
+  const notice = run.kind === "cached" ? run.data.notice : "Sources arriving";
+
+  return (
+    <AppChrome
+      query={query}
+      setQuery={setQuery}
+      hint={hint}
+      notice={notice}
+      mastheadStatus="Live search"
+      activeCaseId={run.kind === "cached" ? run.data.id : "live"}
+      onSubmit={submit}
+      onPickCase={openCached}
+    >
+      {run.kind === "cached" ? (
+        <CachedInvestigation key={run.count} data={run.data} input={run.input} autoPlay={run.count > 0} sidebar={null} />
+      ) : (
+        <LiveInvestigation key={run.count} investigationId={run.investigationId} input={run.input} />
+      )}
+    </AppChrome>
+  );
+}
+
+function AppChrome({
+  children,
+  query,
+  setQuery,
+  hint,
+  notice,
+  mastheadStatus,
+  activeCaseId,
+  onSubmit,
+  onPickCase,
+}: {
+  children: ReactNode;
+  query: string;
+  setQuery: (value: string) => void;
+  hint: string;
+  notice: string;
+  mastheadStatus: string;
+  activeCaseId: string;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onPickCase: (data: CachedCase) => void;
+}) {
   return (
     <div className="app-shell">
       <header className="masthead">
@@ -35,44 +159,154 @@ export function App() {
           <span className="brand-icon" aria-hidden="true"><i /><i /><i /></span>
           <span>Information <strong>Genealogy</strong></span>
         </div>
-        <div className="cache-status"><i aria-hidden="true" /> Cached replay</div>
+        <form className="query-form masthead-search" onSubmit={onSubmit}>
+          <label htmlFor="investigation-query" className="sr-only">Enter a claim or source URL</label>
+          <input
+            id="investigation-query"
+            name="investigation-query"
+            type="search"
+            autoComplete="off"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Paste a claim or source URL"
+          />
+          <button type="submit">Investigate <span aria-hidden="true">↗</span></button>
+        </form>
+        <div className="cache-status"><i aria-hidden="true" /> {mastheadStatus}</div>
       </header>
-      <Investigation key={run.count} data={run.data} input={run.input} autoPlay={run.count > 0} entry={
-        <details className="entry">
-          <summary>Load an investigation</summary>
-          <form className="query-form" onSubmit={submit}>
-            <label htmlFor="question" className="sr-only">Enter a claim or source URL</label>
-            <input
-              id="question"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Paste a claim or source URL"
-            />
-            <button type="submit">Load replay <span aria-hidden="true">↗</span></button>
-          </form>
-          <div className="case-switch" aria-label="Cached cases">
-            {cachedCases.map((item) => (
-              <button key={item.id} type="button" aria-pressed={item.id === run.data.id} onClick={() => open(item)}>
-                {item.label}
-              </button>
-            ))}
-          </div>
-          {hint ? <p role="status" className="query-hint">{hint}</p> : <p className="fixture-notice">{run.data.notice}</p>}
-        </details>
-      } />
+      <div className="masthead-meta">
+        <div className="case-switch" aria-label="Cached cases">
+          {cachedCases.map((item) => (
+            <button key={item.id} type="button" aria-pressed={item.id === activeCaseId} onClick={() => onPickCase(item)}>
+              {item.label}
+            </button>
+          ))}
+        </div>
+        {hint ? <p role="status" className="query-hint">{hint}</p> : notice ? <p className="fixture-notice">{notice}</p> : null}
+      </div>
+      {children}
     </div>
   );
 }
 
-function Investigation({ data, input, autoPlay, entry }: { data: CachedCase; input?: string; autoPlay: boolean; entry: ReactNode }) {
-  const controller = useStoryController(data.revision, autoPlay);
-  const { story, playback, cursor, pause } = controller;
+function CachedInvestigation({ data, input, autoPlay, sidebar }: { data: CachedCase; input?: string; autoPlay: boolean; sidebar: ReactNode }) {
+  return (
+    <InvestigationShell data={data} input={input} sidebar={sidebar} revision={data.revision} autoPlay={autoPlay} graphKey={data.revision.id} />
+  );
+}
+
+function LiveInvestigation({
+  investigationId,
+  input,
+}: {
+  investigationId: Id<"investigations">;
+  input: string;
+}) {
+  const bundle = useQuery(api.investigations.getPlayback, { investigationId });
+  const latest = useMemo((): PlaybackRevision | null => {
+    if (!bundle) return null;
+    return {
+      id: `${investigationId}@${bundle.revision}`,
+      playback: bundle.playback,
+    };
+  }, [bundle, investigationId]);
+
+  const empty: PlaybackRevision = useMemo(() => ({
+    id: `${investigationId}@0`,
+    playback: {
+      investigation: { id: investigationId, question: input, claim: null, status: "queued" },
+      nodes: [],
+      edges: [],
+      milestones: [],
+      reaction: { status: "pending", buckets: [] },
+      conclusion: null,
+    },
+  }), [investigationId, input]);
+
+  if (!latest) {
+    return <p className="fixture-notice connecting" role="status">Connecting to investigation…</p>;
+  }
+
+  const shellData: CachedCase = {
+    id: "live",
+    label: "Live investigation",
+    notice: "Sources arriving",
+    revision: latest,
+  };
+
+  return (
+    <InvestigationShell
+      data={shellData}
+      input={input}
+      sidebar={null}
+      revision={latest}
+      autoPlay={false}
+      graphKey={investigationId}
+      bootstrapRevision={empty}
+    />
+  );
+}
+
+function InvestigationShell({
+  data,
+  input,
+  sidebar,
+  revision,
+  autoPlay,
+  graphKey,
+  bootstrapRevision,
+}: {
+  data: CachedCase;
+  input?: string;
+  sidebar: ReactNode;
+  revision: PlaybackRevision;
+  autoPlay: boolean;
+  graphKey: string;
+  bootstrapRevision?: PlaybackRevision;
+}) {
+  const latestRef = useRef(revision);
+  latestRef.current = revision;
+  const controller = useStoryController(revision, autoPlay, bootstrapRevision);
+  const { story, playback, cursor, pause, applyPreview } = controller;
+
+  useEffect(() => {
+    if (autoPlay) return;
+    applyPreview(latestRef.current);
+  }, [revision.id, revision.playback.nodes.length, revision.playback.edges.length, revision.playback.milestones.length, revision.playback.investigation.status, applyPreview, autoPlay]);
+
   const [selectedId, setSelectedId] = useState<string>();
   const [hoveredId, setHoveredId] = useState<string>();
+  const layoutSpan = useRef<{ start: number; end: number } | null>(null);
+
   const selection = useMemo(() => projectAtTime(story, playback.reaction, cursor), [story, playback.reaction, cursor]);
   const { answers, activeEvent, visibleNodes, visibleEdges, reaction, featured } = selection;
   const active = answers.at(-1);
   const availableNodes = [...visibleNodes, ...story.undatedNodes];
+  const datedAt = useMemo(() => {
+    return playback.nodes
+      .map((node) => node.at)
+      .filter((at): at is number => at !== null && Number.isFinite(at));
+  }, [playback.nodes]);
+
+  if (datedAt.length) {
+    const min = Math.min(...datedAt);
+    const max = Math.max(...datedAt);
+    const pad = Math.max(86_400_000 * 30, (max - min) * 0.2);
+    const prev = layoutSpan.current;
+    if (!prev) {
+      layoutSpan.current = { start: min, end: max + pad };
+    } else {
+      layoutSpan.current = {
+        start: Math.min(prev.start, min),
+        end: Math.max(prev.end, max + pad),
+      };
+    }
+  }
+
+  const ready = playback.investigation.status === "ready";
+  const graphStart = ready ? story.start : (layoutSpan.current?.start ?? story.start);
+  const graphEnd = ready ? story.end : (layoutSpan.current?.end ?? story.end);
+
   const nodeIndex = useMemo(() => new Map(
     [...story.datedNodes, ...story.undatedNodes].map((node) => [node.id, node]),
   ), [story]);
@@ -101,7 +335,7 @@ function Investigation({ data, input, autoPlay, entry }: { data: CachedCase; inp
 
   function togglePlayback() {
     setHoveredId(undefined);
-    setSelectedId(undefined);
+    if (!ready && playback.investigation.status !== "failed") return;
     controller.toggle();
   }
 
@@ -124,7 +358,7 @@ function Investigation({ data, input, autoPlay, entry }: { data: CachedCase; inp
           <p className="answer-text" key={active?.id}>{active?.answer ?? "No finding is available at this point."}</p>
         </section>
         <div className="narrative-controls">
-          {story.hasTimeline ? <PlaybackControls playing={controller.playing} atEnd={controller.atEnd} onToggle={togglePlayback} /> : null}
+          {story.hasTimeline && ready ? <PlaybackControls playing={controller.playing} atEnd={controller.atEnd} onToggle={togglePlayback} /> : null}
           {controller.updateAvailable ? <button type="button" onClick={() => {
             setSelectedId(undefined);
             setHoveredId(undefined);
@@ -147,7 +381,7 @@ function Investigation({ data, input, autoPlay, entry }: { data: CachedCase; inp
             </ol>
           </section>
         ) : null}
-        {entry}
+        {sidebar}
       </aside>
 
       <EvidencePanel playback={playback} event={activeEvent} focus={tracedSource} hovering={Boolean(hover)}
@@ -169,13 +403,13 @@ function Investigation({ data, input, autoPlay, entry }: { data: CachedCase; inp
         <div className="sky">
           <Suspense fallback={<div className="graph-stage"><p className="graph-fallback" role="status">Loading 3D timeline</p></div>}>
             <GraphCanvas
-              key={controller.revisionId}
+              key={graphKey}
               nodes={story.datedNodes}
               edges={story.edges}
               edgeDates={story.edgeDates}
               playing={controller.playing}
-              start={story.start}
-              end={story.end}
+              start={graphStart}
+              end={graphEnd}
               cursor={cursor}
               focused={graphFocus}
               trace={trace}

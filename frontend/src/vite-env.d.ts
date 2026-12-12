@@ -5,6 +5,8 @@ interface ImportMetaEnv {
   readonly VITE_CONVEX_URL?: string;
 }
 
+declare const __APP_CONVEX_URL__: string;
+
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
