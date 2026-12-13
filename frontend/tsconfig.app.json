@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "convex/*": ["./node_modules/convex/dist/esm-types/*"]
+    },
+  },
+  "include": ["src", "../contracts/playback-contract.ts", "../convex/_generated/**/*.ts"]
+}

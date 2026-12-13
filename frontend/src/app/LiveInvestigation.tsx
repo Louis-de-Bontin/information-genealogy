@@ -1,8 +1,9 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import type { CachedCase } from "../investigation/cases";
+import type { PlaybackProgress } from "../investigation/investigationProgress";
 import { InvestigationShell } from "../investigation/InvestigationShell";
 import type { PlaybackRevision } from "../investigation/story";
 
@@ -10,10 +11,12 @@ export function LiveInvestigation({
   investigationId,
   input,
   onLoadDemo,
+  onPlaybackProgress,
 }: {
   investigationId: Id<"investigations">;
   input: string;
   onLoadDemo?: () => void;
+  onPlaybackProgress?: (progress: PlaybackProgress) => void;
 }) {
   const bundle = useQuery(api.investigations.getPlayback, { investigationId });
   const latest = useMemo((): PlaybackRevision | null => {
@@ -35,6 +38,17 @@ export function LiveInvestigation({
       conclusion: null,
     },
   }), [investigationId, input]);
+
+  useEffect(() => {
+    if (!bundle || !onPlaybackProgress) return;
+    const playback = bundle.playback;
+    onPlaybackProgress({
+      status: playback.investigation.status,
+      nodeCount: playback.nodes.length,
+      edgeCount: playback.edges.length,
+      revision: bundle.revision,
+    });
+  }, [bundle, onPlaybackProgress]);
 
   if (!latest) {
     return <p className="fixture-notice connecting" role="status">Connecting to investigation…</p>;

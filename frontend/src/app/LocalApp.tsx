@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { getHealth, getRun, listRuns, runPipeline, type ApiHealth, type SavedRunSummary } from "../api/pipeline";
 import { cachedCases, stageCase, type CachedCase } from "../investigation/cases";
+import { InvestigationProgressPanel } from "../investigation/InvestigationProgressPanel";
 import { InvestigationShell } from "../investigation/InvestigationShell";
 import { caseFromRun } from "../investigation/runCase";
+import { createSubmitFlightGuard } from "../investigation/submitFlight";
 import { AppChrome, type CaseOption } from "./AppChrome";
 
 type View =
@@ -17,7 +19,11 @@ export function LocalApp() {
   const [view, setView] = useState<View>({ kind: "idle" });
   const [health, setHealth] = useState<ApiHealth | "offline" | null>(null);
   const [runs, setRuns] = useState<SavedRunSummary[]>([]);
+  const [investigating, setInvestigating] = useState(false);
   const counter = useRef(0);
+  const submitFlight = useRef(createSubmitFlightGuard());
+  const abortRef = useRef<AbortController | null>(null);
+  const userCancelledRef = useRef(false);
 
   const refreshRuns = useCallback(() => {
     listRuns().then(setRuns).catch(() => setRuns([]));
@@ -31,6 +37,12 @@ export function LocalApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on load
   }, [refreshRuns]);
 
+  function releaseSubmit() {
+    submitFlight.current.release();
+    abortRef.current = null;
+    setInvestigating(false);
+  }
+
   function show(data: CachedCase, input?: string) {
     counter.current += 1;
     setView({ kind: "case", data, input, count: counter.current });
@@ -39,13 +51,24 @@ export function LocalApp() {
     window.history.replaceState(null, "", url);
   }
 
+  function cancelRunning() {
+    userCancelledRef.current = true;
+    abortRef.current?.abort();
+    releaseSubmit();
+    setView({ kind: "idle" });
+    setHint("Investigation cancelled.");
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const input = query.trim();
-    if (!input || view.kind === "running") return;
+    if (!input || !submitFlight.current.tryAcquire()) return;
+    userCancelledRef.current = false;
     setHint("");
+    setInvestigating(true);
     setView({ kind: "running", input, startedAt: Date.now() });
     const controller = new AbortController();
+    abortRef.current = controller;
     const timeout = window.setTimeout(() => controller.abort(), 120_000);
     try {
       const run = await runPipeline(input, { signal: controller.signal });
@@ -54,6 +77,9 @@ export function LocalApp() {
       if (run.warnings.length) setHint(run.warnings.join(" "));
       refreshRuns();
     } catch (error: unknown) {
+      if (userCancelledRef.current) {
+        return;
+      }
       const timedOut = error instanceof Error && error.name === "AbortError";
       if (timedOut) {
         show(stageCase, input);
@@ -64,10 +90,12 @@ export function LocalApp() {
       }
     } finally {
       window.clearTimeout(timeout);
+      releaseSubmit();
     }
   }
 
   async function pick(id: string) {
+    if (investigating) return;
     setHint("");
     const saved = cachedCases.find((item) => item.id === id);
     if (saved) {
@@ -87,14 +115,17 @@ export function LocalApp() {
     ...cachedCases.map(({ id, label }) => ({ id, label })),
   ];
 
+  const busy = investigating;
   const exaOk = health && health !== "offline" && health.exa !== "mock" && health.exa !== "missing_key" && health.exa !== "invalid";
-  const status = health === null
-    ? "Checking API…"
-    : health === "offline"
-      ? "API offline"
-      : health.exa === "mock" || health.exa === "missing_key"
-        ? "EXA_API_KEY missing (mock only)"
-        : `Exa ${health.exa} · ${health.judge === "grok" ? "Grok judge" : "rule-based judge"}`;
+  const status = busy
+    ? "Investigating…"
+    : health === null
+      ? "Checking API…"
+      : health === "offline"
+        ? "API offline"
+        : health.exa === "mock" || health.exa === "missing_key"
+          ? "EXA_API_KEY missing (mock only)"
+          : `Exa ${health.exa} · ${health.judge === "grok" ? "Grok judge" : "rule-based judge"}`;
 
   return (
     <AppChrome
@@ -102,9 +133,10 @@ export function LocalApp() {
       setQuery={setQuery}
       hint={hint}
       notice={view.kind === "case" ? view.data.notice : ""}
-      status={view.kind === "running" ? "Tracing…" : status}
+      status={status}
       statusTone={exaOk ? "ok" : "warn"}
-      busy={view.kind === "running"}
+      busy={busy}
+      onCancel={view.kind === "running" ? cancelRunning : undefined}
       cases={options}
       activeCaseId={view.kind === "case" ? view.data.id : ""}
       onSubmit={submit}
@@ -122,43 +154,11 @@ export function LocalApp() {
           onLoadDemo={() => show(stageCase)}
         />
       ) : view.kind === "running" ? (
-        <RunningState input={view.input} startedAt={view.startedAt} />
+        <InvestigationProgressPanel input={view.input} startedAt={view.startedAt} mode="local" playback={null} />
       ) : (
         <IdleState health={health} />
       )}
     </AppChrome>
-  );
-}
-
-const STEPS = [
-  { after: 0, label: "Planning Exa searches" },
-  { after: 3, label: "Searching Exa: main, recent and origin windows" },
-  { after: 15, label: "Grok is quoting each page" },
-  { after: 40, label: "Grok is judging lineage between sources" },
-  { after: 80, label: "Grok is writing the finding" },
-];
-
-function RunningState({ input, startedAt }: { input: string; startedAt: number }) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-  const seconds = Math.floor((now - startedAt) / 1000);
-  const current = STEPS.filter((step) => seconds >= step.after).at(-1);
-  return (
-    <main className="pipeline-state" aria-live="polite">
-      <p className="kicker">Tracing</p>
-      <h1>{input}</h1>
-      <ol className="pipeline-steps">
-        {STEPS.map((step) => (
-          <li key={step.label} data-state={step === current ? "active" : seconds >= step.after ? "done" : "todo"}>
-            {step.label}
-          </li>
-        ))}
-      </ol>
-      <p className="pipeline-elapsed">{seconds}s elapsed · a fresh run usually takes 1–2 minutes</p>
-    </main>
   );
 }
 

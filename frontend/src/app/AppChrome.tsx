@@ -14,6 +14,7 @@ export function AppChrome({
   status,
   statusTone = "ok",
   busy = false,
+  onCancel,
   cases,
   activeCaseId,
   onSubmit,
@@ -27,6 +28,7 @@ export function AppChrome({
   status: string;
   statusTone?: "ok" | "warn";
   busy?: boolean;
+  onCancel?: () => void;
   cases: readonly CaseOption[];
   activeCaseId: string;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
@@ -39,8 +41,16 @@ export function AppChrome({
           <span className="brand-icon" aria-hidden="true"><i /><i /><i /></span>
           <span>Information <strong>Genealogy</strong></span>
         </div>
-        <form className="query-form masthead-search" onSubmit={onSubmit} aria-busy={busy}>
+        <form
+          className="query-form masthead-search"
+          onSubmit={onSubmit}
+          aria-busy={busy}
+          onKeyDown={(event) => {
+            if (busy && event.key === "Enter") event.preventDefault();
+          }}
+        >
           <label htmlFor="investigation-query" className="sr-only">Enter a claim or source URL</label>
+          {busy ? <span className="progress-spinner masthead-spinner" aria-hidden="true" /> : null}
           <input
             id="investigation-query"
             name="investigation-query"
@@ -49,10 +59,18 @@ export function AppChrome({
             value={query}
             disabled={busy}
             onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (busy && event.key === "Enter") event.preventDefault();
+            }}
             placeholder="Paste a claim or article URL"
           />
+          {busy && onCancel ? (
+            <button type="button" className="cancel-investigation" onClick={onCancel}>
+              Cancel
+            </button>
+          ) : null}
           <button type="submit" disabled={busy || !query.trim()}>
-            {busy ? "Tracing…" : <>Investigate <span aria-hidden="true">↗</span></>}
+            {busy ? "Investigating…" : <>Investigate <span aria-hidden="true">↗</span></>}
           </button>
         </form>
         <div className="cache-status" data-tone={statusTone}><i aria-hidden="true" /> {status}</div>
