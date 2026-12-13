@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeout
 from dataclasses import dataclass
 from typing import Any, Literal
 
@@ -81,9 +82,19 @@ def prefilter_candidates(
     return scored[:limit]
 
 
+def match_classify_timeout_s() -> float:
+    raw = os.environ.get("MATCH_CLASSIFY_TIMEOUT_S", "8").strip()
+    try:
+        return max(1.0, min(30.0, float(raw)))
+    except ValueError:
+        return 8.0
+
+
 def classify_claim_match(
     new_claim: str,
     candidates: list[ClaimCandidate],
+    *,
+    grok_timeout_s: float | None = None,
 ) -> ClaimMatchResult:
     if not candidates:
         return ClaimMatchResult("unrelated", "No similar investigations found.", "none", None, None, None)
@@ -110,18 +121,30 @@ def classify_claim_match(
             "matched_id": {"type": ["string", "null"]},
         },
     }
-    try:
-        raw = complete_json(
+    wall_timeout = grok_timeout_s if grok_timeout_s is not None else match_classify_timeout_s()
+
+    def _grok() -> dict[str, Any]:
+        return complete_json(
             model=extract_model(),
             system=system,
             user=json.dumps(payload, ensure_ascii=False),
             schema_name="claim_match",
             schema=schema,
             max_completion_tokens=400,
+            timeout_s=wall_timeout,
         )
+
+    pool = ThreadPoolExecutor(max_workers=1)
+    try:
+        raw = pool.submit(_grok).result(timeout=wall_timeout + 0.5)
+    except FuturesTimeout:
+        log.warning("claim match Grok wall timeout after %.1fs", wall_timeout)
+        return ClaimMatchResult("unrelated", "Matcher unavailable; starting a fresh trace.", "none", None, None, None)
     except (GrokUnavailable, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
         log.warning("claim match Grok failed, treating as unrelated: %s", exc)
         return ClaimMatchResult("unrelated", "Matcher unavailable; starting a fresh trace.", "none", None, None, None)
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
 
     rel = str(raw.get("relationship") or "unrelated")
     if rel not in {"same", "variant", "unrelated"}:

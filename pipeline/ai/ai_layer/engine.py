@@ -36,6 +36,16 @@ def _max_nodes() -> int:
     except ValueError:
         return 24
 
+
+def _max_variant_new_nodes() -> int:
+    import os
+
+    raw = os.environ.get("AI_MAX_VARIANT_NEW_NODES", "8").strip()
+    try:
+        return max(1, min(20, int(raw)))
+    except ValueError:
+        return 8
+
 _DEBUNK_CUES = (
     "no evidence",
     "there is no",
@@ -274,9 +284,21 @@ def select_mentions(exa_output: dict[str, Any]) -> list[dict[str, Any]]:
     chosen: list[dict[str, Any]] = []
     chosen_ids: set[str] = set()
 
+    pinned_existing = 0
+    if variant_mode:
+        pinned_existing = sum(
+            1 for m in kept if "existing" in (m.get("found_by") or [])
+        )
+    node_cap = _max_nodes()
+    if variant_mode:
+        node_cap = pinned_existing + _max_variant_new_nodes()
+
     def add(mention: dict[str, Any]) -> None:
         mention_id = str(mention["id"])
-        if mention_id in chosen_ids or len(chosen) >= _max_nodes():
+        is_pinned = variant_mode and "existing" in (mention.get("found_by") or [])
+        if mention_id in chosen_ids:
+            return
+        if not is_pinned and len(chosen) >= node_cap:
             return
         undated = mention_published_at(mention) is None
         undated_count = sum(1 for item in chosen if mention_published_at(item) is None)
@@ -284,6 +306,11 @@ def select_mentions(exa_output: dict[str, Any]) -> list[dict[str, Any]]:
             return
         chosen.append(mention)
         chosen_ids.add(mention_id)
+
+    if variant_mode:
+        for mention in kept:
+            if "existing" in (mention.get("found_by") or []):
+                add(mention)
 
     for mention in kept:
         if origin_id and mention.get("id") == origin_id:
@@ -871,6 +898,7 @@ def build_graph_result(
     requested = resolve_judge(judge)
     warnings: list[str] = []
     claim = _claim_text(exa_output)
+    variant_mode = bool(exa_output.get("variant_mode"))
 
     selected = select_mentions(exa_output)
     offline = judge_offline(selected, exa_output)
@@ -904,6 +932,12 @@ def build_graph_result(
             warnings.append(f"Grok conclusion failed; kept the rule-based summary. {exc}")
         except Exception as exc:  # noqa: BLE001
             warnings.append(f"Grok conclusion failed ({exc.__class__.__name__}); kept the rule-based summary.")
+    if variant_mode:
+        from ai_layer.variant_merge import apply_variant_conclusion
+
+        focal = str(exa_output.get("focal_claim") or exa_output.get("ancestor_claim") or claim)
+        variant = str(exa_output.get("variant_claim") or claim)
+        apply_variant_conclusion(playback, focal_claim=focal, variant_claim=variant)
     return BuildResult(graph=playback, judge=used, warnings=warnings)
 
 

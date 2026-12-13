@@ -39,6 +39,7 @@ def complete_json(
     schema_name: str,
     schema: dict[str, Any],
     max_completion_tokens: int = 4096,
+    timeout_s: float | None = None,
 ) -> dict[str, Any]:
     """One structured chat completion. Raises GrokUnavailable when the key is missing."""
     key = api_key()
@@ -49,17 +50,20 @@ def complete_json(
 
     from openai import APIConnectionError, APIStatusError, APITimeoutError, OpenAI
 
-    timeout_s = 30.0
-    raw_timeout = os.environ.get("XAI_TIMEOUT_S", "").strip()
-    if raw_timeout:
-        try:
-            timeout_s = float(raw_timeout)
-        except ValueError:
-            timeout_s = 30.0
+    client_timeout = 30.0
+    if timeout_s is not None:
+        client_timeout = float(timeout_s)
+    else:
+        raw_timeout = os.environ.get("XAI_TIMEOUT_S", "").strip()
+        if raw_timeout:
+            try:
+                client_timeout = float(raw_timeout)
+            except ValueError:
+                client_timeout = 30.0
     client = OpenAI(
         api_key=key,
         base_url=os.environ.get("XAI_BASE_URL") or XAI_BASE_URL,
-        timeout=timeout_s,
+        timeout=client_timeout,
     )
     request: dict[str, Any] = {
         "model": model,

@@ -4,6 +4,7 @@ import {
   matchInvestigation,
   type MatchResult,
 } from "../api/match";
+import { MATCH_CLIENT_TIMEOUT_MS } from "../api/matchConstants";
 import { getHealth, getRun, listRuns, runPipeline, type ApiHealth, type SavedRunSummary } from "../api/pipeline";
 import { cachedCases, stageCase, type CachedCase } from "../investigation/cases";
 import { InvestigationProgressPanel } from "../investigation/InvestigationProgressPanel";
@@ -150,7 +151,7 @@ export function LocalApp() {
     setInvestigating(true);
     setView({ kind: "checking", input, startedAt });
     const matchController = new AbortController();
-    const matchTimeout = window.setTimeout(() => matchController.abort(), 5000);
+    const matchTimeout = window.setTimeout(() => matchController.abort(), MATCH_CLIENT_TIMEOUT_MS);
     let match: MatchResult = { kind: "fresh" };
     try {
       match = await matchInvestigation(input, { signal: matchController.signal });

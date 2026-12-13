@@ -45,7 +45,7 @@ Recorded Exa responses go to `data/cache/exa/replay/` (gitignored). Committed de
 3. Submit a variant (e.g. change `10%` to `15%`): choose **Add to existing graph** to extend that run.
 4. Submit a URL that already appears as a node: **This page is already in a traced graph** with focus on that node.
 
-Set `MATCHING_ENABLED=false` to always start fresh. Matching times out after 5s and falls back to a normal trace.
+Set `MATCHING_ENABLED=false` to always start fresh. Matching uses about 12s server-side (`MATCH_TIMEOUT_S`); the UI waits up to about 14s, then falls back to a normal trace.
 
 **Live Exa locally** (uses credits):
 

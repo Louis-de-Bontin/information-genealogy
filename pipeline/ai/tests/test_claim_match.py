@@ -47,6 +47,27 @@ def test_classify_same_with_stubbed_grok(monkeypatch):
     assert out.matched_investigation_id == "inv-1"
 
 
+def test_classify_uses_match_classify_timeout_env(monkeypatch):
+    seen: dict[str, float] = {}
+
+    def capture(**kwargs):
+        seen["timeout_s"] = kwargs.get("timeout_s")
+        return {
+            "relationship": "same",
+            "reason": "ok",
+            "aspect": "none",
+            "matched_id": "a",
+        }
+
+    monkeypatch.setenv("MATCH_CLASSIFY_TIMEOUT_S", "7.5")
+    monkeypatch.setattr(cm, "complete_json", capture)
+    cm.classify_claim_match(
+        "10%",
+        [cm.ClaimCandidate("a", "ten", "10%", 0.9)],
+    )
+    assert seen.get("timeout_s") == 7.5
+
+
 def test_classify_rejects_unknown_matched_id(monkeypatch):
     monkeypatch.setattr(
         cm,

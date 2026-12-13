@@ -222,43 +222,66 @@ def run_variant_extension(
 
     _validate_worker_env()
     client = _convex()
-    bundle = client.query("investigations:getPlayback", {"investigationId": investigation_id})
-    if not bundle:
-        _fail(client, investigation_id, "Investigation not found for variant extension.")
-        return {"status": "failed", "error": "not_found"}
-    existing = bundle["playback"]
-    mode = resolve_mode(None)
-    exa_export = None
-    if mode != "mock":
-        try:
-            exa_export = run_variant_exa_search(new_claim)
-        except (ExaNotConfigured, ExaError) as exc:
-            log.warning("variant Exa search skipped: %s", exc)
-    judge = resolve_judge(None)
-    merged = merge_variant_playback(
-        existing,
-        investigation_id=investigation_id,
-        raw_input=raw_input,
-        new_claim=new_claim,
-        ancestor_claim=ancestor_claim,
-        exa_export=exa_export,
-        judge=judge,
-    )
-    mutation = merged["edges"][-1]["evidence"].get("mutationSummary") if merged.get("edges") else None
-    secret = _worker_secret()
-    client.mutation(
-        "investigations:appendExtension",
-        {
-            "investigationId": investigation_id,
-            "secret": secret,
-            "inputRaw": raw_input,
-            "canonicalClaim": canonicalize_claim(new_claim),
-            "mutationSummary": mutation,
-        },
-    )
-    errors = validate_playback(merged)
-    if errors:
-        _fail(client, investigation_id, errors[0])
+
+    def _work() -> dict[str, Any]:
+        bundle = client.query("investigations:getPlayback", {"investigationId": investigation_id})
+        if not bundle:
+            raise RuntimeError("not_found")
+        existing = bundle["playback"]
+        focal_question = str((existing.get("investigation") or {}).get("question") or ancestor_claim)
+        mode = resolve_mode(None)
+        exa_export = None
+        if mode != "mock":
+            try:
+                exa_export = run_variant_exa_search(new_claim)
+            except (ExaNotConfigured, ExaError) as exc:
+                log.warning("variant Exa search skipped: %s", exc)
+        judge = resolve_judge(None)
+        merged = merge_variant_playback(
+            existing,
+            investigation_id=investigation_id,
+            raw_input=raw_input,
+            new_claim=new_claim,
+            ancestor_claim=ancestor_claim,
+            exa_export=exa_export,
+            judge=judge,
+        )
+        mutation = None
+        for edge in merged.get("edges") or []:
+            mut = (edge.get("evidence") or {}).get("mutationSummary")
+            if mut:
+                mutation = mut
+                break
+        secret = _worker_secret()
+        client.mutation(
+            "investigations:appendExtension",
+            {
+                "investigationId": investigation_id,
+                "secret": secret,
+                "inputRaw": raw_input,
+                "canonicalClaim": canonicalize_claim(new_claim),
+                "mutationSummary": mutation,
+            },
+        )
+        errors = validate_playback(merged)
+        if errors:
+            raise RuntimeError(errors[0])
+        published, _ = _publish_frames(client, investigation_id, focal_question, merged, start_seq=0)
+        return {"status": "ready", "investigationId": investigation_id, "published": published, "variant": True}
+
+    try:
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            return pool.submit(_work).result(timeout=RUN_TIMEOUT_S)
+    except FuturesTimeout:
+        _fail(client, investigation_id, f"Variant extension timed out after {int(RUN_TIMEOUT_S)} seconds.")
+        return {"status": "failed", "error": "timeout"}
+    except RuntimeError as exc:
+        if str(exc) == "not_found":
+            _fail(client, investigation_id, "Investigation not found for variant extension.")
+            return {"status": "failed", "error": "not_found"}
+        _fail(client, investigation_id, str(exc))
         return {"status": "failed", "error": "invalid_playback"}
-    published, _ = _publish_frames(client, investigation_id, raw_input, merged, start_seq=0)
-    return {"status": "ready", "investigationId": investigation_id, "published": published, "variant": True}
+    except Exception as exc:  # noqa: BLE001
+        log.exception("variant extension failed for %s", investigation_id)
+        _fail(client, investigation_id, f"{exc.__class__.__name__}: {exc}")
+        return {"status": "failed", "error": exc.__class__.__name__}

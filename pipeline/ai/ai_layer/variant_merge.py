@@ -18,6 +18,8 @@ from ai_layer.url_normalize import normalize_url
 
 log = logging.getLogger("ai_layer.variant")
 
+_VARIANT_PARENT_TIMEOUT_S = 6.0
+
 
 def _variant_node_id(investigation_id: str, raw_input: str) -> str:
     digest = hashlib.sha1(f"{investigation_id}|{raw_input}".encode()).hexdigest()[:10]
@@ -66,6 +68,37 @@ def _mutation_summary(ancestor: str, new: str) -> str | None:
     return None
 
 
+def apply_variant_conclusion(
+    playback: dict[str, Any],
+    *,
+    focal_claim: str,
+    variant_claim: str,
+) -> None:
+    mutation = _mutation_summary(focal_claim, variant_claim)
+    conclusion = playback.setdefault(
+        "conclusion",
+        {"assessment": "mixed", "summary": "", "unresolved": []},
+    )
+    prior = str(conclusion.get("summary") or "").strip()
+    if mutation and "%" in mutation:
+        note = (
+            f"The traced focal claim is «{focal_claim}». "
+            f"A later variant («{variant_claim}», {mutation}) was added to this graph "
+            f"and appears as a mutation of the original wording."
+        )
+    else:
+        note = (
+            f"The traced focal claim is «{focal_claim}». "
+            f"A later variant («{variant_claim}») extends this lineage."
+        )
+    if prior and variant_claim.lower() not in prior.lower():
+        conclusion["summary"] = f"{prior} {note}".strip()[:900]
+    elif not prior:
+        conclusion["summary"] = note[:900]
+    if mutation:
+        conclusion["assessment"] = "mixed"
+
+
 def _pick_parent_with_grok(nodes: list[dict[str, Any]], new_claim: str, fallback: str | None) -> str | None:
     packets = [{"id": n["id"], "at": n.get("at"), "excerpt": str(n.get("excerpt") or "")[:400]} for n in nodes[:30]]
     schema: dict[str, Any] = {
@@ -82,6 +115,7 @@ def _pick_parent_with_grok(nodes: list[dict[str, Any]], new_claim: str, fallback
             schema_name="variant_parent",
             schema=schema,
             max_completion_tokens=200,
+            timeout_s=_VARIANT_PARENT_TIMEOUT_S,
         )
         parent = raw.get("parent_id")
         if parent and any(n["id"] == parent for n in nodes):
@@ -101,6 +135,11 @@ def merge_variant_playback(
     exa_export: dict[str, Any] | None,
     judge: str,
 ) -> dict[str, Any]:
+    inv_existing = existing.get("investigation") or {}
+    focal_claim = str(inv_existing.get("claim") or ancestor_claim)
+    focal_question = str(inv_existing.get("question") or focal_claim)
+    prior_count = len(existing.get("nodes") or [])
+
     nodes = list(existing.get("nodes") or [])
     origin = next((n for n in nodes if n.get("role") == "primary_evidence"), nodes[0] if nodes else None)
     parent_id = _pick_parent_with_grok(nodes, new_claim, origin["id"] if origin else None)
@@ -141,6 +180,8 @@ def merge_variant_playback(
         "origin_candidate": origin_candidate,
         "variant_mode": True,
         "ancestor_claim": ancestor_claim,
+        "focal_claim": focal_claim,
+        "variant_claim": new_claim,
     }
     result = build_graph_result(exa_output, judge=judge)
     playback = result.graph
@@ -164,9 +205,24 @@ def merge_variant_playback(
         )
     inv = playback.setdefault("investigation", {})
     inv["id"] = investigation_id
-    inv["question"] = raw_input
-    inv["claim"] = new_claim
+    inv["question"] = focal_question
+    inv["claim"] = focal_claim
     inv["status"] = "ready"
+
+    new_count = len(playback.get("nodes") or [])
+    if prior_count and new_count < prior_count:
+        log.warning(
+            "variant merge shrank node count %s -> %s; keeping prior nodes",
+            prior_count,
+            new_count,
+        )
+        prior_ids = {n["id"] for n in nodes}
+        merged_nodes = list(existing.get("nodes") or [])
+        for node in playback.get("nodes") or []:
+            if node["id"] not in prior_ids:
+                merged_nodes.append(node)
+        playback["nodes"] = merged_nodes
+
     return playback
 
 

@@ -3,6 +3,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { extendInvestigation, matchInvestigation, type MatchResult } from "../api/match";
+import { MATCH_CLIENT_TIMEOUT_MS } from "../api/matchConstants";
 import { startWorkerRun } from "../api/worker";
 import { convexUrl } from "../config";
 import { cachedCases, stageCase, type CachedCase } from "../investigation/cases";
@@ -170,7 +171,7 @@ export function ConvexApp() {
     setChecking(true);
     setCheckPanel({ input: trimmed, startedAt });
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 5000);
+    const timeout = window.setTimeout(() => controller.abort(), MATCH_CLIENT_TIMEOUT_MS);
     let match: MatchResult = { kind: "fresh" };
     try {
       match = await matchInvestigation(trimmed, { signal: controller.signal });
