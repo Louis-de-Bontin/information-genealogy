@@ -17,6 +17,7 @@ export function InvestigationShell({
   autoPlay,
   graphKey,
   bootstrapRevision,
+  initialFocusNodeId,
   onLoadDemo,
 }: {
   data: CachedCase;
@@ -26,6 +27,7 @@ export function InvestigationShell({
   autoPlay: boolean;
   graphKey: string;
   bootstrapRevision?: PlaybackRevision;
+  initialFocusNodeId?: string;
   onLoadDemo?: () => void;
 }) {
   const latestRef = useRef(revision);
@@ -69,6 +71,12 @@ export function InvestigationShell({
 
   const ready = playback.investigation.status === "ready";
   const failed = playback.investigation.status === "failed";
+
+  useEffect(() => {
+    if (!initialFocusNodeId || !ready) return;
+    setSelectedId(initialFocusNodeId);
+  }, [initialFocusNodeId, ready, revision.id]);
+
   const graphStart = ready ? story.start : (layoutSpan.current?.start ?? story.start);
   const graphEnd = ready ? story.end : (layoutSpan.current?.end ?? story.end);
 

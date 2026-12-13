@@ -80,6 +80,31 @@ class InvestigateBody(BaseModel):
     refresh: bool = False
 
 
+class ExtendBody(BaseModel):
+    investigation_id: str = Field(alias="investigationId", min_length=1)
+    input: str = Field(min_length=1, max_length=2000)
+    ancestor_claim: str = Field(alias="ancestorClaim", min_length=1)
+    new_claim: str = Field(alias="newClaim", min_length=1)
+
+    model_config = {"populate_by_name": True}
+
+
+@app.post("/investigate/extend")
+def investigate_extend(body: ExtendBody) -> dict:
+    from app.local_extend import extend_local_run
+    from app.pipeline import PipelineError
+
+    try:
+        return extend_local_run(
+            body.investigation_id,
+            body.input.strip(),
+            ancestor_claim=body.ancestor_claim,
+            new_claim=body.new_claim,
+        )
+    except PipelineError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+
 @app.post("/investigate")
 def investigate(body: InvestigateBody) -> dict:
     """Run the live pipeline: Exa search -> Grok judge -> InvestigationPlayback.
@@ -120,6 +145,36 @@ class RunInvestigationBody(BaseModel):
     reused: bool = False
 
     model_config = {"populate_by_name": True}
+
+
+class MatchBody(BaseModel):
+    input: str = Field(min_length=1, max_length=2000)
+
+
+@app.post("/investigations/match")
+def investigations_match(body: MatchBody) -> dict:
+    from app.matching import match_input
+
+    client = None
+    if os.environ.get("CONVEX_URL", "").strip():
+        from convex import ConvexClient
+
+        client = ConvexClient(os.environ["CONVEX_URL"])
+    return match_input(body.input.strip(), convex_client=client)
+
+
+@app.post("/investigations/extend")
+async def investigations_extend(body: ExtendBody, background: BackgroundTasks) -> dict[str, str]:
+    from app.investigation_runner import run_variant_extension
+
+    background.add_task(
+        run_variant_extension,
+        body.investigation_id,
+        body.input.strip(),
+        ancestor_claim=body.ancestor_claim,
+        new_claim=body.new_claim,
+    )
+    return {"status": "started", "investigationId": body.investigation_id}
 
 
 @app.post("/investigations/run")

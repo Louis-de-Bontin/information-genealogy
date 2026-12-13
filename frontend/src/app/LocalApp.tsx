@@ -1,16 +1,24 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  extendLocalRun,
+  matchInvestigation,
+  type MatchResult,
+} from "../api/match";
 import { getHealth, getRun, listRuns, runPipeline, type ApiHealth, type SavedRunSummary } from "../api/pipeline";
 import { cachedCases, stageCase, type CachedCase } from "../investigation/cases";
 import { InvestigationProgressPanel } from "../investigation/InvestigationProgressPanel";
 import { InvestigationShell } from "../investigation/InvestigationShell";
-import { caseFromRun } from "../investigation/runCase";
+import { MatchBanner } from "../investigation/MatchBanner";
+import { caseFromPlayback, caseFromRun } from "../investigation/runCase";
+import type { InvestigationPlayback } from "../../../contracts/playback-contract";
 import { createSubmitFlightGuard } from "../investigation/submitFlight";
 import { AppChrome, type CaseOption } from "./AppChrome";
 
 type View =
   | { kind: "idle" }
+  | { kind: "checking"; input: string; startedAt: number }
   | { kind: "running"; input: string; startedAt: number }
-  | { kind: "case"; data: CachedCase; input?: string; count: number };
+  | { kind: "case"; data: CachedCase; input?: string; count: number; focusNodeId?: string };
 
 /** No Convex: every claim runs live through FastAPI -> Exa -> AI layer. */
 export function LocalApp() {
@@ -20,6 +28,7 @@ export function LocalApp() {
   const [health, setHealth] = useState<ApiHealth | "offline" | null>(null);
   const [runs, setRuns] = useState<SavedRunSummary[]>([]);
   const [investigating, setInvestigating] = useState(false);
+  const [pendingMatch, setPendingMatch] = useState<{ input: string; match: MatchResult } | null>(null);
   const counter = useRef(0);
   const submitFlight = useRef(createSubmitFlightGuard());
   const abortRef = useRef<AbortController | null>(null);
@@ -59,19 +68,16 @@ export function LocalApp() {
     setHint("Investigation cancelled.");
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const input = query.trim();
-    if (!input || !submitFlight.current.tryAcquire()) return;
+  async function runPipelineFresh(input: string, refresh = false) {
     userCancelledRef.current = false;
-    setHint("");
+    setPendingMatch(null);
     setInvestigating(true);
     setView({ kind: "running", input, startedAt: Date.now() });
     const controller = new AbortController();
     abortRef.current = controller;
     const timeout = window.setTimeout(() => controller.abort(), 120_000);
     try {
-      const run = await runPipeline(input, { signal: controller.signal });
+      const run = await runPipeline(input, { signal: controller.signal, refresh });
       setQuery("");
       show(caseFromRun(run), input);
       if (run.warnings.length) setHint(run.warnings.join(" "));
@@ -92,6 +98,80 @@ export function LocalApp() {
       window.clearTimeout(timeout);
       releaseSubmit();
     }
+  }
+
+  function openMatchGraph(match: MatchResult, input: string) {
+    const playback = match.playback as InvestigationPlayback | undefined;
+    const runId = match.investigationId;
+    if (!playback || !runId) return;
+    setPendingMatch(null);
+    releaseSubmit();
+    setQuery("");
+    counter.current += 1;
+    setView({
+      kind: "case",
+      data: caseFromPlayback(runId, input, playback),
+      input,
+      count: counter.current,
+      focusNodeId: match.nodeId,
+    });
+  }
+
+  async function extendVariant(match: MatchResult, input: string) {
+    if (!match.investigationId || !match.ancestorClaim || !match.claim) return;
+    setPendingMatch(null);
+    setInvestigating(true);
+    setView({ kind: "running", input, startedAt: Date.now() });
+    try {
+      const { playback } = await extendLocalRun({
+        investigationId: match.investigationId,
+        input,
+        ancestorClaim: match.ancestorClaim,
+        newClaim: match.claim,
+      });
+      setQuery("");
+      show(caseFromPlayback(match.investigationId, input, playback as InvestigationPlayback), input);
+      refreshRuns();
+    } catch (error: unknown) {
+      setView({ kind: "idle" });
+      setHint(error instanceof Error ? error.message : "Variant extension failed");
+    } finally {
+      releaseSubmit();
+    }
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const input = query.trim();
+    if (!input || !submitFlight.current.tryAcquire()) return;
+    setHint("");
+    setPendingMatch(null);
+    const startedAt = Date.now();
+    setInvestigating(true);
+    setView({ kind: "checking", input, startedAt });
+    const matchController = new AbortController();
+    const matchTimeout = window.setTimeout(() => matchController.abort(), 5000);
+    let match: MatchResult = { kind: "fresh" };
+    try {
+      match = await matchInvestigation(input, { signal: matchController.signal });
+    } catch {
+      match = { kind: "fresh", reason: "Matcher unavailable" };
+    } finally {
+      window.clearTimeout(matchTimeout);
+    }
+
+    if (match.kind === "url_hit" || match.kind === "same" || match.kind === "variant") {
+      setPendingMatch({ input, match });
+      setView({ kind: "idle" });
+      submitFlight.current.release();
+      setInvestigating(false);
+      return;
+    }
+
+    submitFlight.current.release();
+    setInvestigating(false);
+    if (!submitFlight.current.tryAcquire()) return;
+    await runPipelineFresh(input);
   }
 
   async function pick(id: string) {
@@ -115,7 +195,7 @@ export function LocalApp() {
     ...cachedCases.map(({ id, label }) => ({ id, label })),
   ];
 
-  const busy = investigating;
+  const busy = investigating || pendingMatch !== null;
   const exaOk = health && health !== "offline" && health.exa !== "mock" && health.exa !== "missing_key" && health.exa !== "invalid";
   const status = busy
     ? "Investigating…"
@@ -136,12 +216,25 @@ export function LocalApp() {
       status={status}
       statusTone={exaOk ? "ok" : "warn"}
       busy={busy}
-      onCancel={view.kind === "running" ? cancelRunning : undefined}
+      onCancel={view.kind === "running" || view.kind === "checking" ? cancelRunning : undefined}
       cases={options}
       activeCaseId={view.kind === "case" ? view.data.id : ""}
       onSubmit={submit}
       onPickCase={(id) => void pick(id)}
     >
+      {pendingMatch ? (
+        <MatchBanner
+          match={pendingMatch.match}
+          onOpenExisting={() => openMatchGraph(pendingMatch.match, pendingMatch.input)}
+          onRunFresh={() => void runPipelineFresh(pendingMatch.input, true)}
+          onAddVariant={
+            pendingMatch.match.kind === "variant"
+              ? () => void extendVariant(pendingMatch.match, pendingMatch.input)
+              : undefined
+          }
+          onTraceSeparately={() => void runPipelineFresh(pendingMatch.input, true)}
+        />
+      ) : null}
       {view.kind === "case" ? (
         <InvestigationShell
           key={view.count}
@@ -151,8 +244,11 @@ export function LocalApp() {
           sidebar={null}
           revision={view.data.revision}
           graphKey={view.data.revision.id}
+          initialFocusNodeId={view.focusNodeId}
           onLoadDemo={() => show(stageCase)}
         />
+      ) : view.kind === "checking" ? (
+        <InvestigationProgressPanel input={view.input} startedAt={view.startedAt} mode="local" playback={null} checking />
       ) : view.kind === "running" ? (
         <InvestigationProgressPanel input={view.input} startedAt={view.startedAt} mode="local" playback={null} />
       ) : (

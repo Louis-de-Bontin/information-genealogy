@@ -109,6 +109,13 @@ Entry format: decision, why, owner, revisit trigger.
 - Owner: Gene (research doc), Ezra (cache), Louis (merge rule).
 - Revisit trigger: `python scripts/research/build_playback.py` fails quote checks after cache edits, or ABC/NYT sourcing is retracted.
 
+### D16. Investigation matching before Exa (2026-12-13)
+
+- Decision: before any Exa call, match new input against ready investigations. URL hit: normalized `nodeUrls` index. Claim: canonical tokens plus search index prefilter, then one Grok extract-model JSON classify (`same` | `variant` | `unrelated`). Same opens the existing graph with no new research. Variant extends the **same** Convex investigation via `publishBatch` revisions; `investigations.extensions[]` logs each variant input and `mutationSummary`. Optional `evidence.mutationSummary` on playback edges documents what changed (e.g. `10% -> 15%`). URL normalization covers scheme, www, trailing slash, tracking params, and twitter.com/x.com. `MATCHING_ENABLED` defaults on; matcher errors or >5s timeout start a fresh trace. Local mode scans saved runs under `data/cache/runs/`.
+- Why: product reuse after the hackathon; avoids paying twice for the same lineage and makes percent mutations visible on one graph.
+- Owner: Gene.
+- Revisit trigger: false positives block research, or variant merges exceed Convex publish size limits.
+
 ### D15. Dev Exa record/replay and per-run call cap (2026-12-13)
 
 - Decision: dev runs use Exa record/replay by default with a hard per-run call cap; live Exa only via `EXA_MODE=live`.

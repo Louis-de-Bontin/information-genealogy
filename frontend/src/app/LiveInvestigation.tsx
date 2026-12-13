@@ -10,11 +10,13 @@ import type { PlaybackRevision } from "../investigation/story";
 export function LiveInvestigation({
   investigationId,
   input,
+  focusNodeId,
   onLoadDemo,
   onPlaybackProgress,
 }: {
   investigationId: Id<"investigations">;
   input: string;
+  focusNodeId?: string;
   onLoadDemo?: () => void;
   onPlaybackProgress?: (progress: PlaybackProgress) => void;
 }) {
@@ -70,6 +72,7 @@ export function LiveInvestigation({
       autoPlay={false}
       graphKey={investigationId}
       bootstrapRevision={empty}
+      initialFocusNodeId={focusNodeId}
       onLoadDemo={onLoadDemo}
     />
   );

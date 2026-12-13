@@ -358,6 +358,19 @@ a { color: var(--accent); }
 .case-switch { margin: 10px 0 8px; }
 .case-switch button, .fixture-notice, .query-hint { font: 11px/1.5 var(--mono); }
 .fixture-notice { color: var(--muted); }
+
+.match-banner {
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 200, 120, 0.06);
+}
+.match-banner h2 { margin: 0.25rem 0 0.5rem; font-size: 1.1rem; }
+.match-detail, .match-claim { margin: 0.35rem 0; color: var(--muted); font-size: 0.95rem; }
+.match-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.match-actions button { font: 12px/1.4 var(--mono); padding: 0.45rem 0.75rem; cursor: pointer; }
+.match-actions .match-primary { border-color: var(--accent); color: var(--accent); }
 .current-answer {
   padding: 13px 0 0 13px;
   margin-top: 24px;

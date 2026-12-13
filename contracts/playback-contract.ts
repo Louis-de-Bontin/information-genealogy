@@ -58,6 +58,8 @@ export interface SourceRelationship {
     url: string;
     quote?: string;
     reason: string;
+    /** Short note when a variant changed a figure or scope (e.g. "10% -> 15%"). */
+    mutationSummary?: string;
   };
 }
 

@@ -231,6 +231,9 @@ def select_mentions(exa_output: dict[str, Any]) -> list[dict[str, Any]]:
     origin_id = (exa_output.get("origin_candidate") or {}).get("mention_id")
     claim = _claim_text(exa_output)
     claim_has_figures = bool(re.findall(r"\d+(?:\.\d+)?", claim))
+    variant_mode = bool(exa_output.get("variant_mode"))
+    ancestor_claim = str(exa_output.get("ancestor_claim") or "")
+    ancestor_figures = set(re.findall(r"\d+(?:\.\d+)?", ancestor_claim))
     kept: list[dict[str, Any]] = []
     for mention in exa_output.get("mentions") or []:
         if not isinstance(mention, dict) or not mention.get("id"):
@@ -238,8 +241,16 @@ def select_mentions(exa_output: dict[str, Any]) -> list[dict[str, Any]]:
         if origin_id and mention.get("id") == origin_id:
             kept.append(mention)
             continue
-        if claim_has_figures:
+        if claim_has_figures and not variant_mode:
             if mention.get("claim_figure_match") is False:
+                continue
+        elif variant_mode and claim_has_figures:
+            figures = {str(f) for f in (mention.get("figures") or [])}
+            if (
+                mention.get("claim_figure_match") is False
+                and not (figures & ancestor_figures)
+                and mention_relevance(mention, claim) < MIN_MENTION_RELEVANCE
+            ):
                 continue
         elif mention_relevance(mention, claim) < MIN_MENTION_RELEVANCE:
             continue

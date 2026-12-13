@@ -64,6 +64,7 @@ export const sourceRelationshipValidator = v.object({
     url: v.string(),
     quote: v.optional(v.string()),
     reason: v.string(),
+    mutationSummary: v.optional(v.string()),
   }),
 });
 

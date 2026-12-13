@@ -1,3 +1,4 @@
+import type { InvestigationPlayback } from "../../../contracts/playback-contract";
 import type { PipelineRun } from "../api/pipeline";
 import type { CachedCase } from "./cases";
 
@@ -27,5 +28,14 @@ export function caseFromRun(run: PipelineRun): CachedCase {
     label: run.input,
     notice: parts.join(" · "),
     revision: { id: `run-${run.id}-${run.savedAt}`, playback, answers },
+  };
+}
+
+export function caseFromPlayback(runId: string, input: string, playback: InvestigationPlayback): CachedCase {
+  return {
+    id: `run:${runId}`,
+    label: input,
+    notice: "Existing trace",
+    revision: { id: `run-${runId}`, playback },
   };
 }

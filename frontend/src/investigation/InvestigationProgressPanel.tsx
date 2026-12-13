@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  CHECKING_EXISTING_LABEL,
   investigationStage,
   type PlaybackProgress,
   stageSteps,
@@ -10,11 +11,13 @@ export function InvestigationProgressPanel({
   startedAt,
   mode,
   playback,
+  checking = false,
 }: {
   input: string;
   startedAt: number;
   mode: "local" | "convex";
   playback: PlaybackProgress | null;
+  checking?: boolean;
 }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -23,8 +26,10 @@ export function InvestigationProgressPanel({
   }, []);
 
   const elapsedSec = Math.floor((now - startedAt) / 1000);
-  const stage = investigationStage(mode, elapsedSec, playback);
-  const steps = stageSteps(stage);
+  const stage = checking ? "searching" : investigationStage(mode, elapsedSec, playback);
+  const steps = checking
+    ? [{ key: "checking" as const, label: CHECKING_EXISTING_LABEL, state: "active" as const }, ...stageSteps("searching").map((s) => ({ ...s, state: "todo" as const }))]
+    : [{ key: "checking" as const, label: CHECKING_EXISTING_LABEL, state: "done" as const }, ...stageSteps(stage)];
 
   return (
     <main className="pipeline-state investigation-progress-panel" aria-live="polite">
@@ -32,7 +37,9 @@ export function InvestigationProgressPanel({
         <span className="progress-spinner" aria-hidden="true" />
         <div>
           <p className="kicker">Investigating…</p>
-          <p className="investigation-stage-current">{steps.find((s) => s.state === "active")?.label}</p>
+          <p className="investigation-stage-current">
+            {checking ? CHECKING_EXISTING_LABEL : steps.find((s) => s.state === "active")?.label}
+          </p>
         </div>
       </div>
       <h1>{input}</h1>

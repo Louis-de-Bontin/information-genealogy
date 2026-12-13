@@ -1,3 +1,5 @@
+export const CHECKING_EXISTING_LABEL = "Checking existing investigations";
+
 export const INVESTIGATION_STAGE_LABELS = {
   searching: "Searching the web",
   judging: "Judging sources",

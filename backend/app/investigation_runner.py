@@ -206,3 +206,59 @@ def run_investigation(investigation_id: str, claim_input: str, *, reused: bool) 
         "nodes": len(playback.get("nodes") or []),
         "published": published,
     }
+
+
+def run_variant_extension(
+    investigation_id: str,
+    raw_input: str,
+    *,
+    ancestor_claim: str,
+    new_claim: str,
+) -> dict[str, Any]:
+    """Attach a variant to an existing Convex investigation and publish merged playback."""
+    from ai_layer.canonical_claim import canonicalize_claim
+    from ai_layer.exa_client import ExaError, ExaNotConfigured, resolve_mode
+    from ai_layer.variant_merge import merge_variant_playback, run_variant_exa_search
+
+    _validate_worker_env()
+    client = _convex()
+    bundle = client.query("investigations:getPlayback", {"investigationId": investigation_id})
+    if not bundle:
+        _fail(client, investigation_id, "Investigation not found for variant extension.")
+        return {"status": "failed", "error": "not_found"}
+    existing = bundle["playback"]
+    mode = resolve_mode(None)
+    exa_export = None
+    if mode != "mock":
+        try:
+            exa_export = run_variant_exa_search(new_claim)
+        except (ExaNotConfigured, ExaError) as exc:
+            log.warning("variant Exa search skipped: %s", exc)
+    judge = resolve_judge(None)
+    merged = merge_variant_playback(
+        existing,
+        investigation_id=investigation_id,
+        raw_input=raw_input,
+        new_claim=new_claim,
+        ancestor_claim=ancestor_claim,
+        exa_export=exa_export,
+        judge=judge,
+    )
+    mutation = merged["edges"][-1]["evidence"].get("mutationSummary") if merged.get("edges") else None
+    secret = _worker_secret()
+    client.mutation(
+        "investigations:appendExtension",
+        {
+            "investigationId": investigation_id,
+            "secret": secret,
+            "inputRaw": raw_input,
+            "canonicalClaim": canonicalize_claim(new_claim),
+            "mutationSummary": mutation,
+        },
+    )
+    errors = validate_playback(merged)
+    if errors:
+        _fail(client, investigation_id, errors[0])
+        return {"status": "failed", "error": "invalid_playback"}
+    published, _ = _publish_frames(client, investigation_id, raw_input, merged, start_seq=0)
+    return {"status": "ready", "investigationId": investigation_id, "published": published, "variant": True}
