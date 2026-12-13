@@ -97,11 +97,6 @@ wait_for_url() {
 load_env_file "$ROOT/.env"
 load_env_file "$ROOT/.env.local"
 export VITE_API_URL="${VITE_API_URL:-http://127.0.0.1:8000}"
-_vite_convex_url="${VITE_CONVEX_URL:-}"
-_convex_url="${CONVEX_URL:-}"
-if [[ -z "${_vite_convex_url//[[:space:]]/}" ]] && [[ -n "${_convex_url//[[:space:]]/}" ]]; then
-  export VITE_CONVEX_URL="$_convex_url"
-fi
 
 mkdir -p "$LOG_DIR"
 
@@ -150,6 +145,51 @@ else
   wait_for_url "${API_URL}/health" "API"
 fi
 
+SCHEMA_FILE="$ROOT/convex/schema.ts"
+_worker_secret="${WORKER_SECRET:-}"
+if [[ -z "${_worker_secret//[[:space:]]/}" ]]; then
+  if command -v openssl >/dev/null 2>&1; then
+    _worker_secret="$(openssl rand -hex 24)"
+    echo "WORKER_SECRET=${_worker_secret}" >>"$ROOT/.env.local"
+    export WORKER_SECRET="$_worker_secret"
+    echo "dev.sh: generated WORKER_SECRET in .env.local"
+    if [[ -n "${CONVEX_DEPLOYMENT:-}" ]]; then
+      (cd "$ROOT" && npx --prefix frontend convex env set WORKER_SECRET "$_worker_secret" </dev/null) \
+        >>"$LOG_DIR/convex-env.log" 2>&1 || true
+    fi
+  else
+    echo "dev.sh: warning — WORKER_SECRET is not set and openssl is missing."
+  fi
+fi
+
+if [[ -f "$SCHEMA_FILE" ]] && [[ -n "${CONVEX_DEPLOYMENT:-}${CONVEX_URL:-}" ]]; then
+  echo "dev.sh: starting Convex dev (deployment: ${CONVEX_DEPLOYMENT:-local})"
+  (cd "$ROOT" && npx --prefix frontend convex dev </dev/null) >>"$LOG_DIR/convex.log" 2>&1 &
+  PID_CONVEX=$!
+  STARTED_CONVEX=1
+  echo "dev.sh: Convex logs: $LOG_DIR/convex.log"
+  for i in $(seq 1 120); do
+    load_env_file "$ROOT/.env.local"
+    if [[ -n "${CONVEX_URL:-}" ]]; then
+      break
+    fi
+    sleep 0.5
+  done
+elif [[ -n "${CONVEX_DEPLOYMENT:-}" ]]; then
+  echo "dev.sh: skipping Convex — $SCHEMA_FILE missing (only schema.placeholder.ts present)."
+elif [[ -f "$SCHEMA_FILE" ]]; then
+  echo "dev.sh: skipping Convex — set CONVEX_DEPLOYMENT in .env to enable."
+else
+  echo "dev.sh: skipping Convex — no convex/schema.ts and no CONVEX_DEPLOYMENT."
+fi
+
+load_env_file "$ROOT/.env.local"
+_vite_convex_url="${VITE_CONVEX_URL:-}"
+_convex_url="${CONVEX_URL:-}"
+if [[ -z "${_vite_convex_url//[[:space:]]/}" ]] && [[ -n "${_convex_url//[[:space:]]/}" ]]; then
+  export VITE_CONVEX_URL="$_convex_url"
+fi
+
 if port_busy 5173; then
   if ui_is_up; then
     echo "dev.sh: Vite already running at $UI_URL"
@@ -164,26 +204,6 @@ else
   PID_UI=$!
   STARTED_UI=1
   wait_for_url "$UI_URL/" "frontend"
-fi
-
-SCHEMA_FILE="$ROOT/convex/schema.ts"
-_worker_secret="${WORKER_SECRET:-}"
-if [[ -z "${_worker_secret//[[:space:]]/}" ]]; then
-  echo "dev.sh: warning — WORKER_SECRET is not set (add to .env and: npx convex env set WORKER_SECRET <same-value>)."
-fi
-
-if [[ -f "$SCHEMA_FILE" ]] && [[ -n "${CONVEX_DEPLOYMENT:-}${CONVEX_URL:-}" ]]; then
-  echo "dev.sh: starting Convex dev (deployment: ${CONVEX_DEPLOYMENT:-local})"
-  (cd "$ROOT" && npx --prefix frontend convex dev </dev/null) >>"$LOG_DIR/convex.log" 2>&1 &
-  PID_CONVEX=$!
-  STARTED_CONVEX=1
-  echo "dev.sh: Convex logs: $LOG_DIR/convex.log"
-elif [[ -n "${CONVEX_DEPLOYMENT:-}" ]]; then
-  echo "dev.sh: skipping Convex — $SCHEMA_FILE missing (only schema.placeholder.ts present)."
-elif [[ -f "$SCHEMA_FILE" ]]; then
-  echo "dev.sh: skipping Convex — set CONVEX_DEPLOYMENT in .env to enable."
-else
-  echo "dev.sh: skipping Convex — no convex/schema.ts and no CONVEX_DEPLOYMENT."
 fi
 
 open_url "$UI_URL"

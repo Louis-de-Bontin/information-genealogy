@@ -109,6 +109,13 @@ Entry format: decision, why, owner, revisit trigger.
 - Owner: Gene (research doc), Ezra (cache), Louis (merge rule).
 - Revisit trigger: `python scripts/research/build_playback.py` fails quote checks after cache edits, or ABC/NYT sourcing is retracted.
 
+### D15. Dev Exa record/replay and per-run call cap (2026-12-13)
+
+- Decision: dev runs use Exa record/replay by default with a hard per-run call cap; live Exa only via `EXA_MODE=live`.
+- Why: Exa search is billed per call and credits are limited.
+- Owner: Gene.
+- Revisit trigger: Exa billing model changes or the team needs uncapped live search in local dev again.
+
 ### D14. Out of scope: ElevenLabs, Exa Snapshot API, Vercel hosting (2026-12-12)
 
 - Decision: demo runs **locally** only. No ElevenLabs narration, no Exa `snapshotAsOf` spend, no Vercel deploy path. Supersedes the active use of D7 (ElevenLabs) and D9 (Snapshot upgrade). D7 and D9 entries remain as historical context.

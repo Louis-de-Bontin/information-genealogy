@@ -28,9 +28,16 @@ def _has(name: str) -> bool:
 
 def pipeline_config() -> dict[str, Any]:
     """What a run will use. Exposed on /health so the UI can show it."""
+    from ai_layer.exa_client import resolve_mode
+    from ai_layer.judge_config import resolve_judge
+
+    try:
+        exa = resolve_mode(None)
+    except ValueError:
+        exa = "invalid"
     return {
-        "exa": "live" if _has("EXA_API_KEY") else "missing_key",
-        "judge": "grok" if _has("XAI_API_KEY") or _has("GROK_API_KEY") else "offline",
+        "exa": exa,
+        "judge": resolve_judge(),
     }
 
 
@@ -47,8 +54,14 @@ def run_pipeline(text: str, *, refresh: bool = False) -> dict[str, Any]:
 
     if not text:
         raise PipelineError("Enter a claim or a URL.")
-    if not _has("EXA_API_KEY"):
-        raise PipelineError("EXA_API_KEY is not set in .env. The pipeline needs live Exa search.", 503)
+    from ai_layer.exa_client import resolve_mode
+
+    exa_mode = resolve_mode(None)
+    if exa_mode == "mock":
+        raise PipelineError(
+            "EXA_API_KEY is not set. Use EXA_MODE=offline with a recorded cache, or set EXA_API_KEY for replay/live.",
+            503,
+        )
 
     judge = pipeline_config()["judge"]
     path = _run_path(text, judge)
@@ -62,7 +75,7 @@ def run_pipeline(text: str, *, refresh: bool = False) -> dict[str, Any]:
 
     started = time.monotonic()
     try:
-        run = investigate_with_exa(text, mode="live", judge=judge)
+        run = investigate_with_exa(text, mode=exa_mode, judge=judge)
     except InvestigationInputError as exc:
         raise PipelineError(str(exc), 422) from exc
     except ExaError as exc:

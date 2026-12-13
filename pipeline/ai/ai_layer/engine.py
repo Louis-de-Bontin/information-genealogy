@@ -12,17 +12,29 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
+from ai_layer.claim_relevance import MIN_MENTION_RELEVANCE, claim_score, mention_relevance
 from ai_layer.grok_client import (
     GrokUnavailable,
     complete_json,
     extract_model,
     judge_model,
 )
+from ai_layer.judge_config import resolve_judge
+from ai_layer.plan import _is_demo_claim
 
 log = logging.getLogger("ai_layer")
 
-MAX_NODES = 40
 MAX_UNDATED = 5
+
+
+def _max_nodes() -> int:
+    import os
+
+    raw = os.environ.get("AI_MAX_NODES", "24").strip()
+    try:
+        return max(5, min(40, int(raw)))
+    except ValueError:
+        return 24
 
 _DEBUNK_CUES = (
     "no evidence",
@@ -110,51 +122,33 @@ _STOPWORDS = {
 }
 
 
-def _claim_terms(claim: str) -> set[str]:
-    words = re.findall(r"[a-z0-9']+", claim.lower())
-    return {word for word in words if len(word) > 3 and word not in _STOPWORDS}
-
-
-def _claim_score(low: str, claim: str) -> int:
-    """Overlap with the claim being traced: its numbers and its content words."""
-    if not claim:
-        return 0
-    score = 0
-    for figure in set(re.findall(r"\d+(?:\.\d+)?", claim)):
-        if re.search(rf"(?<![\d.]){re.escape(figure)}(?![\d])", low):
-            score += 3
-    terms = _claim_terms(claim)
-    if terms:
-        score += min(4, sum(1 for term in terms if term in low))
-    return score
-
-
 def _sentence_score(sentence: str, title: str | None, claim: str = "") -> int:
     low = sentence.lower()
-    score = _claim_score(low, claim)
-    if re.search(r"85\s*(%|percent)|eighty-five|85%", low):
-        score += 5
-    elif re.search(r"\b85\b", low):
-        score += 2
-    if any(
-        phrase in low
-        for phrase in (
-            "sound off",
-            "without sound",
-            "without the sound",
-            "audio turned off",
-            "volume",
-            "muted",
-            "silent",
-        )
-    ):
-        score += 3
-    if any(word in low for word in ("watched", "views", "viewership", "played", "happen", "watch")):
-        score += 2
+    score = claim_score(low, claim)
+    facebook_demo = _is_demo_claim(claim)
+    if facebook_demo:
+        if re.search(r"85\s*(%|percent)|eighty-five|85%", low):
+            score += 5
+        elif re.search(r"\b85\b", low):
+            score += 2
+        if any(
+            phrase in low
+            for phrase in (
+                "sound off",
+                "without sound",
+                "without the sound",
+                "audio turned off",
+                "volume",
+                "muted",
+                "silent",
+            )
+        ):
+            score += 3
+        if any(word in low for word in ("watched", "views", "viewership", "played", "happen", "watch")):
+            score += 2
     if any(cue in low for cue in _DEBUNK_CUES):
         score += 6
     if "according to" in low:
-        # A sentence that names who stands behind the claim is the better quote.
         score += 2
     if title and title.lower()[:48] in low:
         score -= 4
@@ -201,13 +195,14 @@ def extract_quote(mention: dict[str, Any], claim: str = "") -> str:
     window = [chosen]
     chosen_low = chosen.lower()
     # Keep the attribution sentence when the claim sentence itself does not name a source.
-    already_marked = any(cue in chosen_low for cue in _CITE_CUES) or any(
+    cite_cues = _CITE_CUES if _is_demo_claim(claim) else ()
+    already_marked = any(cue in chosen_low for cue in cite_cues) or any(
         cue in chosen_low for cue in _DEBUNK_CUES
     )
     if not already_marked and best_i + 1 < len(sentences):
         nxt = sentences[best_i + 1]
         low = nxt.lower()
-        if any(cue in low for cue in _CITE_CUES) or any(cue in low for cue in _DEBUNK_CUES):
+        if any(cue in low for cue in cite_cues) or any(cue in low for cue in _DEBUNK_CUES):
             window.append(nxt)
     return " ".join(window)[:700]
 
@@ -234,11 +229,19 @@ def select_mentions(exa_output: dict[str, Any]) -> list[dict[str, Any]]:
     are capped because the UI parks them in a side list.
     """
     origin_id = (exa_output.get("origin_candidate") or {}).get("mention_id")
+    claim = _claim_text(exa_output)
+    claim_has_figures = bool(re.findall(r"\d+(?:\.\d+)?", claim))
     kept: list[dict[str, Any]] = []
     for mention in exa_output.get("mentions") or []:
         if not isinstance(mention, dict) or not mention.get("id"):
             continue
-        if mention.get("claim_figure_match") is False:
+        if origin_id and mention.get("id") == origin_id:
+            kept.append(mention)
+            continue
+        if claim_has_figures:
+            if mention.get("claim_figure_match") is False:
+                continue
+        elif mention_relevance(mention, claim) < MIN_MENTION_RELEVANCE:
             continue
         kept.append(mention)
 
@@ -262,7 +265,7 @@ def select_mentions(exa_output: dict[str, Any]) -> list[dict[str, Any]]:
 
     def add(mention: dict[str, Any]) -> None:
         mention_id = str(mention["id"])
-        if mention_id in chosen_ids or len(chosen) >= MAX_NODES:
+        if mention_id in chosen_ids or len(chosen) >= _max_nodes():
             return
         undated = mention_published_at(mention) is None
         undated_count = sum(1 for item in chosen if mention_published_at(item) is None)
@@ -304,14 +307,19 @@ def _is_debunk(text: str) -> bool:
     return any(cue in low for cue in _DEBUNK_CUES)
 
 
-def _cites_measurement(text: str) -> bool:
+def _cites_measurement(text: str, *, claim: str = "") -> bool:
+    if not _is_demo_claim(claim):
+        low = text.lower()
+        return "according to" in low and not _is_debunk(text)
     low = text.lower()
     return any(cue in low for cue in _CITE_CUES)
 
 
-def _scope_mutation(text: str) -> str | None:
+def _scope_mutation(text: str, *, claim: str = "") -> str | None:
     """How a later page widens the figure. None when it still credits the measurement."""
-    if _cites_measurement(text) or _is_debunk(text):
+    if not _is_demo_claim(claim):
+        return None
+    if _cites_measurement(text, claim=claim) or _is_debunk(text):
         return None
     low = text.lower()
     if "new study" in low or "a study reports" in low:
@@ -368,7 +376,7 @@ def judge_offline(
         text = extract_quote(mention, claim)
         is_origin = mention.get("id") == origin_id
         debunk = _is_debunk(text)
-        mutation = None if is_origin else _scope_mutation(text)
+        mutation = None if is_origin else _scope_mutation(text, claim=claim)
         if is_origin:
             stance = "reports_original"
             independence = "independent"
@@ -398,17 +406,20 @@ def judge_offline(
             item.parent_id = None
             item.edge_type = None
             continue
-        item.parent_id = _parent_id(item, drafts, origin)
-        item.edge_type = _edge_type(item, by_id[item.parent_id] if item.parent_id else None)
-        item.confidence = _confidence(item)
+        item.parent_id = _parent_id(item, drafts, origin, claim)
+        parent = by_id.get(item.parent_id or "") if item.parent_id else None
+        item.edge_type = _edge_type(item, parent, claim=claim)
+        item.confidence = _confidence(item, claim=claim)
         parent = by_id.get(item.parent_id or "")
         item.evidence = _evidence(item, parent)
     return drafts
 
 
-def _parent_id(item: Judgment, drafts: list[Judgment], origin: Judgment) -> str:
-    """Echoes of a mutation hang off the earliest mutated page. Everything else hangs off the origin."""
-    if item.cluster_id in {"c_mutated_all_facebook", "c_mutated_all_video"}:
+def _parent_id(item: Judgment, drafts: list[Judgment], origin: Judgment | None, claim: str) -> str | None:
+    """Pick the earliest plausible earlier page, not always the origin."""
+    if origin is None:
+        return None
+    if _is_demo_claim(claim) and item.cluster_id in {"c_mutated_all_facebook", "c_mutated_all_video"}:
         earlier = [
             other
             for other in drafts
@@ -434,30 +445,49 @@ def _parent_id(item: Judgment, drafts: list[Judgment], origin: Judgment) -> str:
         if undated_echo:
             undated_echo.sort(key=lambda other: other.published_at or "")
             return undated_echo[0].id
+        return origin.id
+    if _is_demo_claim(claim):
+        return origin.id
+    dated_earlier = [
+        other
+        for other in drafts
+        if other.id != item.id
+        and other.published_at
+        and item.published_at
+        and other.published_at < item.published_at
+    ]
+    if dated_earlier:
+        dated_earlier.sort(
+            key=lambda other: (claim_score(other.text.lower(), claim), other.published_at or ""),
+            reverse=True,
+        )
+        return dated_earlier[0].id
     return origin.id
 
 
-def _edge_type(item: Judgment, parent: Judgment | None) -> str:
+def _edge_type(item: Judgment, parent: Judgment | None, *, claim: str = "") -> str:
     if parent is None:
         return "similar-to"
     both_dated = bool(item.published_at and parent.published_at)
     if not both_dated:
         return "similar-to"
-    if item.cluster_id == "c_debunk" or _cites_measurement(item.text):
+    if item.cluster_id == "c_debunk" or _cites_measurement(item.text, claim=claim):
         return "derived-from"
-    if item.cluster_id in {"c_mutated_all_facebook", "c_mutated_all_video"} and parent.is_origin:
+    if _is_demo_claim(claim) and item.cluster_id in {"c_mutated_all_facebook", "c_mutated_all_video"} and parent.is_origin:
         return "mutated-to"
-    if item.cluster_id in {"c_mutated_all_facebook", "c_mutated_all_video"}:
+    if _is_demo_claim(claim) and item.cluster_id in {"c_mutated_all_facebook", "c_mutated_all_video"}:
         return "derived-from"
-    return "derived-from"
+    if claim_score(item.text.lower(), claim) >= MIN_MENTION_RELEVANCE + 1:
+        return "derived-from"
+    return "similar-to"
 
 
-def _confidence(item: Judgment) -> float:
+def _confidence(item: Judgment, *, claim: str = "") -> float:
     if item.edge_type == "similar-to":
         return 0.5
     if item.edge_type == "mutated-to":
         return 0.62
-    if _cites_measurement(item.text) or item.cluster_id == "c_debunk":
+    if _cites_measurement(item.text, claim=claim) or item.cluster_id == "c_debunk":
         return 0.9
     return 0.75
 
@@ -523,7 +553,7 @@ def _grok_quotes(
     """grok-4.3 copies the claim sentence. Ungrounded quotes are discarded."""
     packets = []
     for mention in mentions:
-        passage = _passage(mention)[:1500]
+        passage = _passage(mention)[:600]
         packets.append(
             {
                 "id": str(mention["id"]),
@@ -608,19 +638,50 @@ def _parse_grok_nodes(
     return parsed
 
 
+def _grok_origin_candidate(
+    grok: list[Judgment] | None,
+    mentions: list[dict[str, Any]],
+    claim: str,
+) -> str | None:
+    if not grok:
+        return None
+    by_id = _mention_by_id(mentions)
+    best_id: str | None = None
+    best_date: str | None = None
+    for item in grok:
+        if item.stance != "reports_original":
+            continue
+        mention = by_id.get(item.id)
+        if mention is None or mention_relevance(mention, claim) < MIN_MENTION_RELEVANCE:
+            continue
+        published = mention_published_at(mention)
+        if not published:
+            continue
+        if best_date is None or published < best_date:
+            best_id = item.id
+            best_date = published
+    return best_id
+
+
 def reconcile(
     offline: list[Judgment],
     grok: list[Judgment] | None,
+    *,
+    claim: str = "",
+    mentions: list[dict[str, Any]] | None = None,
 ) -> list[Judgment]:
-    """Origin stays the checked Exa candidate. Other nodes take Grok when the edge is legal."""
+    """Merge Grok labels. Grok may move origin to the earliest relevant dated page."""
     if not grok:
         return offline
     grok_by_id = {item.id: item for item in grok}
     known = {item.id: item for item in offline}
     merged: list[Judgment] = []
     for base in offline:
+        if base.is_origin:
+            merged.append(base)
+            continue
         proposal = grok_by_id.get(base.id)
-        if base.is_origin or proposal is None or not _proposal_ok(proposal, base, known):
+        if proposal is None or not _proposal_ok(proposal, base, known, claim=claim):
             merged.append(base)
             continue
         proposal.is_origin = False
@@ -628,10 +689,21 @@ def reconcile(
         if not proposal.evidence:
             proposal.evidence = base.evidence
         merged.append(proposal)
-    return _apply_contract_rules(merged)
+
+    new_origin = _grok_origin_candidate(grok, mentions or [], claim)
+    if new_origin:
+        for item in merged:
+            item.is_origin = item.id == new_origin
+            if item.is_origin:
+                item.parent_id = None
+                item.edge_type = None
+                item.stance = "reports_original"
+                item.independence = "independent"
+                item.cluster_id = "c_origin"
+    return _apply_contract_rules(merged, claim=claim)
 
 
-def _proposal_ok(proposal: Judgment, base: Judgment, known: dict[str, Judgment]) -> bool:
+def _proposal_ok(proposal: Judgment, base: Judgment, known: dict[str, Judgment], *, claim: str = "") -> bool:
     if proposal.edge_type in {None, "none"}:
         return False
     if proposal.parent_id is None or proposal.parent_id == proposal.id:
@@ -641,14 +713,12 @@ def _proposal_ok(proposal: Judgment, base: Judgment, known: dict[str, Judgment])
         return False
     if proposal.published_at and parent.published_at and parent.published_at > proposal.published_at:
         return False
-    if _cites_measurement(proposal.text) and proposal.edge_type == "mutated-to" and not _is_debunk(proposal.text):
-        return False
-    if base.is_origin:
+    if _cites_measurement(proposal.text, claim=claim) and proposal.edge_type == "mutated-to" and not _is_debunk(proposal.text):
         return False
     return True
 
 
-def _apply_contract_rules(items: list[Judgment]) -> list[Judgment]:
+def _apply_contract_rules(items: list[Judgment], *, claim: str = "") -> list[Judgment]:
     """Citation, date order, and diff rules that neither judge is allowed to break."""
     by_id = {item.id: item for item in items}
     for item in items:
@@ -671,7 +741,7 @@ def _apply_contract_rules(items: list[Judgment]) -> list[Judgment]:
             parent = None
         elif not item.published_at or not parent.published_at:
             item.edge_type = "similar-to"
-        elif _is_debunk(item.text) or _cites_measurement(item.text):
+        elif _is_debunk(item.text) or _cites_measurement(item.text, claim=claim):
             if item.edge_type == "mutated-to":
                 item.edge_type = "derived-from"
         elif item.edge_type not in {"derived-from", "similar-to", "mutated-to"}:
@@ -787,13 +857,9 @@ def build_graph_result(
     *,
     judge: str | None = None,
 ) -> BuildResult:
-    import os
-
-    requested = (judge or os.environ.get("AI_JUDGE") or "offline").strip().lower()
+    requested = resolve_judge(judge)
     warnings: list[str] = []
-    if requested not in {"offline", "grok"}:
-        warnings.append(f"Unknown judge {requested!r}. Used the offline judge.")
-        requested = "offline"
+    claim = _claim_text(exa_output)
 
     selected = select_mentions(exa_output)
     offline = judge_offline(selected, exa_output)
@@ -802,7 +868,7 @@ def build_graph_result(
     if requested == "grok":
         try:
             grok_nodes = judge_with_grok(selected, exa_output, offline)
-            judgments = reconcile(offline, grok_nodes)
+            judgments = reconcile(offline, grok_nodes, claim=claim, mentions=selected)
             used = "grok"
         except GrokUnavailable as exc:
             warnings.append(str(exc))
@@ -815,7 +881,7 @@ def build_graph_result(
     # Offline judgments already satisfy the rules; reconcile() runs them again
     # only when Grok returned something. Re-apply so a hand-edited list is safe.
     if used == "offline":
-        judgments = _apply_contract_rules(judgments)
+        judgments = _apply_contract_rules(judgments, claim=claim)
 
     from ai_layer.playback import to_playback
 

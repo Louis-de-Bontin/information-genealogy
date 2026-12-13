@@ -49,10 +49,17 @@ def complete_json(
 
     from openai import APIConnectionError, APIStatusError, APITimeoutError, OpenAI
 
+    timeout_s = 30.0
+    raw_timeout = os.environ.get("XAI_TIMEOUT_S", "").strip()
+    if raw_timeout:
+        try:
+            timeout_s = float(raw_timeout)
+        except ValueError:
+            timeout_s = 30.0
     client = OpenAI(
         api_key=key,
         base_url=os.environ.get("XAI_BASE_URL") or XAI_BASE_URL,
-        timeout=90.0,
+        timeout=timeout_s,
     )
     request: dict[str, Any] = {
         "model": model,
@@ -72,7 +79,7 @@ def complete_json(
     }
 
     last_error: Exception | None = None
-    for attempt in range(2):
+    for attempt in range(2):  # one retry
         try:
             payload = dict(request)
             if attempt == 0:

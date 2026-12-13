@@ -35,3 +35,8 @@ Thumbs.db
 .dev-logs/
 .cache/
 pipeline/exa/cache/
+data/cache/exa/replay/
+
+# convex dev may write these at repo root
+/AGENTS.md
+/CLAUDE.md

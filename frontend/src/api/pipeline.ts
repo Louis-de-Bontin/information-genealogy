@@ -33,7 +33,7 @@ export interface SavedRunSummary {
 
 export interface ApiHealth {
   status: string;
-  exa: "live" | "missing_key";
+  exa: "mock" | "offline" | "replay" | "live" | "missing_key" | "invalid";
   judge: "grok" | "offline";
 }
 

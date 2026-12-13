@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { getHealth, getRun, listRuns, runPipeline, type ApiHealth, type SavedRunSummary } from "../api/pipeline";
-import { cachedCases, type CachedCase } from "../investigation/cases";
+import { cachedCases, stageCase, type CachedCase } from "../investigation/cases";
 import { InvestigationShell } from "../investigation/InvestigationShell";
 import { caseFromRun } from "../investigation/runCase";
 import { AppChrome, type CaseOption } from "./AppChrome";
@@ -45,15 +45,25 @@ export function LocalApp() {
     if (!input || view.kind === "running") return;
     setHint("");
     setView({ kind: "running", input, startedAt: Date.now() });
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 120_000);
     try {
-      const run = await runPipeline(input);
+      const run = await runPipeline(input, { signal: controller.signal });
       setQuery("");
       show(caseFromRun(run), input);
       if (run.warnings.length) setHint(run.warnings.join(" "));
       refreshRuns();
     } catch (error: unknown) {
-      setView({ kind: "idle" });
-      setHint(error instanceof Error ? error.message : "Pipeline run failed");
+      const timedOut = error instanceof Error && error.name === "AbortError";
+      if (timedOut) {
+        show(stageCase, input);
+        setHint("Timed out after 120s. Showing cached demo replay instead.");
+      } else {
+        setView({ kind: "idle" });
+        setHint(error instanceof Error ? error.message : "Pipeline run failed");
+      }
+    } finally {
+      window.clearTimeout(timeout);
     }
   }
 
@@ -77,14 +87,14 @@ export function LocalApp() {
     ...cachedCases.map(({ id, label }) => ({ id, label })),
   ];
 
-  const ready = health && health !== "offline" && health.exa === "live";
+  const exaOk = health && health !== "offline" && health.exa !== "mock" && health.exa !== "missing_key" && health.exa !== "invalid";
   const status = health === null
     ? "Checking API…"
     : health === "offline"
       ? "API offline"
-      : health.exa !== "live"
-        ? "EXA_API_KEY missing"
-        : `Exa live · ${health.judge === "grok" ? "Grok judge" : "rule-based judge"}`;
+      : health.exa === "mock" || health.exa === "missing_key"
+        ? "EXA_API_KEY missing (mock only)"
+        : `Exa ${health.exa} · ${health.judge === "grok" ? "Grok judge" : "rule-based judge"}`;
 
   return (
     <AppChrome
@@ -93,7 +103,7 @@ export function LocalApp() {
       hint={hint}
       notice={view.kind === "case" ? view.data.notice : ""}
       status={view.kind === "running" ? "Tracing…" : status}
-      statusTone={ready ? "ok" : "warn"}
+      statusTone={exaOk ? "ok" : "warn"}
       busy={view.kind === "running"}
       cases={options}
       activeCaseId={view.kind === "case" ? view.data.id : ""}
@@ -109,6 +119,7 @@ export function LocalApp() {
           sidebar={null}
           revision={view.data.revision}
           graphKey={view.data.revision.id}
+          onLoadDemo={() => show(stageCase)}
         />
       ) : view.kind === "running" ? (
         <RunningState input={view.input} startedAt={view.startedAt} />
@@ -162,8 +173,8 @@ function IdleState({ health }: { health: ApiHealth | "offline" | null }) {
       </p>
       {health === "offline" ? (
         <p className="query-hint">The API is not reachable. Start everything with <code>npm run dev</code> from the repo root.</p>
-      ) : health && health.exa !== "live" ? (
-        <p className="query-hint">Set EXA_API_KEY in the repo .env and restart the API.</p>
+      ) : health && (health.exa === "mock" || health.exa === "missing_key") ? (
+        <p className="query-hint">Set EXA_API_KEY in the repo .env (EXA_MODE defaults to replay) and restart the API.</p>
       ) : null}
     </main>
   );

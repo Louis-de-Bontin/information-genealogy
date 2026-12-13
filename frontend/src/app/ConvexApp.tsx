@@ -79,7 +79,12 @@ export function ConvexApp() {
       {run.kind === "cached" ? (
         <InvestigationShell key={run.count} data={run.data} autoPlay={run.count > 0} sidebar={null} revision={run.data.revision} graphKey={run.data.revision.id} />
       ) : (
-        <LiveInvestigation key={run.count} investigationId={run.investigationId} input={run.input} />
+        <LiveInvestigation
+          key={run.count}
+          investigationId={run.investigationId}
+          input={run.input}
+          onLoadDemo={() => openCached(stageCase.id)}
+        />
       )}
     </AppChrome>
   );

@@ -8,7 +8,8 @@ import {
   timelineMilestoneValidator,
   reactionTrackValidator,
 } from "../contracts/playback-validators";
-import { INPUT_CACHE_MS, normalizeInput } from "./lib/normalizeInput";
+import { normalizeInput } from "./lib/normalizeInput";
+import { isActiveCacheCandidate } from "./lib/inputCache";
 import { unresolvedPlaybackReferences } from "./lib/playbackRefs";
 
 function emptyPlayback(id: string, question: string) {
@@ -25,16 +26,6 @@ function emptyPlayback(id: string, question: string) {
     reaction: { status: "pending" as const, buckets: [] },
     conclusion: null,
   };
-}
-
-function isActiveCacheCandidate(
-  doc: { cancelled: boolean; playback: { investigation: { status: string } }; _creationTime: number },
-  now: number,
-) {
-  if (doc.cancelled) return false;
-  const status = doc.playback.investigation.status;
-  if (status !== "queued" && status !== "researching" && status !== "ready") return false;
-  return now - doc._creationTime < INPUT_CACHE_MS;
 }
 
 export const startInvestigation = mutation({

@@ -15,7 +15,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Any
+from typing import Any, Callable
 
 from ai_layer.engine import BuildResult, build_graph_result
 from ai_layer.exa_adapt import to_exa_export
@@ -97,8 +97,9 @@ def investigate_with_exa(
     claim: str,
     *,
     mode: str | None = None,
-    judge: str = "offline",
+    judge: str | None = None,
     client: ExaClient | None = None,
+    on_after_exa: Callable[[dict[str, Any]], None] | None = None,
 ) -> ExaRun:
     """Plan the claim, fetch Exa results, and build playback.
 
@@ -161,5 +162,9 @@ def investigate_with_exa(
             main_response = response
         batches.append((call, response))
     export = to_exa_export(plan, batches, mock=exa.mode == "mock", warnings=warnings)
-    result = build_graph_result(export, judge=judge)
+    if on_after_exa is not None:
+        on_after_exa(export)
+    from ai_layer.judge_config import resolve_judge
+
+    result = build_graph_result(export, judge=resolve_judge(judge))
     return ExaRun(mode=exa.mode, export=export, result=result)

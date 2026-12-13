@@ -9,9 +9,11 @@ import type { PlaybackRevision } from "../investigation/story";
 export function LiveInvestigation({
   investigationId,
   input,
+  onLoadDemo,
 }: {
   investigationId: Id<"investigations">;
   input: string;
+  onLoadDemo?: () => void;
 }) {
   const bundle = useQuery(api.investigations.getPlayback, { investigationId });
   const latest = useMemo((): PlaybackRevision | null => {
@@ -54,6 +56,7 @@ export function LiveInvestigation({
       autoPlay={false}
       graphKey={investigationId}
       bootstrapRevision={empty}
+      onLoadDemo={onLoadDemo}
     />
   );
 }

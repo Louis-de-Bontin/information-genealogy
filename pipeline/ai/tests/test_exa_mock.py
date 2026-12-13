@@ -61,7 +61,8 @@ def test_fixture_matches_search_result_shape():
 
 def test_resolve_mode_defaults_to_mock_without_a_key():
     assert resolve_mode(None, api_key="") == "mock"
-    assert resolve_mode(None, api_key="present") == "live"
+    assert resolve_mode(None, api_key="present") == "replay"
+    assert resolve_mode("live", api_key="present") == "live"
     assert resolve_mode("mock", api_key="present") == "mock"
 
 

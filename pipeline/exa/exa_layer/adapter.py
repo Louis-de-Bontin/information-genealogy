@@ -44,7 +44,11 @@ from exa_layer.stubs import ExaLayerOutput, QueryPlan
 SCHEMA_VERSION = "0.1"
 EXA_PROJECT_DIR = Path(__file__).resolve().parents[1]          # pipeline/exa
 REPO_ROOT = Path(__file__).resolve().parents[3]                # repo root
-DEFAULT_CACHE_DIR = REPO_ROOT / "data" / "cache" / "exa" / "genealogy_exa"
+DEFAULT_CACHE_DIR = Path(
+    os.environ.get("EXA_CACHE_DIR")
+    or os.environ.get("EXA_LAYER_CACHE_DIR")
+    or str(REPO_ROOT / "data" / "cache" / "exa" / "replay"),
+)
 
 ROLE_IDS = {"main": "q1", "recent_window": "q2", "origin_window": "q3", "synthesis": "q4", "snapshot_search": "qs", "seed": "s0"}
 RUNNABLE_ROLES = ("main", "recent_window", "origin_window")

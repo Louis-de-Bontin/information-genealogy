@@ -2,8 +2,12 @@
 
 Mock is the default when `EXA_API_KEY` is unset. Mock reads
 `fixtures/exa_search_d1.json` and does not open a socket.
-Live mode imports `exa-py` and calls `Exa.search` / `Exa.get_contents`.
-Tests stay on mock, or pass a fake SDK into `load_exa_class`.
+
+EXA_MODE:
+  mock    — D1 fixture only (no socket).
+  offline — replay cache only; a miss raises ExaError.
+  replay  — cache hit returns cached JSON; miss calls live once and records (default when a key is set).
+  live    — always call Exa; still records into the replay cache.
 """
 
 from __future__ import annotations
@@ -15,7 +19,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+from ai_layer import exa_replay
+
 FIXTURE_PATH = Path(__file__).resolve().parent / "fixtures" / "exa_search_d1.json"
+_VALID_MODES = frozenset({"mock", "offline", "replay", "live"})
 
 
 class ExaError(RuntimeError):
@@ -26,33 +33,35 @@ class ExaNotConfigured(ExaError):
     """Live mode was requested without a key or without exa-py."""
 
 
-def resolve_mode(mode: str | None = None, *, api_key: str | None = None) -> str:
-    """Pick mock or live.
+class ExaCallBudgetExceeded(ExaError):
+    """Per-run Exa call cap exceeded (EXA_MAX_CALLS_PER_RUN)."""
 
-    An explicit mode wins, then `EXA_MODE`, then the key.
-    No key means mock. A key with no mode means live.
-    """
+
+def resolve_mode(mode: str | None = None, *, api_key: str | None = None) -> str:
+    """Pick mock, offline, replay, or live."""
     if mode is not None:
         picked = mode.strip().lower()
-        if picked not in {"mock", "live"}:
-            raise ValueError("mode must be 'mock' or 'live'")
+        if picked not in _VALID_MODES:
+            raise ValueError(f"mode must be one of {sorted(_VALID_MODES)}")
         return picked
     env_mode = os.environ.get("EXA_MODE", "").strip().lower()
-    if env_mode in {"mock", "live"}:
-        return env_mode
     if env_mode:
-        raise ValueError("EXA_MODE must be 'mock' or 'live'")
+        if env_mode not in _VALID_MODES:
+            raise ValueError(f"EXA_MODE must be one of {sorted(_VALID_MODES)}")
+        return env_mode
     key = api_key if api_key is not None else os.environ.get("EXA_API_KEY", "")
-    return "live" if key.strip() else "mock"
+    if not key.strip():
+        return "mock"
+    return "replay"
 
 
 def load_exa_class() -> type:
-    """Import Exa from exa-py. Live mode only."""
+    """Import Exa from exa-py. Live network modes only."""
     try:
         from exa_py import Exa
     except ImportError as exc:
         raise ExaNotConfigured(
-            "Live mode needs exa-py. Install it with: pip install exa-py. "
+            "Live Exa needs exa-py. Install it with: pip install exa-py. "
             "Leave EXA_API_KEY unset to stay on the mock fixture."
         ) from exc
     return Exa
@@ -163,7 +172,7 @@ def normalize_response(raw: Any, *, search_type: str | None = None) -> dict[str,
         payload["resolvedSearchType"] = resolved
     statuses = _attr(raw, "statuses")
     if statuses is not None:
-        payload["statuses"] = list(statuses)
+        payload["statuses"] = statuses
     image = None
     for result, source in zip(results, _as_list(_attr(raw, "results"))):
         image = _attr(source, "image")
@@ -172,8 +181,29 @@ def normalize_response(raw: Any, *, search_type: str | None = None) -> dict[str,
     return payload
 
 
+def _default_num_results(requested: int) -> int:
+    override = os.environ.get("EXA_NUM_RESULTS", "").strip()
+    if override.isdigit():
+        return max(1, min(25, int(override)))
+    return requested
+
+
+def _highlight_max_chars() -> int:
+    override = os.environ.get("EXA_HIGHLIGHT_MAX_CHARS", "").strip()
+    if override.isdigit():
+        return max(200, min(2000, int(override)))
+    return 600
+
+
+def _contents_max_chars() -> int:
+    override = os.environ.get("EXA_TEXT_MAX_CHARACTERS", "").strip()
+    if override.isdigit():
+        return max(500, min(8000, int(override)))
+    return 2500
+
+
 class ExaClient:
-    """Search and contents. Mock reads the D1 fixture. Live calls exa-py."""
+    """Search and contents. Mock reads the D1 fixture. Network modes use record/replay cache."""
 
     def __init__(
         self,
@@ -182,6 +212,7 @@ class ExaClient:
         api_key: str | None = None,
         fixture_path: Path | None = None,
         sdk_loader: Callable[[], type] | None = None,
+        max_calls: int | None = None,
     ) -> None:
         if api_key is None:
             api_key = os.environ.get("EXA_API_KEY", "")
@@ -189,10 +220,21 @@ class ExaClient:
         self.mode = resolve_mode(mode, api_key=api_key)
         self.fixture_path = fixture_path or FIXTURE_PATH
         self._sdk_loader = sdk_loader or load_exa_class
-        if self.mode == "live" and not self.api_key.strip():
+        cap = max_calls if max_calls is not None else os.environ.get("EXA_MAX_CALLS_PER_RUN", "10")
+        try:
+            self._max_calls = max(1, int(cap))
+        except (TypeError, ValueError):
+            self._max_calls = 10
+        self._calls_made = 0
+        if self.mode in {"live", "replay", "offline"} and self.mode != "offline" and not self.api_key.strip():
             raise ExaNotConfigured(
-                "Live Exa needs EXA_API_KEY. Unset the key, or set EXA_MODE=mock, to use the fixture."
+                "EXA_API_KEY is required for EXA_MODE=live or replay. "
+                "Use EXA_MODE=mock or offline for keyless runs."
             )
+
+    @property
+    def calls_made(self) -> int:
+        return self._calls_made
 
     def search(
         self,
@@ -203,6 +245,7 @@ class ExaClient:
         start_published_date: str | None = None,
         end_published_date: str | None = None,
     ) -> dict[str, Any]:
+        num_results = _default_num_results(num_results)
         if self.mode == "mock":
             return self._search_mock(
                 query,
@@ -211,18 +254,58 @@ class ExaClient:
                 start_published_date=start_published_date,
                 end_published_date=end_published_date,
             )
-        return self._search_live(
-            query,
-            search_type=search_type,
-            num_results=num_results,
-            start_published_date=start_published_date,
-            end_published_date=end_published_date,
-        )
+        body = {
+            "query": query,
+            "type": search_type,
+            "num_results": num_results,
+            "start_published_date": start_published_date,
+            "end_published_date": end_published_date,
+            "contents": {
+                "highlights": {
+                    "query": query,
+                    "max_characters": _highlight_max_chars(),
+                },
+            },
+        }
+        return self._cached_call("search", body, lambda: self._search_live_sdk(body))
 
     def get_contents(self, urls: list[str]) -> dict[str, Any]:
         if self.mode == "mock":
             return self._contents_mock(urls)
-        return self._contents_live(urls)
+        body = {
+            "urls": list(urls),
+            "text": {"max_characters": _contents_max_chars()},
+            "highlights": True,
+        }
+        return self._cached_call("contents", body, lambda: self._contents_live_sdk(body))
+
+    def _cached_call(
+        self,
+        endpoint: str,
+        body: dict[str, Any],
+        live_fn: Callable[[], dict[str, Any]],
+    ) -> dict[str, Any]:
+        key = exa_replay.request_cache_key(endpoint, body)
+        if self.mode in {"offline", "replay"}:
+            cached = exa_replay.load_cached(key)
+            if cached is not None:
+                return normalize_response(
+                    cached,
+                    search_type=body.get("type") if endpoint == "search" else None,
+                )
+            if self.mode == "offline":
+                raise ExaError(
+                    f"Exa offline cache miss for {endpoint}. "
+                    f"Run once with EXA_MODE=replay or live to record, or use the mock fixture."
+                )
+        if self._calls_made >= self._max_calls:
+            raise ExaCallBudgetExceeded(
+                f"Exa call cap reached ({self._max_calls} per run). Raise EXA_MAX_CALLS_PER_RUN or use EXA_MODE=offline."
+            )
+        self._calls_made += 1
+        raw = live_fn()
+        exa_replay.store_cached(key, endpoint=endpoint, body=body, raw=raw)
+        return normalize_response(raw, search_type=body.get("type") if endpoint == "search" else None)
 
     def _load_fixture(self) -> dict[str, Any]:
         return json.loads(self.fixture_path.read_text(encoding="utf-8"))
@@ -285,40 +368,26 @@ class ExaClient:
             "costDollars": {"total": 0},
         }
 
-    def _search_live(
-        self,
-        query: str,
-        *,
-        search_type: str,
-        num_results: int,
-        start_published_date: str | None,
-        end_published_date: str | None,
-    ) -> dict[str, Any]:
+    def _search_live_sdk(self, body: dict[str, Any]) -> dict[str, Any]:
         exa_cls = self._sdk_loader()
         exa = exa_cls(api_key=self.api_key)
         kwargs: dict[str, Any] = {
-            "type": search_type,
-            "num_results": num_results,
-            "contents": {
-                "highlights": {
-                    "query": query,
-                    "max_characters": 600,
-                },
-            },
+            "type": body.get("type", "auto"),
+            "num_results": body.get("num_results", 10),
+            "contents": body.get("contents"),
         }
-        if start_published_date:
-            kwargs["start_published_date"] = start_published_date
-        if end_published_date:
-            kwargs["end_published_date"] = end_published_date
-        raw = exa.search(query, **kwargs)
-        return normalize_response(raw, search_type=search_type)
+        for key in ("start_published_date", "end_published_date"):
+            if body.get(key):
+                kwargs[key] = body[key]
+        raw = exa.search(body["query"], **kwargs)
+        return normalize_response(raw, search_type=str(body.get("type") or "auto"))
 
-    def _contents_live(self, urls: list[str]) -> dict[str, Any]:
+    def _contents_live_sdk(self, body: dict[str, Any]) -> dict[str, Any]:
         exa_cls = self._sdk_loader()
         exa = exa_cls(api_key=self.api_key)
         raw = exa.get_contents(
-            list(urls),
-            text={"max_characters": 4000},
-            highlights=True,
+            body["urls"],
+            text=body.get("text"),
+            highlights=body.get("highlights"),
         )
         return normalize_response(raw)

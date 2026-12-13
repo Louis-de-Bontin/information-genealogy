@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from typing import Any
 from urllib.parse import urlparse
 
+from ai_layer.claim_relevance import MIN_ORIGIN_RELEVANCE, mention_relevance
 from ai_layer.models import QueryPlan, SearchCall
 
 _FIGURE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:%|percent\b)", re.IGNORECASE)
@@ -142,21 +143,24 @@ def _blank_mention(result: dict[str, Any], claim_figures: list[float]) -> dict[s
     }
 
 
-def _origin_candidate(mentions: list[dict[str, Any]]) -> dict[str, Any] | None:
-    dated = [
-        mention
-        for mention in mentions
-        if mention.get("claim_figure_match") is not False
-        and mention.get("date_quality") == "ok"
-        and mention.get("published_date")
-    ]
+def _origin_candidate(mentions: list[dict[str, Any]], claim: str) -> dict[str, Any] | None:
+    claim_figures = _claim_figures(claim)
+    dated: list[dict[str, Any]] = []
+    for mention in mentions:
+        if mention.get("date_quality") != "ok" or not mention.get("published_date"):
+            continue
+        if claim_figures and mention.get("claim_figure_match") is False:
+            continue
+        if mention_relevance(mention, claim) < MIN_ORIGIN_RELEVANCE:
+            continue
+        dated.append(mention)
     if not dated:
         return None
     dated.sort(key=lambda mention: (str(mention["published_date"]), str(mention["id"])))
     earliest = dated[0]
     return {
         "mention_id": earliest["id"],
-        "basis": "earliest well-dated mention whose highlights contain the claim figure",
+        "basis": "earliest well-dated mention with enough overlap to the traced claim",
         "confidence": "heuristic",
     }
 
@@ -266,7 +270,7 @@ def to_exa_export(
             mention["rank"][call.id] = index
 
     mentions = [merged[mid] for mid in order]
-    origin = _origin_candidate(mentions)
+    origin = _origin_candidate(mentions, claim)
     _mark_origin_names(mentions, origin)
     mentions.sort(
         key=lambda mention: (

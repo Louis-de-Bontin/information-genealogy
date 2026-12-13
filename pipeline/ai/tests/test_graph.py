@@ -161,6 +161,7 @@ def test_select_keeps_origin_drops_misses_and_caps():
     late = _mention(90, rank=80, year="2026")
     undated = [_mention(100 + index, rank=index + 1, dated=False) for index in range(8)]
     exa = {
+        "input": {"claim_text": "85% of Facebook videos are watched without sound"},
         "origin_candidate": {"mention_id": origin["id"]},
         "mentions": [origin, missed, late, *undated, *fillers],
     }

@@ -17,6 +17,7 @@ export function InvestigationShell({
   autoPlay,
   graphKey,
   bootstrapRevision,
+  onLoadDemo,
 }: {
   data: CachedCase;
   input?: string;
@@ -25,6 +26,7 @@ export function InvestigationShell({
   autoPlay: boolean;
   graphKey: string;
   bootstrapRevision?: PlaybackRevision;
+  onLoadDemo?: () => void;
 }) {
   const latestRef = useRef(revision);
   latestRef.current = revision;
@@ -66,6 +68,7 @@ export function InvestigationShell({
   }
 
   const ready = playback.investigation.status === "ready";
+  const failed = playback.investigation.status === "failed";
   const graphStart = ready ? story.start : (layoutSpan.current?.start ?? story.start);
   const graphEnd = ready ? story.end : (layoutSpan.current?.end ?? story.end);
 
@@ -116,6 +119,17 @@ export function InvestigationShell({
             </div>
           ) : null}
         </header>
+        {failed ? (
+          <section className="investigation-failed" role="alert">
+            <p className="kicker">Investigation failed</p>
+            <p>{playback.investigation.error ?? "Something went wrong while researching this claim."}</p>
+            {onLoadDemo ? (
+              <button type="button" onClick={onLoadDemo}>
+                Load cached demo replay
+              </button>
+            ) : null}
+          </section>
+        ) : null}
         <section className="current-answer" aria-live="polite">
           <p className="answer-text" key={active?.id}>{active?.answer ?? "No finding is available at this point."}</p>
         </section>

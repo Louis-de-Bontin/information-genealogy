@@ -92,7 +92,7 @@ def to_playback(
                     "id": f"ms-{item.id}-wording",
                     "at": at,
                     "kind": "wording_changed",
-                    "title": _wording_title(item),
+                    "title": _wording_title(item, claim=claim),
                     "detail": item.text,
                     "nodeIds": [item.parent_id, item.id],
                     "edgeIds": [edge_id],
@@ -126,36 +126,7 @@ def to_playback(
 
     dated = [node["at"] for node in nodes if isinstance(node["at"], int)]
     as_of = max(dated) if dated else int(datetime.now().timestamp() * 1000)
-    mutated = [edge for edge in edges if edge["kind"] == "possible_derivation"]
-    evidence_ids = [origin_id] if origin_id else []
-    for edge in mutated[:2]:
-        if edge["fromId"] not in evidence_ids:
-            evidence_ids.append(edge["fromId"])
-
-    if not nodes:
-        conclusion = None
-        status = "researching"
-    elif mutated:
-        conclusion = {
-            "asOf": as_of,
-            "assessment": "mixed",
-            "summary": "Later pages changed the wording or scope of the claim.",
-            "evidenceNodeIds": evidence_ids,
-            "unresolved": [],
-        }
-        status = "ready"
-    elif origin_id:
-        conclusion = {
-            "asOf": as_of,
-            "assessment": "unresolved",
-            "summary": "Pages repeat the claim. An independent origin is not confirmed beyond the earliest page.",
-            "evidenceNodeIds": evidence_ids,
-            "unresolved": ["Whether later pages measured this themselves."],
-        }
-        status = "ready"
-    else:
-        conclusion = None
-        status = "researching"
+    conclusion, status = _conclusion_from_roles(judgments, edges, origin_id, as_of)
 
     slug = _slug(claim) or "investigation"
     return {
@@ -195,9 +166,67 @@ def _edge_kind(item: Any) -> str:
     return "quotes"
 
 
-def _wording_title(item: Any) -> str:
+def _conclusion_from_roles(
+    judgments: list[Any],
+    edges: list[dict[str, Any]],
+    origin_id: str | None,
+    as_of: int,
+) -> tuple[dict[str, Any] | None, str]:
+    if not judgments:
+        return None, "researching"
+    mutated = [edge for edge in edges if edge["kind"] == "possible_derivation"]
+    evidence_ids = [origin_id] if origin_id else []
+    for edge in mutated[:2]:
+        if edge["fromId"] not in evidence_ids:
+            evidence_ids.append(edge["fromId"])
+
+    debunks = [item for item in judgments if item.stance == "questions_or_debunks"]
+    independent = [
+        item
+        for item in judgments
+        if item.is_origin or item.independence == "independent" or item.stance == "reports_original"
+    ]
+    if debunks and not independent:
+        assessment = "contradicted"
+        summary = "Later pages reject the claim and no independent supporting source appears in this set."
+    elif debunks:
+        assessment = "mixed"
+        summary = "Some pages reject the claim while others repeat or report it with different wording."
+    elif mutated:
+        assessment = "mixed"
+        summary = "Later pages changed the wording or scope of the claim."
+    elif len(independent) < 1:
+        assessment = "unresolved"
+        summary = "No independent source in this result set can anchor the claim."
+    elif len(independent) == 1 and all(
+        item.stance == "repeats_as_fact" for item in judgments if not item.is_origin
+    ):
+        assessment = "unresolved"
+        summary = "Pages repeat the claim. An independent origin is not confirmed beyond the earliest page."
+    else:
+        assessment = "supported"
+        summary = "The traced pages include independent reporting that backs the claim as stated, with limits in the excerpts."
+
+    unresolved: list[str] = []
+    if assessment == "unresolved":
+        unresolved.append("Whether later pages measured this themselves.")
+    return (
+        {
+            "asOf": as_of,
+            "assessment": assessment,
+            "summary": summary,
+            "evidenceNodeIds": evidence_ids,
+            "unresolved": unresolved,
+        },
+        "ready",
+    )
+
+
+def _wording_title(item: Any, *, claim: str = "") -> str:
+    from ai_layer.plan import _is_demo_claim
+
     text = item.text.lower()
-    if "new study" in text:
+    if _is_demo_claim(claim) and "new study" in text:
         return 'Publishers\' own numbers became "a new study"'
     return "The wording changed from the earlier page"
 
@@ -229,6 +258,94 @@ def _ms(value: str | None) -> int | None:
     except ValueError:
         return None
     return int(parsed.timestamp() * 1000)
+
+
+def skeleton_playback_from_export(
+    exa_output: dict[str, Any],
+    *,
+    investigation_id: str,
+    question: str,
+) -> dict[str, Any]:
+    """Early graph while the judge runs: claim text plus Exa pages as researching nodes."""
+    from ai_layer.engine import extract_quote, mention_published_at, select_mentions
+
+    claim = str((exa_output.get("input") or {}).get("claim_text") or question).strip()
+    mentions = select_mentions(exa_output)
+    nodes: list[dict[str, Any]] = []
+    origin_id = (exa_output.get("origin_candidate") or {}).get("mention_id")
+    for mention in mentions:
+        at = _ms(mention_published_at(mention))
+        role = "primary_evidence" if mention.get("id") == origin_id else "repeats"
+        nodes.append(
+            {
+                "id": str(mention["id"]),
+                "sourceType": _source_type(mention),
+                "publisher": _publisher(mention, mention),
+                "title": str(mention.get("title") or "Untitled"),
+                "url": str(mention.get("url") or ""),
+                "at": at,
+                "dateBasis": "published" if at is not None else "unknown",
+                "role": role,
+                "excerpt": extract_quote(mention, claim),
+            }
+        )
+    return {
+        "investigation": {
+            "id": investigation_id,
+            "question": question,
+            "claim": claim or None,
+            "status": "researching",
+        },
+        "nodes": nodes,
+        "edges": [],
+        "milestones": [],
+        "reaction": {"status": "pending", "buckets": []},
+        "conclusion": None,
+    }
+
+
+def skeleton_playback_from_export(
+    exa_output: dict[str, Any],
+    *,
+    investigation_id: str,
+    question: str,
+) -> dict[str, Any]:
+    """Early graph while the judge runs: claim text plus Exa pages as researching nodes."""
+    from ai_layer.engine import extract_quote, mention_published_at, select_mentions
+
+    claim = str((exa_output.get("input") or {}).get("claim_text") or question).strip()
+    mentions = select_mentions(exa_output)
+    nodes: list[dict[str, Any]] = []
+    origin_id = (exa_output.get("origin_candidate") or {}).get("mention_id")
+    for mention in mentions:
+        at = _ms(mention_published_at(mention))
+        role = "primary_evidence" if mention.get("id") == origin_id else "repeats"
+        nodes.append(
+            {
+                "id": str(mention["id"]),
+                "sourceType": _source_type(mention),
+                "publisher": str(mention.get("domain") or "unknown"),
+                "title": str(mention.get("title") or "Untitled"),
+                "url": str(mention.get("url") or ""),
+                "at": at,
+                "dateBasis": "published" if at is not None else "unknown",
+                "role": role,
+                "excerpt": extract_quote(mention, claim),
+            }
+        )
+    return {
+        "investigation": {
+            "id": investigation_id,
+            "question": question,
+            "claim": claim or None,
+            "status": "researching",
+        },
+        "nodes": nodes,
+        "edges": [],
+        "milestones": [],
+        "reaction": {"status": "pending", "buckets": []},
+        "conclusion": None,
+    }
 
 
 def _slug(claim: str) -> str:
