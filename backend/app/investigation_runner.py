@@ -20,6 +20,7 @@ log = logging.getLogger("backend.investigation")
 
 PUBLISH_GAP_S = 0.8
 RUN_TIMEOUT_S = float(os.environ.get("INVESTIGATION_TIMEOUT_S", "90"))
+VARIANT_EXTEND_TIMEOUT_S = float(os.environ.get("VARIANT_EXTEND_TIMEOUT_S", "45"))
 
 
 def _validate_worker_env() -> None:
@@ -271,9 +272,9 @@ def run_variant_extension(
 
     try:
         with ThreadPoolExecutor(max_workers=1) as pool:
-            return pool.submit(_work).result(timeout=RUN_TIMEOUT_S)
+            return pool.submit(_work).result(timeout=VARIANT_EXTEND_TIMEOUT_S)
     except FuturesTimeout:
-        _fail(client, investigation_id, f"Variant extension timed out after {int(RUN_TIMEOUT_S)} seconds.")
+        _fail(client, investigation_id, f"Variant extension timed out after {int(VARIANT_EXTEND_TIMEOUT_S)} seconds.")
         return {"status": "failed", "error": "timeout"}
     except RuntimeError as exc:
         if str(exc) == "not_found":

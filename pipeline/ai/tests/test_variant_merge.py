@@ -1,31 +1,27 @@
-import json
-from pathlib import Path
-
 from ai_layer.checks import validate_playback
 from ai_layer.variant_merge import merge_variant_playback
-
-_FIXTURE = Path(__file__).resolve().parents[3] / "data" / "cache" / "demo-claim-playback.real.json"
+from test_variant_extend import _existing_graph, _variant_exa_export
 
 
 def test_variant_merge_adds_mutated_edge_and_valid_shape():
-    existing = json.loads(_FIXTURE.read_text(encoding="utf-8"))
-    ancestor = str(existing["investigation"].get("claim") or "briefings claim")
-    new_claim = "Trump was briefed twice on foreign nuclear intervention"
+    existing = _existing_graph(8)
+    new_claim = "Humans use 15% of their brains"
     playback = merge_variant_playback(
         existing,
         investigation_id="test-inv",
         raw_input=new_claim,
         new_claim=new_claim,
-        ancestor_claim=ancestor,
-        exa_export=None,
+        ancestor_claim="Humans use only 10% of their brains",
+        exa_export=_variant_exa_export(),
         judge="offline",
     )
     assert playback["investigation"]["status"] == "ready"
+    assert playback["investigation"]["claim"] == "Humans use only 10% of their brains"
     variant_edges = [
         e
         for e in playback["edges"]
-        if e.get("evidence", {}).get("mutationSummary") or "vin_" in str(e.get("fromId", ""))
+        if (e.get("evidence") or {}).get("mutationSummary") or "vin_" in str(e.get("fromId", ""))
     ]
     assert variant_edges, "expected a mutated-to style edge"
-    assert playback["nodes"], "graph should retain nodes"
+    assert len(playback["nodes"]) > len(existing["nodes"])
     assert validate_playback(playback) == []

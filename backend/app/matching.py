@@ -20,6 +20,7 @@ from ai_layer.claim_match import (
 )
 from ai_layer.url_normalize import looks_like_url, normalize_url
 
+from app.convex_reachability import is_convex_reachable, mark_convex_unreachable, open_convex_client
 from app.deadline import DeadlineExceeded, run_with_deadline
 
 log = logging.getLogger("backend.match")
@@ -36,7 +37,35 @@ def match_budget_s() -> float:
         return 12.0
 
 
+def match_ceiling_s() -> float:
+    return match_budget_s() + 1.0
+
+
 MatchKind = Literal["fresh", "url_hit", "same", "variant", "unrelated", "skipped"]
+
+
+def run_match_endpoint(raw_input: str, convex_url: str | None) -> dict[str, Any]:
+    """HTTP handler entry: hard ceiling on total wall time including client construction."""
+
+    def _work() -> dict[str, Any]:
+        client = None
+        url = (convex_url or "").strip()
+        if url and is_convex_reachable(url):
+            try:
+                client = open_convex_client(url)
+            except DeadlineExceeded:
+                client = None
+            except Exception as exc:
+                log.warning("Convex client creation failed: %s", exc)
+                mark_convex_unreachable(url)
+                client = None
+        return match_input(raw_input, convex_client=client)
+
+    try:
+        return run_with_deadline(_work, match_ceiling_s())
+    except DeadlineExceeded:
+        log.warning("match endpoint exceeded %.1fs ceiling", match_ceiling_s())
+        return {"kind": "fresh", "reason": "match timeout"}
 
 
 def _extract_claim(text: str) -> str:
@@ -80,6 +109,18 @@ def _local_claim_pool() -> list[dict[str, Any]]:
             }
         )
     return pool
+
+
+def _local_playback_file(investigation_id: str) -> dict[str, Any] | None:
+    if not investigation_id.isalnum():
+        return None
+    path = _RUNS_DIR / f"{investigation_id}.json"
+    if not path.is_file():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8")).get("playback")
+    except (OSError, json.JSONDecodeError):
+        return None
 
 
 def _local_url_lookup(url: str) -> dict[str, Any] | None:
@@ -158,12 +199,12 @@ def match_input(
     if looks_like_url(trimmed) and time_left() > 0:
         key = normalize_url(trimmed)
         hit: dict[str, Any] | None = None
-        if convex_client is not None:
+        if convex_client is not None and time_left() > 0.2:
             hit = _convex_query(
                 convex_client,
                 "investigations:lookupNodeUrl",
                 {"url": key},
-                timeout_s=time_left(),
+                timeout_s=min(time_left(), 2.0),
             )
         if hit is None and time_left() > 0:
             hit = _local_url_lookup(trimmed)
@@ -184,12 +225,12 @@ def match_input(
 
     canonical = canonicalize_claim(claim)
     pool: list[dict[str, Any]] = []
-    if convex_client is not None and time_left() > 0:
+    if convex_client is not None and time_left() > 0.2:
         rows = _convex_query(
             convex_client,
             "investigations:listClaimCandidates",
             {"claim": claim},
-            timeout_s=time_left(),
+            timeout_s=min(time_left(), 3.0),
         )
         for row in rows or []:
             pool.append(
@@ -215,6 +256,20 @@ def match_input(
         return {"kind": "fresh", "claim": claim, "canonicalClaim": canonical}
 
     result: ClaimMatchResult = _classify_with_deadline(claim, candidates, timeout_s=time_left())
+    if time_left() <= 0:
+        if result.relationship in {"same", "variant"} and result.matched_investigation_id:
+            return {
+                "kind": result.relationship,
+                "investigationId": result.matched_investigation_id,
+                "claim": claim,
+                "canonicalClaim": canonical,
+                "reason": result.reason,
+                "ancestorClaim": result.candidate_claim if result.relationship == "variant" else None,
+                "aspect": result.aspect if result.relationship == "variant" else None,
+                "matchedClaim": result.candidate_claim if result.relationship == "same" else None,
+            }
+        return {"kind": "fresh", "reason": "match timeout"}
+
     if result.relationship == "same" and result.matched_investigation_id:
         playback = _load_playback(result.matched_investigation_id, convex_client, time_left())
         return {
@@ -246,21 +301,16 @@ def _load_playback(
     convex_client: Any | None,
     timeout_s: float,
 ) -> dict[str, Any] | None:
-    if convex_client is not None and timeout_s > 0:
+    local = _local_playback_file(investigation_id)
+    if local is not None:
+        return local
+    if convex_client is not None and timeout_s > 0.25:
         bundle = _convex_query(
             convex_client,
             "investigations:getPlayback",
             {"investigationId": investigation_id},
-            timeout_s=timeout_s,
+            timeout_s=min(timeout_s, 2.0),
         )
         if bundle:
             return bundle.get("playback")
-    if not investigation_id.isalnum():
-        return None
-    path = _RUNS_DIR / f"{investigation_id}.json"
-    if path.is_file():
-        try:
-            return json.loads(path.read_text(encoding="utf-8")).get("playback")
-        except (OSError, json.JSONDecodeError):
-            return None
     return None

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import os
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeout
 from pathlib import Path
 from typing import Any
 
@@ -15,7 +14,7 @@ from ai_layer.checks import validate_graph
 
 from app.pipeline import RUNS_DIR, PipelineError
 
-_EXTEND_TIMEOUT_S = float(os.environ.get("INVESTIGATION_TIMEOUT_S", "90"))
+_EXTEND_TIMEOUT_S = float(os.environ.get("VARIANT_EXTEND_TIMEOUT_S", "45"))
 
 
 def _run_variant_merge(
@@ -56,41 +55,52 @@ def extend_local_run(
     saved = json.loads(path.read_text(encoding="utf-8"))
     existing = saved.get("playback") or {}
     focal_input = str(saved.get("input") or (existing.get("investigation") or {}).get("question") or "")
+
+    from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeout
+
     try:
         with ThreadPoolExecutor(max_workers=1) as pool:
-            merged = pool.submit(
+            future = pool.submit(
                 _run_variant_merge,
                 existing,
                 run_id=run_id,
                 raw_input=raw_input,
                 new_claim=new_claim,
                 ancestor_claim=ancestor_claim,
-            ).result(timeout=_EXTEND_TIMEOUT_S)
+            )
+            merged = future.result(timeout=_EXTEND_TIMEOUT_S)
     except FuturesTimeout:
-        raise PipelineError(f"Variant extension timed out after {int(_EXTEND_TIMEOUT_S)} seconds.", 504) from None
+        raise PipelineError(
+            f"Variant extension timed out after {int(_EXTEND_TIMEOUT_S)} seconds.",
+            504,
+        ) from None
+
     errors = validate_graph(merged)
     if errors:
         raise PipelineError(errors[0], 500)
+
     mutation = None
     for edge in merged.get("edges") or []:
         mut = (edge.get("evidence") or {}).get("mutationSummary")
         if mut:
             mutation = mut
             break
-    saved.update(
-        {
-            "input": focal_input,
-            "playback": merged,
-            "extensions": [
-                *(saved.get("extensions") or []),
-                {
-                    "inputRaw": raw_input,
-                    "canonicalClaim": canonicalize_claim(new_claim),
-                    "mutationSummary": mutation,
-                },
-            ],
-        }
-    )
-    path.write_text(json.dumps(saved, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    saved["cached"] = True
-    return saved
+
+    updated = {
+        **saved,
+        "input": focal_input,
+        "playback": merged,
+        "extensions": [
+            *(saved.get("extensions") or []),
+            {
+                "inputRaw": raw_input,
+                "canonicalClaim": canonicalize_claim(new_claim),
+                "mutationSummary": mutation,
+            },
+        ],
+    }
+    tmp = path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(updated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+    updated["cached"] = True
+    return updated

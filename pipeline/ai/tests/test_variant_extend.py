@@ -26,7 +26,7 @@ def _existing_graph(node_count: int = 24) -> dict:
         "nodes": nodes,
         "edges": [],
         "milestones": [],
-        "reaction": {"status": "ready", "buckets": []},
+        "reaction": {"status": "unavailable", "buckets": []},
         "conclusion": {"assessment": "mixed", "summary": "The 10% figure circulates widely.", "unresolved": []},
     }
 

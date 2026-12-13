@@ -153,14 +153,10 @@ class MatchBody(BaseModel):
 
 @app.post("/investigations/match")
 def investigations_match(body: MatchBody) -> dict:
-    from app.matching import match_input
+    from app.matching import run_match_endpoint
 
-    client = None
-    if os.environ.get("CONVEX_URL", "").strip():
-        from convex import ConvexClient
-
-        client = ConvexClient(os.environ["CONVEX_URL"])
-    return match_input(body.input.strip(), convex_client=client)
+    convex_url = os.environ.get("CONVEX_URL", "").strip() or None
+    return run_match_endpoint(body.input.strip(), convex_url)
 
 
 @app.post("/investigations/extend")
