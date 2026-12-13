@@ -1,6 +1,12 @@
 from ai_layer.url_normalize import looks_like_url, normalize_url
 
 
+def test_http_and_https_share_the_same_key():
+    assert normalize_url("http://bbc.com/news/article") == normalize_url(
+        "https://www.bbc.com/news/article"
+    )
+
+
 def test_normalize_strips_tracking_and_www():
     assert (
         normalize_url("https://www.example.com/path/?utm_source=x&keep=1")

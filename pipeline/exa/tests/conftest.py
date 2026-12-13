@@ -33,7 +33,7 @@ def no_network(monkeypatch):
         raise NetworkTripwire("network access attempted during an offline test")
 
     monkeypatch.delenv("EXA_API_KEY", raising=False)
-    monkeypatch.delenv("EXA_LAYER_CACHE_DIR", raising=False)
+    monkeypatch.setenv("EXA_LAYER_CACHE_DIR", str(CACHE_DIR))
     import exa_py.api
     monkeypatch.setattr(exa_py.api.Exa, "request", boom)
     monkeypatch.setattr(socket.socket, "connect", boom)

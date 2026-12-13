@@ -1033,7 +1033,7 @@ def _conclude_with_grok(exa_output: dict[str, Any], playback: dict[str, Any]) ->
                 "role": node.get("role"),
                 "quote": _short(str(node.get("excerpt") or ""), 400),
             }
-            for node in nodes[:MAX_NODES]
+            for node in nodes[:_max_nodes()]
         ],
     }
     raw = complete_json(

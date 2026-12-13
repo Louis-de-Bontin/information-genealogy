@@ -45,7 +45,8 @@ def normalize_url(url: str) -> str:
         for value in query[key]:
             kept.append(f"{key}={value}")
     query_string = "&".join(kept)
-    return urlunparse((parsed.scheme.lower() or "https", host, path, "", query_string, ""))
+    # Match keys ignore http vs https so duplicate nodes are not missed.
+    return urlunparse(("https", host, path, "", query_string, ""))
 
 
 def looks_like_url(text: str) -> bool:
