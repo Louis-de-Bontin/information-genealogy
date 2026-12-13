@@ -16,6 +16,8 @@ from ai_layer.playback import skeleton_playback_from_export
 from ai_layer.publish_batches import build_publish_batch_frames, materialize_frames
 from convex import ConvexClient
 
+from app.convex_reachability import is_convex_reachable
+
 log = logging.getLogger("backend.investigation")
 
 PUBLISH_GAP_S = 0.8
@@ -34,6 +36,8 @@ def _convex() -> ConvexClient:
     url = os.environ.get("CONVEX_URL", "").strip()
     if not url:
         raise RuntimeError("CONVEX_URL is not set")
+    if not is_convex_reachable(url, timeout_s=1.0):
+        raise RuntimeError("Convex deployment is unreachable")
     return ConvexClient(url)
 
 

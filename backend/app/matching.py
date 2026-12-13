@@ -20,7 +20,8 @@ from ai_layer.claim_match import (
 )
 from ai_layer.url_normalize import looks_like_url, normalize_url
 
-from app.convex_reachability import is_convex_reachable, mark_convex_unreachable, open_convex_client
+from app.convex_http import ConvexHttpBridge
+from app.convex_reachability import is_convex_reachable, mark_convex_unreachable
 from app.deadline import DeadlineExceeded, run_with_deadline
 
 log = logging.getLogger("backend.match")
@@ -47,31 +48,20 @@ MatchKind = Literal["fresh", "url_hit", "same", "variant", "unrelated", "skipped
 def warm_match_imports() -> None:
     """Best-effort import warmup so the first user request stays inside the match ceiling."""
 
-    for module in ("convex", "openai"):
-        try:
-            run_with_deadline(lambda mod=module: __import__(mod), 3.0)
-        except Exception:
-            log.debug("match import warmup skipped for %s", module)
+    try:
+        run_with_deadline(lambda: __import__("openai"), 3.0)
+    except Exception:
+        log.debug("match import warmup skipped for openai")
 
 
-def _resolve_convex_client(convex_url: str | None, time_left: Any) -> Any | None:
+def _resolve_convex_http(convex_url: str | None, time_left: Any) -> ConvexHttpBridge | None:
     url = (convex_url or "").strip()
     if not url or time_left() < 0.35:
         return None
     probe_budget = min(1.0, time_left())
     if not is_convex_reachable(url, timeout_s=probe_budget):
         return None
-    open_budget = min(2.0, time_left())
-    if open_budget < 0.2:
-        return None
-    try:
-        return open_convex_client(url, timeout_s=open_budget)
-    except DeadlineExceeded:
-        return None
-    except Exception as exc:
-        log.warning("Convex client creation failed: %s", exc)
-        mark_convex_unreachable(url)
-        return None
+    return ConvexHttpBridge(url)
 
 
 def run_match_endpoint(raw_input: str, convex_url: str | None) -> dict[str, Any]:
@@ -85,8 +75,8 @@ def run_match_endpoint(raw_input: str, convex_url: str | None) -> dict[str, Any]
     def _work() -> dict[str, Any]:
         if time_left() <= 0:
             return {"kind": "fresh", "reason": "match timeout"}
-        client = _resolve_convex_client(convex_url, time_left)
-        return match_input(raw_input, convex_client=client, deadline_at=deadline)
+        bridge = _resolve_convex_http(convex_url, time_left)
+        return match_input(raw_input, convex_client=bridge, deadline_at=deadline)
 
     try:
         return run_with_deadline(_work, max(0.05, time_left()))
@@ -165,21 +155,19 @@ def _local_url_lookup(url: str) -> dict[str, Any] | None:
 
 
 def _convex_query(
-    convex_client: Any,
+    convex_client: ConvexHttpBridge | None,
     fn: str,
     args: dict[str, Any],
     *,
     timeout_s: float,
 ) -> Any | None:
-    if timeout_s <= 0:
+    if convex_client is None or timeout_s <= 0:
         return None
     try:
-        return run_with_deadline(lambda: convex_client.query(fn, args), timeout_s)
-    except DeadlineExceeded:
-        log.warning("Convex query %s timed out after %.1fs", fn, timeout_s)
-        return None
+        return convex_client.query(fn, args, timeout_s=timeout_s)
     except Exception as exc:
         log.warning("Convex query %s failed: %s", fn, exc)
+        mark_convex_unreachable(convex_client.base_url)
         return None
 
 
