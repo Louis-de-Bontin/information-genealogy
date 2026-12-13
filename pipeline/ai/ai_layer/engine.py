@@ -544,6 +544,66 @@ def _mention_by_id(mentions: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     return {str(mention["id"]): mention for mention in mentions}
 
 
+_VARIANT_ADD_JUDGE_SYSTEM = """Label only the new pages for a claim variant extension. Use only the quote text provided.
+
+anchor_parent_id is the default earlier parent for every new page. Do not mark any node as the origin.
+parent_id must be anchor_parent_id unless the quote clearly cites a different earlier page in this list."""
+
+
+def judge_variant_additions_grok(
+    mentions: list[dict[str, Any]],
+    *,
+    claim: str,
+    parent_id: str | None,
+    offline: list[Judgment],
+    timeout_s: float = 12.0,
+    batch_size: int = 4,
+    passage_chars: int = 400,
+) -> list[Judgment]:
+    """Single-pass (batched) Grok judge for new variant pages. Skips quote extraction."""
+    offline_by_id = {item.id: item for item in offline}
+    batches = [mentions[i : i + batch_size] for i in range(0, len(mentions), batch_size)]
+    per_batch = max(4.0, min(timeout_s, timeout_s / max(1, len(batches))))
+    merged: dict[str, Judgment] = dict(offline_by_id)
+
+    for batch in batches:
+        payload_nodes = []
+        for mention in batch:
+            mention_id = str(mention["id"])
+            base = offline_by_id[mention_id]
+            payload_nodes.append(
+                {
+                    "id": mention_id,
+                    "published_at": mention_published_at(mention),
+                    "text": (base.text or "")[:passage_chars],
+                }
+            )
+        payload = {
+            "claim": claim,
+            "anchor_parent_id": parent_id,
+            "nodes": payload_nodes,
+        }
+        body = json_dumps(payload)
+        log.info(
+            "variant judge batch payload_bytes=%s nodes=%s",
+            len(body.encode("utf-8")),
+            len(payload_nodes),
+        )
+        raw = complete_json(
+            model=judge_model(),
+            system=_VARIANT_ADD_JUDGE_SYSTEM,
+            user=body,
+            schema_name="variant_judge_batch",
+            schema=_JUDGE_SCHEMA,
+            max_completion_tokens=min(900, 180 * len(payload_nodes)),
+            timeout_s=per_batch,
+        )
+        quotes = {str(m["id"]): offline_by_id[str(m["id"])].text for m in batch}
+        for item in _parse_grok_nodes(raw, batch, offline_by_id, quotes):
+            merged[item.id] = item
+    return list(merged.values())
+
+
 def judge_with_grok(
     mentions: list[dict[str, Any]],
     exa_output: dict[str, Any],

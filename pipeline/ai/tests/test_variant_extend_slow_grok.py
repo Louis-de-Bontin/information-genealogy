@@ -8,11 +8,11 @@ from test_variant_extend import _existing_graph, _variant_exa_export
 def test_slow_grok_judge_falls_back_and_returns_merged_graph(monkeypatch):
     monkeypatch.setenv("AI_MAX_VARIANT_NEW_NODES", "4")
 
-    def slow_grok(*_args, **_kwargs):
+    def slow_grok(*_args, **kwargs):
         time.sleep(30)
-        return []
+        return kwargs.get("offline") or []
 
-    monkeypatch.setattr("ai_layer.variant_merge.judge_with_grok", slow_grok)
+    monkeypatch.setattr("ai_layer.variant_merge.judge_variant_additions_grok", slow_grok)
     monkeypatch.setattr("ai_layer.variant_merge._pick_parent_with_grok", lambda *_a, **_k: "n0")
 
     existing = _existing_graph(6)

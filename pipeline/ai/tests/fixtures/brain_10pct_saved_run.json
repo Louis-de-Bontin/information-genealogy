@@ -1,0 +1,425 @@
+{
+  "id": "5038232aad996118e279",
+  "input": "Humans only use 10% of their brains",
+  "cached": true,
+  "playback": {
+    "investigation": {
+      "id": "5038232aad996118e279",
+      "question": "Humans only use 10% of their brains",
+      "claim": "Humans only use 10% of their brains",
+      "status": "ready"
+    },
+    "nodes": [
+      {
+        "id": "n0",
+        "sourceType": "research",
+        "publisher": "Publisher 0",
+        "title": "Myth piece 0",
+        "url": "https://example.com/brain-myth-0",
+        "at": 1697000000000,
+        "dateBasis": "published",
+        "role": "primary_evidence",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n1",
+        "sourceType": "news",
+        "publisher": "Publisher 1",
+        "title": "Myth piece 1",
+        "url": "https://example.com/brain-myth-1",
+        "at": 1699592000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n2",
+        "sourceType": "news",
+        "publisher": "Publisher 2",
+        "title": "Myth piece 2",
+        "url": "https://example.com/brain-myth-2",
+        "at": 1702184000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n3",
+        "sourceType": "research",
+        "publisher": "Publisher 3",
+        "title": "Myth piece 3",
+        "url": "https://example.com/brain-myth-3",
+        "at": 1704776000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n4",
+        "sourceType": "news",
+        "publisher": "Publisher 4",
+        "title": "Myth piece 4",
+        "url": "https://example.com/brain-myth-4",
+        "at": 1707368000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n5",
+        "sourceType": "news",
+        "publisher": "Publisher 0",
+        "title": "Myth piece 5",
+        "url": "https://example.com/brain-myth-5",
+        "at": 1709960000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n6",
+        "sourceType": "research",
+        "publisher": "Publisher 1",
+        "title": "Myth piece 6",
+        "url": "https://example.com/brain-myth-6",
+        "at": 1712552000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n7",
+        "sourceType": "news",
+        "publisher": "Publisher 2",
+        "title": "Myth piece 7",
+        "url": "https://example.com/brain-myth-7",
+        "at": 1715144000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n8",
+        "sourceType": "news",
+        "publisher": "Publisher 3",
+        "title": "Myth piece 8",
+        "url": "https://example.com/brain-myth-8",
+        "at": 1717736000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n9",
+        "sourceType": "research",
+        "publisher": "Publisher 4",
+        "title": "Myth piece 9",
+        "url": "https://example.com/brain-myth-9",
+        "at": 1720328000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n10",
+        "sourceType": "news",
+        "publisher": "Publisher 0",
+        "title": "Myth piece 10",
+        "url": "https://example.com/brain-myth-10",
+        "at": 1722920000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n11",
+        "sourceType": "news",
+        "publisher": "Publisher 1",
+        "title": "Myth piece 11",
+        "url": "https://example.com/brain-myth-11",
+        "at": 1725512000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n12",
+        "sourceType": "research",
+        "publisher": "Publisher 2",
+        "title": "Myth piece 12",
+        "url": "https://example.com/brain-myth-12",
+        "at": 1728104000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n13",
+        "sourceType": "news",
+        "publisher": "Publisher 3",
+        "title": "Myth piece 13",
+        "url": "https://example.com/brain-myth-13",
+        "at": 1730696000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n14",
+        "sourceType": "news",
+        "publisher": "Publisher 4",
+        "title": "Myth piece 14",
+        "url": "https://example.com/brain-myth-14",
+        "at": 1733288000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n15",
+        "sourceType": "research",
+        "publisher": "Publisher 0",
+        "title": "Myth piece 15",
+        "url": "https://example.com/brain-myth-15",
+        "at": 1735880000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n16",
+        "sourceType": "news",
+        "publisher": "Publisher 1",
+        "title": "Myth piece 16",
+        "url": "https://example.com/brain-myth-16",
+        "at": 1738472000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n17",
+        "sourceType": "news",
+        "publisher": "Publisher 2",
+        "title": "Myth piece 17",
+        "url": "https://example.com/brain-myth-17",
+        "at": 1741064000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n18",
+        "sourceType": "research",
+        "publisher": "Publisher 3",
+        "title": "Myth piece 18",
+        "url": "https://example.com/brain-myth-18",
+        "at": 1743656000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n19",
+        "sourceType": "news",
+        "publisher": "Publisher 4",
+        "title": "Myth piece 19",
+        "url": "https://example.com/brain-myth-19",
+        "at": 1746248000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n20",
+        "sourceType": "news",
+        "publisher": "Publisher 0",
+        "title": "Myth piece 20",
+        "url": "https://example.com/brain-myth-20",
+        "at": 1748840000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n21",
+        "sourceType": "research",
+        "publisher": "Publisher 1",
+        "title": "Myth piece 21",
+        "url": "https://example.com/brain-myth-21",
+        "at": 1751432000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n22",
+        "sourceType": "news",
+        "publisher": "Publisher 2",
+        "title": "Myth piece 22",
+        "url": "https://example.com/brain-myth-22",
+        "at": 1754024000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      },
+      {
+        "id": "n23",
+        "sourceType": "news",
+        "publisher": "Publisher 3",
+        "title": "Myth piece 23",
+        "url": "https://example.com/brain-myth-23",
+        "at": 1756616000000,
+        "dateBasis": "published",
+        "role": "repeats",
+        "excerpt": "Scientists say humans use only 10% of their brains."
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-n1",
+        "fromId": "n1",
+        "toId": "n0",
+        "kind": "cites",
+        "evidence": {
+          "url": "https://example.com/brain-myth-1",
+          "quote": "Scientists say humans use only 10% of their brains.",
+          "reason": "Restates the earlier page."
+        }
+      },
+      {
+        "id": "e-n2",
+        "fromId": "n2",
+        "toId": "n0",
+        "kind": "cites",
+        "evidence": {
+          "url": "https://example.com/brain-myth-2",
+          "quote": "Scientists say humans use only 10% of their brains.",
+          "reason": "Restates the earlier page."
+        }
+      },
+      {
+        "id": "e-n3",
+        "fromId": "n3",
+        "toId": "n0",
+        "kind": "cites",
+        "evidence": {
+          "url": "https://example.com/brain-myth-3",
+          "quote": "Scientists say humans use only 10% of their brains.",
+          "reason": "Restates the earlier page."
+        }
+      },
+      {
+        "id": "e-n4",
+        "fromId": "n4",
+        "toId": "n0",
+        "kind": "cites",
+        "evidence": {
+          "url": "https://example.com/brain-myth-4",
+          "quote": "Scientists say humans use only 10% of their brains.",
+          "reason": "Restates the earlier page."
+        }
+      },
+      {
+        "id": "e-n5",
+        "fromId": "n5",
+        "toId": "n0",
+        "kind": "cites",
+        "evidence": {
+          "url": "https://example.com/brain-myth-5",
+          "quote": "Scientists say humans use only 10% of their brains.",
+          "reason": "Restates the earlier page."
+        }
+      },
+      {
+        "id": "e-n6",
+        "fromId": "n6",
+        "toId": "n0",
+        "kind": "cites",
+        "evidence": {
+          "url": "https://example.com/brain-myth-6",
+          "quote": "Scientists say humans use only 10% of their brains.",
+          "reason": "Restates the earlier page."
+        }
+      },
+      {
+        "id": "e-n7",
+        "fromId": "n7",
+        "toId": "n0",
+        "kind": "cites",
+        "evidence": {
+          "url": "https://example.com/brain-myth-7",
+          "quote": "Scientists say humans use only 10% of their brains.",
+          "reason": "Restates the earlier page."
+        }
+      },
+      {
+        "id": "e-n8",
+        "fromId": "n8",
+        "toId": "n0",
+        "kind": "cites",
+        "evidence": {
+          "url": "https://example.com/brain-myth-8",
+          "quote": "Scientists say humans use only 10% of their brains.",
+          "reason": "Restates the earlier page."
+        }
+      },
+      {
+        "id": "e-n9",
+        "fromId": "n9",
+        "toId": "n0",
+        "kind": "cites",
+        "evidence": {
+          "url": "https://example.com/brain-myth-9",
+          "quote": "Scientists say humans use only 10% of their brains.",
+          "reason": "Restates the earlier page."
+        }
+      },
+      {
+        "id": "e-n10",
+        "fromId": "n10",
+        "toId": "n0",
+        "kind": "cites",
+        "evidence": {
+          "url": "https://example.com/brain-myth-10",
+          "quote": "Scientists say humans use only 10% of their brains.",
+          "reason": "Restates the earlier page."
+        }
+      },
+      {
+        "id": "e-n11",
+        "fromId": "n11",
+        "toId": "n0",
+        "kind": "cites",
+        "evidence": {
+          "url": "https://example.com/brain-myth-11",
+          "quote": "Scientists say humans use only 10% of their brains.",
+          "reason": "Restates the earlier page."
+        }
+      }
+    ],
+    "milestones": [
+      {
+        "id": "ms-n0-earliest",
+        "at": 1697000000000,
+        "kind": "earliest_observed",
+        "title": "Earliest observed version",
+        "detail": "Scientists say humans use only 10% of their brains.",
+        "nodeIds": [
+          "n0"
+        ],
+        "edgeIds": []
+      }
+    ],
+    "reaction": {
+      "status": "unavailable",
+      "buckets": []
+    },
+    "conclusion": {
+      "assessment": "mixed",
+      "summary": "The 10% figure circulates widely without solid backing.",
+      "unresolved": []
+    }
+  },
+  "extensions": []
+}

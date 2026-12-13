@@ -37,6 +37,15 @@ _DEFAULT_PLAYBACK = _REPO_ROOT / "data" / "cache" / "demo-claim-playback.real.js
 
 app = FastAPI(title="Information Genealogy API", version="0.2.0")
 
+
+@app.on_event("startup")
+def _startup_warm_match() -> None:
+    import threading
+
+    from app.matching import warm_match_imports
+
+    threading.Thread(target=warm_match_imports, daemon=True).start()
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[

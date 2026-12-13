@@ -13,12 +13,12 @@ from datetime import datetime, timezone
 from typing import Any
 
 from ai_layer.canonical_claim import canonicalize_claim
-from ai_layer.engine import Judgment, judge_offline, judge_with_grok
+from ai_layer.engine import Judgment, judge_offline, judge_variant_additions_grok
 from ai_layer.exa_adapt import to_exa_export
 from ai_layer.exa_client import ExaClient
 from ai_layer.grok_client import GrokUnavailable, complete_json, extract_model
 from ai_layer.models import QueryPlan, SearchCall
-from ai_layer.playback import to_playback
+from ai_layer.playback import sync_milestone_times, to_playback
 from ai_layer.url_normalize import normalize_url
 
 log = logging.getLogger("ai_layer.variant")
@@ -174,16 +174,25 @@ def _judge_new_mentions(
     if judge != "grok":
         return offline
 
+    capped = _cap_mention_passages(new_mentions, limit=400)
     pool = ThreadPoolExecutor(max_workers=1)
     try:
         future = pool.submit(
-            judge_with_grok,
-            _cap_mention_passages(new_mentions),
-            mini_exa,
-            offline,
+            judge_variant_additions_grok,
+            capped,
+            claim=new_claim,
+            parent_id=parent_id,
+            offline=offline,
+            timeout_s=_VARIANT_JUDGE_TIMEOUT_S,
         )
         try:
-            return future.result(timeout=_VARIANT_JUDGE_TIMEOUT_S)
+            judged = future.result(timeout=_VARIANT_JUDGE_TIMEOUT_S + 1.0)
+            for item in judged:
+                item.is_origin = False
+                if item.id == variant_id and parent_id:
+                    item.parent_id = parent_id
+                    item.edge_type = "mutated-to"
+            return judged
         except FuturesTimeout:
             log.warning("variant Grok judge timed out after %.1fs; using offline labels", _VARIANT_JUDGE_TIMEOUT_S)
             return offline
@@ -293,6 +302,7 @@ def merge_variant_playback(
     }
     partial = to_playback(mini_exa, new_mentions, judgments)
     _append_playback_slice(playback, partial=partial, existing_ids=existing_ids)
+    sync_milestone_times(playback)
 
     mutation = _mutation_summary(ancestor_claim, new_claim)
     if parent_id:

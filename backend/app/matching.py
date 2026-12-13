@@ -44,27 +44,54 @@ def match_ceiling_s() -> float:
 MatchKind = Literal["fresh", "url_hit", "same", "variant", "unrelated", "skipped"]
 
 
+def warm_match_imports() -> None:
+    """Best-effort import warmup so the first user request stays inside the match ceiling."""
+
+    for module in ("convex", "openai"):
+        try:
+            run_with_deadline(lambda mod=module: __import__(mod), 3.0)
+        except Exception:
+            log.debug("match import warmup skipped for %s", module)
+
+
+def _resolve_convex_client(convex_url: str | None, time_left: Any) -> Any | None:
+    url = (convex_url or "").strip()
+    if not url or time_left() < 0.35:
+        return None
+    probe_budget = min(1.0, time_left())
+    if not is_convex_reachable(url, timeout_s=probe_budget):
+        return None
+    open_budget = min(2.0, time_left())
+    if open_budget < 0.2:
+        return None
+    try:
+        return open_convex_client(url, timeout_s=open_budget)
+    except DeadlineExceeded:
+        return None
+    except Exception as exc:
+        log.warning("Convex client creation failed: %s", exc)
+        mark_convex_unreachable(url)
+        return None
+
+
 def run_match_endpoint(raw_input: str, convex_url: str | None) -> dict[str, Any]:
-    """HTTP handler entry: hard ceiling on total wall time including client construction."""
+    """HTTP handler entry: hard ceiling on total wall time including probe and client construction."""
+    ceiling = match_ceiling_s()
+    deadline = time.monotonic() + ceiling
+
+    def time_left() -> float:
+        return deadline - time.monotonic()
 
     def _work() -> dict[str, Any]:
-        client = None
-        url = (convex_url or "").strip()
-        if url and is_convex_reachable(url):
-            try:
-                client = open_convex_client(url)
-            except DeadlineExceeded:
-                client = None
-            except Exception as exc:
-                log.warning("Convex client creation failed: %s", exc)
-                mark_convex_unreachable(url)
-                client = None
-        return match_input(raw_input, convex_client=client)
+        if time_left() <= 0:
+            return {"kind": "fresh", "reason": "match timeout"}
+        client = _resolve_convex_client(convex_url, time_left)
+        return match_input(raw_input, convex_client=client, deadline_at=deadline)
 
     try:
-        return run_with_deadline(_work, match_ceiling_s())
+        return run_with_deadline(_work, max(0.05, time_left()))
     except DeadlineExceeded:
-        log.warning("match endpoint exceeded %.1fs ceiling", match_ceiling_s())
+        log.warning("match endpoint exceeded %.1fs ceiling", ceiling)
         return {"kind": "fresh", "reason": "match timeout"}
 
 
@@ -185,16 +212,20 @@ def match_input(
     raw_input: str,
     *,
     convex_client: Any | None = None,
+    deadline_at: float | None = None,
 ) -> dict[str, Any]:
-    """Return a match envelope. Never raises; honors MATCH_TIMEOUT_S wall clock."""
-    started = time.monotonic()
-    budget = match_budget_s()
+    """Return a match envelope. Never raises; honors the shared deadline_at wall clock."""
+    if deadline_at is None:
+        deadline_at = time.monotonic() + match_budget_s()
     trimmed = raw_input.strip()
     if not trimmed or not matching_enabled():
         return {"kind": "skipped", "reason": "matching disabled"}
 
     def time_left() -> float:
-        return budget - (time.monotonic() - started)
+        return deadline_at - time.monotonic()
+
+    if time_left() <= 0:
+        return {"kind": "fresh", "reason": "match timeout"}
 
     if looks_like_url(trimmed) and time_left() > 0:
         key = normalize_url(trimmed)

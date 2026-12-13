@@ -20,6 +20,21 @@ _SOCIAL_PLATFORMS = {
 }
 
 
+def sync_milestone_times(playback: dict[str, Any]) -> None:
+    """Recompute milestone `at` from referenced nodes (needed after partial graph merges)."""
+    nodes_by_id = {node["id"]: node for node in playback.get("nodes") or []}
+    for milestone in playback.get("milestones") or []:
+        node_times = [
+            nodes_by_id[nid]["at"]
+            for nid in milestone.get("nodeIds") or []
+            if nid in nodes_by_id and isinstance(nodes_by_id[nid].get("at"), int)
+        ]
+        if not node_times or not isinstance(milestone.get("at"), int):
+            continue
+        kind = milestone.get("kind")
+        milestone["at"] = min(node_times) if kind == "earliest_observed" else max(node_times)
+
+
 def to_playback(
     exa_output: dict[str, Any],
     mentions: list[dict[str, Any]],
